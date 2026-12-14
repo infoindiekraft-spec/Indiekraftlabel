@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { isInStock } from "@/lib/catalogue";
 import { WishlistButton } from "@/features/wishlist/wishlist-button";
@@ -17,7 +18,7 @@ export function ProductCard({
   sizes?: string;
   preload?: boolean;
   /** Optional interactive controls (quick add / quick view) rendered over the image. */
-  actions?: React.ReactNode;
+  actions?: ReactNode;
 }) {
   const [primary, secondary] = product.images;
   const inStock = isInStock(product);
@@ -87,7 +88,7 @@ export function ProductCard({
   );
 }
 
-function Badge({ children, tone = "ink" }: { children: React.ReactNode; tone?: "ink" | "clay" }) {
+function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "clay" }) {
   return (
     <span
       className={`px-2 py-1 text-[10px] uppercase tracking-[0.12em] ${

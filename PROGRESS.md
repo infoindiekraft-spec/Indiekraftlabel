@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 2 — Frontend
-Next task: P2.4 — Collection listing and collection page
+Next task: P2.5 — Product page
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
@@ -30,7 +30,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | done | app/(store)/layout.tsx; components/layout/*; accessible Drawer (focus trap, Esc, scroll lock); browser-only cart store + drawer (replaced by server cart in P4.1); SAMPLE catalogue source in database/catalogue (replaced in P3.6); 34 labelled SVG placeholders. Screenshots checked at 1440px and Pixel 7 |
 | P2.2 | Hero with animations and reduced-motion support | done | components/home/hero.tsx: art-directed image (getImageProps, preload), GSAP settle-zoom + desktop-only scroll parallax (gsap.matchMedia), Motion masked word/letter reveals, CTAs, scroll cue. Verified 320–1920px no horizontal overflow; reduced-motion e2e test |
 | P2.3 | Remaining homepage sections (data-driven) | done | components/home/sections.tsx: featured collection, new arrivals (scroll-snap rail), best sellers, brand story, editorial, shop by category, featured, Instagram gallery, newsletter. All products via database/catalogue; copy via features/content/site-content.ts (moves to admin in P5.7). GSAP ScrollTrigger reveals + desktop parallax. ProductCard with hover swap, badges, wishlist (browser-only until P4.2) |
-| P2.4 | Collection listing and collection page with filters and sort UI | todo | |
+| P2.4 | Collection listing and collection page with filters and sort UI | done | /collections, /collections/[slug] (+ virtual `all`). URL-driven filters validated with Zod (features/catalogue/search-params.ts); desktop sidebar (instant apply), mobile bottom sheet; removable chips; sort; pagination; empty state; quick view + quick add modal sharing PurchasePanel with the PDP |
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | todo | |
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | todo | |
 | P3.1 | Supabase setup, env config, clients | todo | |
@@ -93,6 +93,9 @@ None.
 | 2026-12-14 | P2.3 full-page screenshots 1440px + Pixel 7 | Found: featured-collection title overflow, newsletter shown twice, ghost button padding clash, Sample badge truncating names on mobile. All fixed and re-checked |
 | 2026-12-14 | `npm run test` | 14/14 pass (new: catalogue filter/sort/search/pagination/facets) |
 | 2026-12-14 | `npm run test:e2e` | 10/10 pass (new: home sections, no horizontal overflow, newsletter validation + honest not-saved message) |
+| 2026-12-14 | P2.4 browser run (filter, sort, quick view, add, mobile sheet) + screenshots | Found: filter form rendered twice (duplicate IDs). Split into FilterSidebar / MobileFilters; re-run clean, no console errors |
+| 2026-12-14 | curl unknown collection on fresh server | First hit 200 + noindex, later 404 (documented Cache Components streaming behaviour); test asserts not-found UI + noindex |
+| 2026-12-14 | `npm run test` / `npm run test:e2e` | 25/25 unit; 20 e2e pass, 2 skipped by design (device-specific) |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -108,6 +111,8 @@ None.
 - Newsletter form validates on the server but says plainly that the email was not saved until Supabase (P3).
 - React Bits not used so far: its site is outside this session's network allowlist; equivalent effects are built with GSAP/Motion.
 - lucide-react 1.x has no brand icons; Instagram glyph is a small inline SVG.
+- Unknown dynamic slugs may answer the first request with HTTP 200 + `noindex` instead of 404 (Cache Components streams the shell first; Next docs, loading.md "Status codes"). Accepted: crawlers do not index it and repeat requests get 404.
+- Collection filters are a GET form + URL params: results are server-rendered, shareable, and work without JavaScript.
 - TypeScript pinned to 6.0.x: typescript-eslint 8.75 supports only <6.1 (TS 7.0.2 is latest).
 - Rate limiting backed by Postgres (no extra service); swappable later.
 - Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.

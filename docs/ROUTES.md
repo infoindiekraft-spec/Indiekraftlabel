@@ -7,7 +7,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 |---|---|---|---|
 | `/` | Homepage (content-managed sections) | Cached shell + cached catalogue reads | P2.1–P2.3 |
 | `/collections` | All collections | Cached | P2.4 |
-| `/collections/[slug]` | Collection grid, filters, sort | Cached shell, filter results per request | P2.4, P3.6 |
+| `/collections/[slug]` | Collection grid, filters, sort. `all` is a virtual collection of the whole catalogue. Filters in the URL: `category`, `size`, `colour` (repeatable), `min`/`max` (rupees), `stock=1`, `flag` (new/best/featured), `sort`, `page` | Partial prerender: static shell, results streamed per request | P2.4, P3.6 |
 | `/products/[slug]` | Product page | `generateStaticParams` for top items, on demand for the rest | P2.5, P3.6 |
 | `/search` | Search results | Dynamic | P2.6, P3.6 |
 | `/cart` | Full cart page (also a drawer) | Dynamic | P2.6, P4.1 |
