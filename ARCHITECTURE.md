@@ -27,7 +27,7 @@ flowchart LR
 |---|---|---|
 | Framework | Next.js App Router, React | next 16.5.x, react 19.3.x |
 | Language | TypeScript, strict | 6.0.x (7.x not yet supported by typescript-eslint) |
-| Styling | Tailwind CSS v4 (`@tailwindcss/postcss`) | 4.3.x |
+| Styling | Tailwind CSS v4 via `@tailwindcss/turbopack` loader (scaffold default) | 4.3.x |
 | Animation | Motion (Framer Motion), GSAP + ScrollTrigger, `@gsap/react` | motion 15, gsap 3.15 |
 | Icons | lucide-react | 1.x |
 | Data / auth | `@supabase/supabase-js`, `@supabase/ssr` | 2.120, 0.12 |
@@ -82,8 +82,13 @@ Components never import `database` or `services` directly.
 
 ## Rendering
 
-- Home, collection and product pages: server components with ISR (revalidate on admin
-  changes via `revalidateTag`/`revalidatePath`).
+- Next 16.5 runs with `cacheComponents` and `partialPrefetching` enabled (the scaffold
+  default). Catalogue reads (home, collections, products) use `"use cache"` with
+  `cacheTag`/`cacheLife`; admin changes call `revalidateTag`. Product and collection pages use
+  `generateStaticParams` for top items and are rendered on demand for the rest
+  (Next's "ISR with Cache Components" guide in `node_modules/next/dist/docs`).
+- Per-request data (session, cart) is read inside `<Suspense>` boundaries so the static shell
+  still prerenders.
 - Cart, checkout, account, admin: dynamic, per-request.
 - Client components only where interaction or animation needs them.
 

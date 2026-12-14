@@ -1,0 +1,53 @@
+# Route map
+
+Status: planned in P1.6. Each route is built in the phase listed.
+
+## Storefront
+| Route | Purpose | Rendering | Phase |
+|---|---|---|---|
+| `/` | Homepage (content-managed sections) | Cached shell + cached catalogue reads | P2.1–P2.3 |
+| `/collections` | All collections | Cached | P2.4 |
+| `/collections/[slug]` | Collection grid, filters, sort | Cached shell, filter results per request | P2.4, P3.6 |
+| `/products/[slug]` | Product page | `generateStaticParams` for top items, on demand for the rest | P2.5, P3.6 |
+| `/search` | Search results | Dynamic | P2.6, P3.6 |
+| `/cart` | Full cart page (also a drawer) | Dynamic | P2.6, P4.1 |
+| `/checkout` | Address, coupon, payment | Dynamic | P4.5–P4.6 |
+| `/order-success`, `/order-failed` | Payment outcome | Dynamic | P4.8 |
+| `/track-order` | Order tracking (guest: order no. + email/phone) | Dynamic | P7.3 |
+| `/about`, `/contact`, `/faq` | Content pages | Cached | P2.6 |
+| `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms` | Policy drafts (owner/legal review) | Cached | P2.6 |
+
+## Account (sign-in required)
+| Route | Purpose | Phase |
+|---|---|---|
+| `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/callback` | Auth flows | P3.4 |
+| `/account` | Dashboard | P3.5 |
+| `/account/orders`, `/account/orders/[orderNumber]` | Order history and detail | P3.5 |
+| `/account/addresses` | Saved addresses | P3.5 |
+| `/account/profile` | Profile | P3.5 |
+| `/account/wishlist` | Wishlist | P4.2 |
+| `/account/returns` | Return requests | P5.6 |
+
+## Admin (admin role, checked on server + RLS)
+| Route | Phase |
+|---|---|
+| `/admin` | P5.2 |
+| `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | P5.3–P5.4 |
+| `/admin/collections` | P5.5 |
+| `/admin/inventory` | P5.5 |
+| `/admin/coupons` | P5.5 |
+| `/admin/orders`, `/admin/orders/[id]` | P5.6 |
+| `/admin/customers` | P5.6 |
+| `/admin/content` | P5.7 |
+| `/admin/support` | P6.4 |
+
+## API route handlers
+| Route | Purpose | Phase |
+|---|---|---|
+| `/api/webhooks/razorpay` | Razorpay webhook (raw body, HMAC) | P4.7 |
+| `/api/ai/stylist` | Stylist chat | P6.2 |
+| `/api/ai/support` | Support chat | P6.3 |
+| `/api/webhooks/shipping` | Shipping status updates | P7.3 |
+| `/sitemap.xml`, `/robots.txt` | SEO | P8.4 |
+
+Mutations other than webhooks use server actions with Zod validation.

@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/*
+ * Indiekraft design tokens (interim — see docs/DESIGN_SYSTEM.md).
+ * Change values here to restyle the whole site.
+ */
+:root {
+  --color-paper: #f5f2ec;
+  --color-paper-2: #eae5dc;
+  --color-ink: #141414;
+  --color-ink-2: #5c5852;
+  --color-line: #d6d0c4;
+  --color-clay: #8a4f32;
+  --color-success: #2f6b47;
+  --color-danger: #a3322a;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 900ms;
+
+  --gutter: 1rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 2.5rem;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-line: var(--color-line);
+  --color-clay: var(--color-clay);
+  --color-success: var(--color-success);
+  --color-danger: var(--color-danger);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+
+  --text-display-xl: clamp(3.5rem, 12vw, 11rem);
+  --text-display-xl--line-height: 0.9;
+  --text-display-l: clamp(2.5rem, 7vw, 6rem);
+  --text-display-l--line-height: 0.95;
+  --text-display-m: clamp(2rem, 4vw, 3.5rem);
+  --text-display-m--line-height: 1.05;
+  --text-title: clamp(1.25rem, 1.6vw, 1.5rem);
+  --text-micro: 0.75rem;
+  --text-micro--letter-spacing: 0.12em;
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+
+  --spacing-gutter: var(--gutter);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
