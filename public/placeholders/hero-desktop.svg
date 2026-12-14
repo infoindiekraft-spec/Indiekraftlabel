@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" role="img" aria-label="Placeholder: Hero campaign image (landscape)">
+  <rect width="2400" height="1350" fill="#E4DED3"/>
+  <circle cx="1200" cy="405" r="108" fill="#CFC6B6"/>
+      <rect x="984" y="540" width="432" height="810" fill="#CFC6B6"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="1200" y="1212.4" font-size="43" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="1200" y="1281.2" font-size="36.55">Hero campaign image (landscape)</text>
+  </g>
+</svg>

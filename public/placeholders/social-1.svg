@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="Placeholder: Social post 1">
+  <rect width="1000" height="1000" fill="#D9D4CB"/>
+  <circle cx="500" cy="300" r="80" fill="#BDB5A8"/>
+      <rect x="340" y="400" width="320" height="600" fill="#BDB5A8"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="500" y="897.6" font-size="32" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="500" y="948.8" font-size="27.2">Social post 1</text>
+  </g>
+</svg>

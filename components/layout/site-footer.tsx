@@ -1,0 +1,47 @@
+import { InstagramIcon } from "@/components/ui/instagram-icon";
+import Link from "next/link";
+import { footerLinks, siteConfig } from "@/features/content/site-content";
+import { NewsletterForm } from "@/features/newsletter/newsletter-form";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-auto border-t border-line bg-paper">
+      <div className="mx-auto grid max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
+        <div className="md:col-span-5">
+          <p className="font-display text-display-m">INDIEKRAFT</p>
+          <div className="mt-8 max-w-sm">
+            <NewsletterForm compact />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+          {footerLinks.map((group) => (
+            <div key={group.title}>
+              <h2 className="text-micro uppercase tracking-[0.12em] text-ink-2">{group.title}</h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                {group.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 border-t border-line px-gutter py-6 text-xs text-ink-2 sm:flex-row sm:items-center sm:justify-between">
+        <p>© Indiekraft</p>
+        <a
+          href={siteConfig.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 hover:text-ink"
+        >
+          <InstagramIcon size={16} />
+          {siteConfig.instagramHandle}
+        </a>
+      </div>
+    </footer>
+  );
+}

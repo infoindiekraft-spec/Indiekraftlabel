@@ -1,15 +1,15 @@
 # Indiekraft build progress
 
 Last updated: 2026-12-14 by Claude Code cloud session
-Current phase: 1 — Research and design (complete; awaiting owner approval for Phase 2)
-Next task: P2.1 — Layout shell (needs owner approval for the Phase 2 batch)
-Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). Ask again before Phase 2.
+Current phase: 2 — Frontend
+Next task: P2.2 — Hero with animations
+Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
 | Phase | Status | Notes |
 |---|---|---|
 | 1 Research and design | done | Brand not inspected (Instagram blocked); interim direction in use |
-| 2 Frontend | todo | |
+| 2 Frontend | in progress | |
 | 3 Database and auth | todo | |
 | 4 E-commerce | todo | |
 | 5 Admin | todo | |
@@ -27,7 +27,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P1.5 | Data model and ER diagram (DATABASE.md draft) | done | Draft; finalised with migrations in P3.2 |
 | P1.6 | Route map; scaffold Next.js project, tooling, lint, test runners | done | Next 16.5.1 scaffold, tokens in app/globals.css, Vitest + Playwright configured, docs/ROUTES.md, .env.example. typecheck/lint/test/build/e2e all pass |
 | P1.7 | Record implementation decisions | done | See Decisions |
-| P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | todo | |
+| P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | done | app/(store)/layout.tsx; components/layout/*; accessible Drawer (focus trap, Esc, scroll lock); browser-only cart store + drawer (replaced by server cart in P4.1); SAMPLE catalogue source in database/catalogue (replaced in P3.6); 34 labelled SVG placeholders. Screenshots checked at 1440px and Pixel 7 |
 | P2.2 | Hero with animations and reduced-motion support | todo | |
 | P2.3 | Remaining homepage sections (data-driven) | todo | |
 | P2.4 | Collection listing and collection page with filters and sort UI | todo | |
@@ -86,6 +86,7 @@ None.
 | 2026-12-14 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium npm run test:e2e` | 2/2 pass (desktop, Pixel 7). Without the env var it fails here: Playwright 1.66 expects browser build 1259, container has 1243 |
 | 2026-12-14 | add_repo push access for infoindiekraft-spec/Indiekraftlabel; `git ls-remote` | Push refused (no push access); repo exists, public, empty |
 | 2026-12-14 | add_repo (push) retried; `git push -u origin main` | Access granted; Phase 1 history pushed to main |
+| 2026-12-14 | P2.1: typecheck, lint, build; Playwright screenshots desktop + mobile menu | Pass. Console 404s are prefetches of routes built later in Phase 2 |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -96,6 +97,11 @@ None.
 - Money as integer paise everywhere; `lib/money.ts` formats (whole rupees with no decimals, otherwise 2).
 - Playwright runs desktop Chrome + Pixel 7 projects against `npm run start` on port 3100; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` optionally points at a preinstalled browser.
 - Kept the `AGENTS.md` that Next generates (it re-creates it on `next dev`).
+- Phase 2 storefront reads a development SAMPLE catalogue (database/catalogue/sample-data.ts) behind the same functions Supabase will implement in P3.6. Every sample product is named "Sample …", badged, and a site-wide notice says the data is not Indiekraft stock.
+- Phase 2 cart lives in the browser (localStorage) for display only; checkout button is disabled with a visible note until P4.
+- Newsletter form validates on the server but says plainly that the email was not saved until Supabase (P3).
+- React Bits not used so far: its site is outside this session's network allowlist; equivalent effects are built with GSAP/Motion.
+- lucide-react 1.x has no brand icons; Instagram glyph is a small inline SVG.
 - TypeScript pinned to 6.0.x: typescript-eslint 8.75 supports only <6.1 (TS 7.0.2 is latest).
 - Rate limiting backed by Postgres (no extra service); swappable later.
 - Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.
@@ -116,6 +122,9 @@ None.
 | Google OAuth | missing | — |
 
 ## Known issues and TODO
+- [ ] Cart is browser-only and checkout is disabled until P4.1/P4.5.
+- [ ] Newsletter sign-ups are not stored until P3.
+- [ ] Header has no account or wishlist link until P3.5/P4.2 (avoids linking to missing pages).
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports

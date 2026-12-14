@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-label="Placeholder: Sample product 3 — front">
+  <rect width="1200" height="1500" fill="#DCD9D2"/>
+  <path fill="#B9B6AE" d="M 228 396
+      L 466.08000000000004 300 L 733.92 300 L 972 396
+      L 927.36 660 L 823.2 612
+      L 823.2 1230 L 376.8 1230
+      L 376.8 612 L 272.64 660 Z"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="600" y="1378.4" font-size="38" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="600" y="1439.2" font-size="32.3">Sample product 3 — front</text>
+  </g>
+</svg>

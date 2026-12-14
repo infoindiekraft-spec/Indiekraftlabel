@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1250" viewBox="0 0 1000 1250" role="img" aria-label="Placeholder: Category image: trousers">
+  <rect width="1000" height="1250" fill="#E8E2D6"/>
+  <path fill="#D3C3AE" d="M 190 330
+      L 388.4 250 L 611.6 250 L 810 330
+      L 772.8 550 L 686 510
+      L 686 1025 L 314 1025
+      L 314 510 L 227.2 550 Z"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="500" y="1147.6" font-size="32" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="500" y="1198.8" font-size="27.2">Category image: trousers</text>
+  </g>
+</svg>

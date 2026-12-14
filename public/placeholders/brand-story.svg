@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1750" viewBox="0 0 1400 1750" role="img" aria-label="Placeholder: Brand story image">
+  <rect width="1400" height="1750" fill="#DCD9D2"/>
+  <circle cx="700" cy="525" r="112" fill="#B9B6AE"/>
+      <rect x="476" y="700" width="448" height="1050" fill="#B9B6AE"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="700" y="1606" font-size="45" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="700" y="1678" font-size="38.25">Brand story image</text>
+  </g>
+</svg>

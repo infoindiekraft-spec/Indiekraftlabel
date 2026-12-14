@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-label="Placeholder: Sample product 5 — detail">
+  <rect width="1200" height="1500" fill="#E8E2D6"/>
+  <circle cx="600" cy="450" r="96" fill="#D3C3AE"/>
+      <rect x="408" y="600" width="384" height="900" fill="#D3C3AE"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="600" y="1378.4" font-size="38" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="600" y="1439.2" font-size="32.3">Sample product 5 — detail</text>
+  </g>
+</svg>

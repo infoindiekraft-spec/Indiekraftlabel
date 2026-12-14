@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-label="Placeholder: Editorial campaign image 2">
+  <rect width="1600" height="1100" fill="#E8E2D6"/>
+  <circle cx="800" cy="330" r="88" fill="#D3C3AE"/>
+      <rect x="624" y="440" width="352" height="660" fill="#D3C3AE"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="800" y="988" font-size="35" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="800" y="1044" font-size="29.75">Editorial campaign image 2</text>
+  </g>
+</svg>

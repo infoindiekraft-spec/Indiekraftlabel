@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Placeholder: Collection banner 3">
+  <rect width="1600" height="1000" fill="#DCD9D2"/>
+  <circle cx="800" cy="300" r="80" fill="#B9B6AE"/>
+      <rect x="640" y="400" width="320" height="600" fill="#B9B6AE"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="800" y="897.6" font-size="32" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="800" y="948.8" font-size="27.2">Collection banner 3</text>
+  </g>
+</svg>

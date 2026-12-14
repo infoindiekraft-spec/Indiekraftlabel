@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="Placeholder: Social post 6">
+  <rect width="1000" height="1000" fill="#E8E2D6"/>
+  <path fill="#D3C3AE" d="M 190 280
+      L 388.4 200 L 611.6 200 L 810 280
+      L 772.8 500 L 686 460
+      L 686 820 L 314 820
+      L 314 460 L 227.2 500 Z"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#5C5852" text-anchor="middle">
+    <text x="500" y="897.6" font-size="32" letter-spacing="2">REPLACE WITH INDIEKRAFT ASSET</text>
+    <text x="500" y="948.8" font-size="27.2">Social post 6</text>
+  </g>
+</svg>
