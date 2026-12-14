@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 2 — Frontend
-Next task: P2.5 — Product page
+Next task: P2.6 — Search, static/policy pages, cart page, responsive pass
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
@@ -31,7 +31,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.2 | Hero with animations and reduced-motion support | done | components/home/hero.tsx: art-directed image (getImageProps, preload), GSAP settle-zoom + desktop-only scroll parallax (gsap.matchMedia), Motion masked word/letter reveals, CTAs, scroll cue. Verified 320–1920px no horizontal overflow; reduced-motion e2e test |
 | P2.3 | Remaining homepage sections (data-driven) | done | components/home/sections.tsx: featured collection, new arrivals (scroll-snap rail), best sellers, brand story, editorial, shop by category, featured, Instagram gallery, newsletter. All products via database/catalogue; copy via features/content/site-content.ts (moves to admin in P5.7). GSAP ScrollTrigger reveals + desktop parallax. ProductCard with hover swap, badges, wishlist (browser-only until P4.2) |
 | P2.4 | Collection listing and collection page with filters and sort UI | done | /collections, /collections/[slug] (+ virtual `all`). URL-driven filters validated with Zod (features/catalogue/search-params.ts); desktop sidebar (instant apply), mobile bottom sheet; removable chips; sort; pagination; empty state; quick view + quick add modal sharing PurchasePanel with the PDP |
-| P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | todo | |
+| P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | done | /products/[slug] static via generateStaticParams. Gallery: desktop thumbnails + hover zoom, mobile swipe strip, full-screen viewer with 2x zoom. PurchasePanel (colour/size/qty, sold-out sizes disabled, clear messages, low stock, Buy now → /cart). Size guide with empty cells (no invented measurements). PIN checker validates, says estimates not available until P7.2. Accordions, related products, recently viewed (browser + fresh server data), Product JSON-LD, OG metadata |
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | todo | |
 | P3.1 | Supabase setup, env config, clients | todo | |
 | P3.2 | Migrations for all tables, indexes, triggers | todo | |
@@ -96,6 +96,8 @@ None.
 | 2026-12-14 | P2.4 browser run (filter, sort, quick view, add, mobile sheet) + screenshots | Found: filter form rendered twice (duplicate IDs). Split into FilterSidebar / MobileFilters; re-run clean, no console errors |
 | 2026-12-14 | curl unknown collection on fresh server | First hit 200 + noindex, later 404 (documented Cache Components streaming behaviour); test asserts not-found UI + noindex |
 | 2026-12-14 | `npm run test` / `npm run test:e2e` | 25/25 unit; 20 e2e pass, 2 skipped by design (device-specific) |
+| 2026-12-14 | P2.5 browser run (sold-out size, messages, qty, wishlist, size guide, PIN, viewer, recently viewed, buy now, unpriced) + screenshots | All behave as intended; no console errors; no horizontal overflow on Pixel 7 |
+| 2026-12-14 | `npm run test` / `npm run test:e2e` | 25/25 unit; 32 e2e pass, 2 skipped by design. First e2e run had a test race in recently-viewed (fixed by waiting for hydration) |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -120,6 +122,7 @@ None.
 
 ## Owner input needed
 
+- [ ] Size guide measurements per category (chest, length, shoulder; waist, hip, inseam) — size guide shows empty cells until then.
 - [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
 
 ## Credentials status
@@ -133,6 +136,9 @@ None.
 | Google OAuth | missing | — |
 
 ## Known issues and TODO
+- [ ] PIN checker validates only; serviceability and estimates arrive in P7.2.
+- [ ] Size guide shows empty cells until the owner supplies measurements.
+- [ ] JSON-LD/OG URLs are relative until `metadataBase` / site URL is set (P8.4).
 - [ ] Cart is browser-only and checkout is disabled until P4.1/P4.5.
 - [ ] Newsletter sign-ups are not stored until P3 (form says so). Form is on the homepage only; footer links to Instagram.
 - [ ] Header has no account or wishlist link until P3.5/P4.2 (avoids linking to missing pages).
