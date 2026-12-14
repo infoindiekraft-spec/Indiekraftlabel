@@ -1,0 +1,116 @@
+/**
+ * Static page content. DRAFTS: every page below needs Indiekraft's own wording,
+ * and every policy needs owner/legal review before launch. Nothing here states a
+ * commitment (timelines, fees, return windows) that Indiekraft has not given:
+ * such details are marked "[To be confirmed by Indiekraft]".
+ * Moves to admin-editable content in P5.7.
+ */
+
+export type Section = { heading: string; body: string[] };
+export type ContentPage = {
+  title: string;
+  description: string;
+  draftNotice: "policy" | "content";
+  intro?: string;
+  sections: Section[];
+};
+
+const TBC = "[To be confirmed by Indiekraft]";
+
+export const pages = {
+  about: {
+    title: "About Indiekraft",
+    description: "The story behind Indiekraft.",
+    draftNotice: "content",
+    intro: "Placeholder. This page will tell Indiekraft's story in the owner's words.",
+    sections: [
+      { heading: "The label", body: [`${TBC} Who Indiekraft is and what it makes.`] },
+      { heading: "How we make it", body: [`${TBC} Materials, making and the people behind the clothes.`] },
+    ],
+  },
+  faq: {
+    title: "Frequently asked questions",
+    description: "Answers to common questions about ordering from Indiekraft.",
+    draftNotice: "content",
+    sections: [
+      {
+        heading: "How do I find my size?",
+        body: ["Each product page has a size guide. Exact garment measurements will be added by Indiekraft."],
+      },
+      {
+        heading: "Which payment methods can I use?",
+        body: [`Payments will be handled securely by Razorpay. Accepted methods: ${TBC}`],
+      },
+      { heading: "How long does delivery take?", body: [`${TBC} See the shipping policy once published.`] },
+      { heading: "Can I return or exchange an item?", body: [`${TBC} See the return policy once published.`] },
+      {
+        heading: "How do I track my order?",
+        body: ["Order tracking will be available from your account and the order tracking page once shipping is connected."],
+      },
+    ],
+  },
+  shipping: {
+    title: "Shipping policy",
+    description: "How Indiekraft ships orders.",
+    draftNotice: "policy",
+    sections: [
+      { heading: "Where we deliver", body: [`${TBC} Serviceable locations in India.`] },
+      { heading: "Processing time", body: [`${TBC} Time to dispatch after an order is confirmed.`] },
+      { heading: "Delivery time", body: [`${TBC} Typical delivery windows by region.`] },
+      { heading: "Shipping charges", body: [`${TBC} Fees, and any free-shipping threshold.`] },
+      { heading: "Cash on delivery", body: [`${TBC} Whether cash on delivery is offered.`] },
+      { heading: "Tracking", body: ["You will receive tracking details by email once your order ships."] },
+      { heading: "Delays and failed deliveries", body: [`${TBC}`] },
+    ],
+  },
+  returns: {
+    title: "Return, exchange and refund policy",
+    description: "Returns, exchanges, cancellations and refunds at Indiekraft.",
+    draftNotice: "policy",
+    sections: [
+      { heading: "Return window", body: [`${TBC} Number of days after delivery.`] },
+      { heading: "Eligible items", body: [`${TBC} Condition requirements and any non-returnable items.`] },
+      { heading: "Exchanges", body: [`${TBC}`] },
+      { heading: "Cancellations", body: [`${TBC} Whether and until when an order can be cancelled.`] },
+      { heading: "Refunds", body: [`${TBC} Refund method and timeline after the return is received.`] },
+      { heading: "Damaged or incorrect items", body: [`${TBC}`] },
+      { heading: "How to start a return", body: ["Return requests will be available from your account. Until then, contact us."] },
+    ],
+  },
+  privacy: {
+    title: "Privacy policy",
+    description: "How Indiekraft collects and uses personal data.",
+    draftNotice: "policy",
+    intro:
+      "This draft lists the topics an Indian e-commerce privacy notice usually covers, including under the Digital Personal Data Protection Act, 2023. It must be completed and reviewed by a qualified professional.",
+    sections: [
+      { heading: "Who we are", body: [`${TBC} Legal entity name, address and contact.`] },
+      {
+        heading: "Data we collect",
+        body: ["Account details, delivery addresses, order history, and messages you send us. Card details are handled by Razorpay and are never stored by Indiekraft."],
+      },
+      { heading: "Why we use it", body: ["To process and deliver orders, provide support, and, with your consent, send marketing emails."] },
+      { heading: "Who we share it with", body: [`Payment, shipping, email and hosting providers needed to run the store. ${TBC} Full list.`] },
+      { heading: "How long we keep it", body: [`${TBC}`] },
+      { heading: "Your rights", body: [`Access, correction, erasure, withdrawing consent and nominating a representative. ${TBC} How to exercise them.`] },
+      { heading: "Grievance officer", body: [`${TBC} Name and contact details.`] },
+      { heading: "Changes to this policy", body: [`${TBC}`] },
+    ],
+  },
+  terms: {
+    title: "Terms of service",
+    description: "Terms for using the Indiekraft website and buying from Indiekraft.",
+    draftNotice: "policy",
+    intro:
+      "This draft lists the topics usually covered. It must be completed and reviewed by a qualified professional, including against the Consumer Protection (E-Commerce) Rules, 2020.",
+    sections: [
+      { heading: "Seller details", body: [`${TBC} Legal name, address, GSTIN and contact details.`] },
+      { heading: "Orders and acceptance", body: [`${TBC}`] },
+      { heading: "Prices and taxes", body: [`Prices are in Indian rupees. ${TBC} Whether listed prices include GST.`] },
+      { heading: "Payments", body: ["Payments are processed by Razorpay."] },
+      { heading: "Shipping, returns and refunds", body: ["See the shipping policy and the return policy."] },
+      { heading: "Grievance redressal", body: [`${TBC} Grievance officer and process.`] },
+      { heading: "Governing law", body: [`${TBC}`] },
+    ],
+  },
+} satisfies Record<string, ContentPage>;

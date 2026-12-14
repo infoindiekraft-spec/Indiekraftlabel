@@ -1,15 +1,15 @@
 # Indiekraft build progress
 
 Last updated: 2026-12-14 by Claude Code cloud session
-Current phase: 2 — Frontend
-Next task: P2.6 — Search, static/policy pages, cart page, responsive pass
+Current phase: 2 — Frontend (complete; awaiting owner approval for Phase 3)
+Next task: P3.1 — Supabase setup (needs owner approval for Phase 3 and a Supabase project)
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
 | Phase | Status | Notes |
 |---|---|---|
 | 1 Research and design | done | Brand not inspected (Instagram blocked); interim direction in use |
-| 2 Frontend | in progress | |
+| 2 Frontend | done | Runs on labelled SAMPLE catalogue until P3.6 |
 | 3 Database and auth | todo | |
 | 4 E-commerce | todo | |
 | 5 Admin | todo | |
@@ -32,7 +32,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.3 | Remaining homepage sections (data-driven) | done | components/home/sections.tsx: featured collection, new arrivals (scroll-snap rail), best sellers, brand story, editorial, shop by category, featured, Instagram gallery, newsletter. All products via database/catalogue; copy via features/content/site-content.ts (moves to admin in P5.7). GSAP ScrollTrigger reveals + desktop parallax. ProductCard with hover swap, badges, wishlist (browser-only until P4.2) |
 | P2.4 | Collection listing and collection page with filters and sort UI | done | /collections, /collections/[slug] (+ virtual `all`). URL-driven filters validated with Zod (features/catalogue/search-params.ts); desktop sidebar (instant apply), mobile bottom sheet; removable chips; sort; pagination; empty state; quick view + quick add modal sharing PurchasePanel with the PDP |
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | done | /products/[slug] static via generateStaticParams. Gallery: desktop thumbnails + hover zoom, mobile swipe strip, full-screen viewer with 2x zoom. PurchasePanel (colour/size/qty, sold-out sizes disabled, clear messages, low stock, Buy now → /cart). Size guide with empty cells (no invented measurements). PIN checker validates, says estimates not available until P7.2. Accordions, related products, recently viewed (browser + fresh server data), Product JSON-LD, OG metadata |
-| P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | todo | |
+| P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | done | /search, /cart, /about, /contact, /faq and 4 policy pages (DRAFT — OWNER/LEGAL REVIEW REQUIRED; every unknown commitment marked [To be confirmed by Indiekraft]); branded 404 for unmatched URLs (StoreChrome). Responsive sweep: 17 routes × 320/390/768/1024/1440, no overflow, no console errors, 28 internal links none dead |
 | P3.1 | Supabase setup, env config, clients | todo | |
 | P3.2 | Migrations for all tables, indexes, triggers | todo | |
 | P3.3 | RLS policies plus RLS tests | todo | |
@@ -98,6 +98,8 @@ None.
 | 2026-12-14 | `npm run test` / `npm run test:e2e` | 25/25 unit; 20 e2e pass, 2 skipped by design (device-specific) |
 | 2026-12-14 | P2.5 browser run (sold-out size, messages, qty, wishlist, size guide, PIN, viewer, recently viewed, buy now, unpriced) + screenshots | All behave as intended; no console errors; no horizontal overflow on Pixel 7 |
 | 2026-12-14 | `npm run test` / `npm run test:e2e` | 25/25 unit; 32 e2e pass, 2 skipped by design. First e2e run had a test race in recently-viewed (fixed by waiting for hydration) |
+| 2026-12-14 | P2.6 sweep script (17 routes × 5 widths + internal link check) | First run: overflow up to 75px at 320px on home and product pages (12-col grids without a mobile column; non-wrapping section heading). Fixed with grid-cols-1 + wrapping; re-run clean |
+| 2026-12-14 | Phase 2 final: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` | All pass: 25 unit, 42 e2e (desktop + Pixel 7), 2 skipped by design |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -122,6 +124,9 @@ None.
 
 ## Owner input needed
 
+- [ ] Approval to start Phase 3 (database and auth, P3.1–P3.6).
+- [ ] A Supabase project (free tier is fine to start): project URL, anon key and service role key, entered as environment variables (never in chat). Preferred region (Mumbai, ap-south-1, is closest to Indian customers).
+- [ ] Policy content: shipping, returns/refunds/cancellation, privacy and terms details (pages are drafts with [To be confirmed] markers), seller legal name, address, GSTIN, grievance officer.
 - [ ] Size guide measurements per category (chest, length, shoulder; waist, hip, inseam) — size guide shows empty cells until then.
 - [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
 
@@ -145,6 +150,14 @@ None.
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports
+### Phase 2 report (2026-12-14)
+**Implemented:** storefront layout (announcement bar, sample-data notice, sticky header, mobile menu drawer, footer); animated hero (art-directed image, GSAP zoom + parallax, Motion text reveals, reduced-motion safe); data-driven homepage sections; product card (hover swap, badges, wishlist); collection pages with URL-driven filters (category, size, colour, price, stock), sort, pagination, mobile filter sheet, quick view + quick add; product page (gallery with zoom and full-screen viewer, colour/size/quantity with stock rules, size guide, PIN check, related, recently viewed, JSON-LD); search; cart drawer and cart page; about, contact, FAQ and policy drafts; branded 404.
+**Data:** everything reads through database/catalogue, currently a clearly labelled SAMPLE source; P3.6 swaps in Supabase without UI changes. Cart, wishlist and recently viewed are browser-only until Phase 4.
+**Files:** app/(store)/**, app/not-found.tsx, components/{home,layout,motion,product,ui}/**, features/{cart,catalogue,content,newsletter,product,shipping,wishlist}/**, database/catalogue/**, lib/{catalogue,gsap,local-store,variants}.ts, hooks/use-dialog-behaviour.ts, scripts/generate-placeholders.mjs, public/placeholders/*, tests/unit/*, tests/e2e/*.
+**Tests:** 25 unit tests (money, catalogue query, URL params, variant rules); 42 Playwright tests on desktop and Pixel 7 (home, reduced motion, collections, product, cart, search, policies, 404, overflow). All pass.
+**Errors found and fixed:** hero wordmark below fold / clipped on mobile; reduced-motion headline stuck invisible; horizontal overflow at 320–390px (three causes); duplicate filter forms with duplicate IDs; Tailwind class clashes in buttons; cart drawer state persisted across reloads; recently-viewed history truncation; client component given a server render function.
+**Known limitations:** first request to an unknown collection/product slug streams HTTP 200 + noindex (documented Next behaviour); checkout disabled; newsletter and PIN check do not store or estimate anything yet (they say so).
+**Needed from owner:** Phase 3 approval and Supabase project; brand assets; policy details; size guide measurements.
 ### Phase 1 report (2026-12-14)
 **Implemented:** repo and progress tracking; brand notes (Instagram could not be reached, so nothing real was inspected; interim direction documented); design system tokens with checked contrast; architecture; database draft with ER diagram; route map; Next.js 16.5 project with Tailwind v4, Motion, GSAP, Supabase clients, Zod, Vitest and Playwright; INR money helper with tests; temporary home page.
 **Files:** PROGRESS.md, README.md, ARCHITECTURE.md, DATABASE.md, docs/BRAND.md, docs/DESIGN_SYSTEM.md, docs/ROUTES.md, .env.example, .gitignore, package.json, next.config.ts, tsconfig.json, eslint.config.mjs, vitest.config.mts, playwright.config.ts, app/layout.tsx, app/page.tsx, app/globals.css, lib/money.ts, tests/unit/money.test.ts, tests/e2e/smoke.spec.ts.

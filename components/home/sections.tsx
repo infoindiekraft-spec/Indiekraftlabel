@@ -26,10 +26,10 @@ function SectionHeading({
   linkLabel?: string;
 }) {
   return (
-    <div data-reveal className="mb-8 flex items-end justify-between gap-6 md:mb-12">
-      <div>
+    <div data-reveal className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mb-12">
+      <div className="min-w-0">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h2 className="mt-3 font-display text-display-m">{title}</h2>
+        <h2 className="mt-3 font-display text-display-m [overflow-wrap:anywhere]">{title}</h2>
       </div>
       {href && (
         <Link
@@ -47,7 +47,7 @@ function SectionHeading({
 export function FeaturedCollection({ collection }: { collection: Collection }) {
   return (
     <ScrollReveal as="section" className="py-24 md:py-40">
-      <Container className="grid gap-10 md:grid-cols-12 md:items-end">
+      <Container className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end">
         <Link
           href={`/collections/${collection.slug}`}
           data-reveal
@@ -153,7 +153,7 @@ export function ProductGrid({
 export function BrandStory({ content }: { content: typeof BrandStoryContent }) {
   return (
     <ScrollReveal as="section" className="bg-paper-2 py-24 md:py-40">
-      <Container className="grid gap-12 md:grid-cols-12 md:items-center">
+      <Container className="grid grid-cols-1 gap-12 md:grid-cols-12 md:items-center">
         <div className="relative aspect-[4/5] overflow-hidden md:col-span-5" data-reveal>
           <div data-parallax="12" className="absolute -inset-y-[8%] inset-x-0">
             <Image src={content.image.src} alt={content.image.alt} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
@@ -184,7 +184,7 @@ export function EditorialCampaign({ content }: { content: typeof EditorialConten
   const [tall, wide] = content.images;
   return (
     <ScrollReveal as="section" className="py-24 md:py-40">
-      <Container className="grid gap-6 md:grid-cols-12">
+      <Container className="grid grid-cols-1 gap-6 md:grid-cols-12">
         <div className="md:col-span-5 md:row-span-2">
           <div data-reveal className="relative aspect-[4/5] overflow-hidden bg-paper-2">
             <div data-parallax="14" className="absolute -inset-y-[8%] inset-x-0">
@@ -291,7 +291,7 @@ export function SocialGallery({
 export function NewsletterSection() {
   return (
     <ScrollReveal as="section" className="border-t border-line py-24 md:py-32">
-      <Container className="grid gap-10 md:grid-cols-12 md:items-end">
+      <Container className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end">
         <div data-reveal className="md:col-span-6">
           <Eyebrow>Newsletter</Eyebrow>
           <h2 className="mt-4 font-display text-display-l">First to know.</h2>

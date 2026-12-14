@@ -34,7 +34,7 @@ export function Hero({ content }: { content: typeof HeroContent }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-ink/50 to-transparent md:hidden" />
 
       <div className="relative mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-gutter pb-8 pt-6 md:justify-end md:pb-10">
-        <div className="grid gap-8 md:grid-cols-12 md:items-end">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <FadeIn delay={0.1}>
               <p className="text-micro uppercase tracking-[0.12em] text-paper/80">{content.eyebrow}</p>

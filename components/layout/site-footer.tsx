@@ -5,7 +5,7 @@ import { footerLinks, siteConfig } from "@/features/content/site-content";
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line bg-paper">
-      <div className="mx-auto grid max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
+      <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
         <div className="min-w-0 md:col-span-5">
           <p aria-hidden className="font-display text-[clamp(1.75rem,8.5vw,3.5rem)] leading-none">
             INDIEKRAFT
