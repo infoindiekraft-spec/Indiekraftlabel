@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 1 — Research and design
-Next task: P1.2 — Inspect brand references; write docs/BRAND.md
+Next task: P1.4 — Architecture (ARCHITECTURE.md)
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Owner chose to start in a local folder for now because GitHub could not be reached from the session; push once a GitHub repo is connected. Ask again before Phase 2.
 
 ## Phase status
@@ -21,8 +21,8 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
 | P1.1 | Inspect existing project directory and repo state | done | No existing Indiekraft repo on GitHub (list_repos "kraft": none); working dir empty. New local repo at /home/user/indiekraft |
-| P1.2 | Inspect brand references (Instagram); write docs/BRAND.md | todo | |
-| P1.3 | Visual identity and design system | todo | |
+| P1.2 | Inspect brand references (Instagram); write docs/BRAND.md | done | Instagram NOT reachable (proxy 403 + DNS fail); nothing inspected. docs/BRAND.md records this and an interim direction with labelled placeholders |
+| P1.3 | Visual identity and design system | done | docs/DESIGN_SYSTEM.md (interim tokens: colour, type, spacing, motion). Contrast verified by script |
 | P1.4 | Architecture (ARCHITECTURE.md) | todo | |
 | P1.5 | Data model and ER diagram (DATABASE.md draft) | todo | |
 | P1.6 | Route map; scaffold Next.js project, tooling, lint, test runners | todo | |
@@ -78,12 +78,17 @@ None.
 | Date | Command / check | Result |
 |---|---|---|
 | 2026-12-14 | `ls -la /home/user`; GitHub repo search for "kraft" | Empty directory; no existing repo |
+| 2026-12-14 | `curl https://www.instagram.com/indiekraftlabel/` and web fetch | Blocked: proxy 403, DNS ENOTFOUND. Brand not inspected |
+| 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
+- Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.
 - Started as a local git repo (branch `main`) — owner's choice while GitHub access from the session is broken.
 
 ## Owner input needed
 - [ ] Create an empty private GitHub repo (e.g. `indiekraft-website`) and connect GitHub to Claude (claude.ai/connect-github) — blocks pushing; until then all work lives only in this cloud container and is lost if the session ends.
+
+- [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
 
 ## Credentials status
 | Service | Status (missing / test / live) | Adapter in use |
