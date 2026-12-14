@@ -3,7 +3,7 @@
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 1 — Research and design (complete; awaiting owner approval for Phase 2)
 Next task: P2.1 — Layout shell (needs owner approval for the Phase 2 batch)
-Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Owner chose to start in a local folder for now because GitHub could not be reached from the session; push once a GitHub repo is connected. Ask again before Phase 2.
+Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). Ask again before Phase 2.
 
 ## Phase status
 | Phase | Status | Notes |
@@ -85,6 +85,7 @@ None.
 | 2026-12-14 | `npm run build` | Pass (Next 16.5.1, `/` static) |
 | 2026-12-14 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium npm run test:e2e` | 2/2 pass (desktop, Pixel 7). Without the env var it fails here: Playwright 1.66 expects browser build 1259, container has 1243 |
 | 2026-12-14 | add_repo push access for infoindiekraft-spec/Indiekraftlabel; `git ls-remote` | Push refused (no push access); repo exists, public, empty |
+| 2026-12-14 | add_repo (push) retried; `git push -u origin main` | Access granted; Phase 1 history pushed to main |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -98,10 +99,9 @@ None.
 - TypeScript pinned to 6.0.x: typescript-eslint 8.75 supports only <6.1 (TS 7.0.2 is latest).
 - Rate limiting backed by Postgres (no extra service); swappable later.
 - Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.
-- Started as a local git repo (branch `main`) — owner's choice while GitHub access from the session is broken.
+- Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
 ## Owner input needed
-- [ ] Give Claude push access to https://github.com/infoindiekraft-spec/Indiekraftlabel (owner chose it 2026-12-14; it is public and empty). GitHub refused push access: connect the account that owns the repo at claude.ai/connect-github and install the Claude GitHub App on it. Blocks pushing; until then work exists only in this cloud container.
 
 - [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
 
@@ -116,7 +116,7 @@ None.
 | Google OAuth | missing | — |
 
 ## Known issues and TODO
-- [ ] Repo is local only; remote `origin` = infoindiekraft-spec/Indiekraftlabel is set, push pending access. Note: the repo is public, so pushed code will be visible to anyone.
+- [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports
 ### Phase 1 report (2026-12-14)
@@ -124,4 +124,4 @@ None.
 **Files:** PROGRESS.md, README.md, ARCHITECTURE.md, DATABASE.md, docs/BRAND.md, docs/DESIGN_SYSTEM.md, docs/ROUTES.md, .env.example, .gitignore, package.json, next.config.ts, tsconfig.json, eslint.config.mjs, vitest.config.mts, playwright.config.ts, app/layout.tsx, app/page.tsx, app/globals.css, lib/money.ts, tests/unit/money.test.ts, tests/e2e/smoke.spec.ts.
 **Tests:** typecheck, lint, 4 unit tests, production build, 2 e2e tests — all passing (see Verification log).
 **Errors fixed:** accent colour failed AA contrast on cards; `tsc` lacked Next's generated route types; INR formatter printed `₹1,999.5`; Playwright browser version mismatch in this container.
-**Needed from owner:** GitHub repo + connection (work is local only); brand assets and details; approval to start Phase 2.
+**Needed from owner:** brand assets and details; approval to start Phase 2.
