@@ -84,6 +84,7 @@ None.
 | 2026-12-14 | `npm run lint` | Pass, no warnings |
 | 2026-12-14 | `npm run build` | Pass (Next 16.5.1, `/` static) |
 | 2026-12-14 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium npm run test:e2e` | 2/2 pass (desktop, Pixel 7). Without the env var it fails here: Playwright 1.66 expects browser build 1259, container has 1243 |
+| 2026-12-14 | add_repo push access for infoindiekraft-spec/Indiekraftlabel; `git ls-remote` | Push refused (no push access); repo exists, public, empty |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -100,7 +101,7 @@ None.
 - Started as a local git repo (branch `main`) — owner's choice while GitHub access from the session is broken.
 
 ## Owner input needed
-- [ ] Create an empty private GitHub repo (e.g. `indiekraft-website`) and connect GitHub to Claude (claude.ai/connect-github) — blocks pushing; until then all work lives only in this cloud container and is lost if the session ends.
+- [ ] Give Claude push access to https://github.com/infoindiekraft-spec/Indiekraftlabel (owner chose it 2026-12-14; it is public and empty). GitHub refused push access: connect the account that owns the repo at claude.ai/connect-github and install the Claude GitHub App on it. Blocks pushing; until then work exists only in this cloud container.
 
 - [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
 
@@ -115,7 +116,7 @@ None.
 | Google OAuth | missing | — |
 
 ## Known issues and TODO
-- [ ] Repo is local only; push to GitHub once connected.
+- [ ] Repo is local only; remote `origin` = infoindiekraft-spec/Indiekraftlabel is set, push pending access. Note: the repo is public, so pushed code will be visible to anyone.
 
 ## Phase reports
 ### Phase 1 report (2026-12-14)
