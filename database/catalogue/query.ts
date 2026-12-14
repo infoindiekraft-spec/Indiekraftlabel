@@ -4,28 +4,12 @@ import type {
   ProductPage,
   ProductQuery,
 } from "@/types/catalogue";
+import { isInStock, sortSizes } from "@/lib/catalogue";
 
 /**
  * In-memory implementation of catalogue filtering and sorting.
  * Used by the sample source; the Supabase source (P3.6) does the same in SQL.
  */
-
-export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36", "38"];
-
-export function sortSizes(sizes: Iterable<string>): string[] {
-  return [...new Set(sizes)].sort((a, b) => {
-    const ia = SIZE_ORDER.indexOf(a);
-    const ib = SIZE_ORDER.indexOf(b);
-    if (ia === -1 && ib === -1) return a.localeCompare(b);
-    if (ia === -1) return 1;
-    if (ib === -1) return -1;
-    return ia - ib;
-  });
-}
-
-export function isInStock(product: Product): boolean {
-  return product.variants.some((v) => v.available > 0);
-}
 
 function matches(product: Product, q: ProductQuery): boolean {
   if (q.collection && !product.collectionSlugs.includes(q.collection)) return false;

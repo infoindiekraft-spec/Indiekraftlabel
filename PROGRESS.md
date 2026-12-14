@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 2 — Frontend
-Next task: P2.3 — Remaining homepage sections
+Next task: P2.4 — Collection listing and collection page
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
@@ -29,7 +29,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P1.7 | Record implementation decisions | done | See Decisions |
 | P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | done | app/(store)/layout.tsx; components/layout/*; accessible Drawer (focus trap, Esc, scroll lock); browser-only cart store + drawer (replaced by server cart in P4.1); SAMPLE catalogue source in database/catalogue (replaced in P3.6); 34 labelled SVG placeholders. Screenshots checked at 1440px and Pixel 7 |
 | P2.2 | Hero with animations and reduced-motion support | done | components/home/hero.tsx: art-directed image (getImageProps, preload), GSAP settle-zoom + desktop-only scroll parallax (gsap.matchMedia), Motion masked word/letter reveals, CTAs, scroll cue. Verified 320–1920px no horizontal overflow; reduced-motion e2e test |
-| P2.3 | Remaining homepage sections (data-driven) | todo | |
+| P2.3 | Remaining homepage sections (data-driven) | done | components/home/sections.tsx: featured collection, new arrivals (scroll-snap rail), best sellers, brand story, editorial, shop by category, featured, Instagram gallery, newsletter. All products via database/catalogue; copy via features/content/site-content.ts (moves to admin in P5.7). GSAP ScrollTrigger reveals + desktop parallax. ProductCard with hover swap, badges, wishlist (browser-only until P4.2) |
 | P2.4 | Collection listing and collection page with filters and sort UI | todo | |
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | todo | |
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | todo | |
@@ -90,6 +90,9 @@ None.
 | 2026-12-14 | P2.2 screenshots 1440px + Pixel 7 | Found: wordmark cut off below fold (both), clipped on mobile, footer wordmark caused 6px horizontal scroll at 360px. All fixed; scrollWidth == viewport at 320/360/390/768/1024/1440 |
 | 2026-12-14 | Reduced-motion check (Playwright reducedMotion=reduce) | Found bug: hero headline stuck hidden (translateY 100px). Fixed SplitReveal; regression test tests/e2e/reduced-motion.spec.ts |
 | 2026-12-14 | `npm run lint`, `npm run build`, `npm run test`, `npm run test:e2e` | Pass: 4 unit, 4 e2e (desktop + mobile) |
+| 2026-12-14 | P2.3 full-page screenshots 1440px + Pixel 7 | Found: featured-collection title overflow, newsletter shown twice, ghost button padding clash, Sample badge truncating names on mobile. All fixed and re-checked |
+| 2026-12-14 | `npm run test` | 14/14 pass (new: catalogue filter/sort/search/pagination/facets) |
+| 2026-12-14 | `npm run test:e2e` | 10/10 pass (new: home sections, no horizontal overflow, newsletter validation + honest not-saved message) |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
@@ -126,7 +129,7 @@ None.
 
 ## Known issues and TODO
 - [ ] Cart is browser-only and checkout is disabled until P4.1/P4.5.
-- [ ] Newsletter sign-ups are not stored until P3.
+- [ ] Newsletter sign-ups are not stored until P3 (form says so). Form is on the homepage only; footer links to Instagram.
 - [ ] Header has no account or wishlist link until P3.5/P4.2 (avoids linking to missing pages).
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 

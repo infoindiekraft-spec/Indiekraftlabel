@@ -13,7 +13,7 @@ export function Eyebrow({ children, className = "" }: { children: ReactNode; cla
 /** Visible marker for development sample data and mock integrations. */
 export function SampleBadge({ label = "Sample" }: { label?: string }) {
   return (
-    <span className="inline-block border border-clay px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">
+    <span className="inline-block border border-clay bg-paper px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">
       {label}
     </span>
   );

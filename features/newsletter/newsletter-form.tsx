@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { useActionState, useId } from "react";
 import { type NewsletterState, subscribeToNewsletter } from "./actions";
 
-export function NewsletterForm({ compact = false }: { compact?: boolean }) {
+export function NewsletterForm() {
   const [state, action, pending] = useActionState<NewsletterState, FormData>(
     subscribeToNewsletter,
     { status: "idle" },
@@ -13,8 +13,8 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form action={action} noValidate>
-      <label htmlFor={id} className={compact ? "text-sm" : "text-micro uppercase tracking-[0.12em]"}>
-        {compact ? "Newsletter: new collections and editorials." : "Email address"}
+      <label htmlFor={id} className="text-micro uppercase tracking-[0.12em]">
+        Email address
       </label>
       <div className="mt-3 flex border-b border-ink focus-within:border-clay">
         <input

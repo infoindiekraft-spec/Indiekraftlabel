@@ -1,7 +1,6 @@
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import Link from "next/link";
 import { footerLinks, siteConfig } from "@/features/content/site-content";
-import { NewsletterForm } from "@/features/newsletter/newsletter-form";
 
 export function SiteFooter() {
   return (
@@ -11,9 +10,13 @@ export function SiteFooter() {
           <p aria-hidden className="font-display text-[clamp(1.75rem,8.5vw,3.5rem)] leading-none">
             INDIEKRAFT
           </p>
-          <div className="mt-8 max-w-sm">
-            <NewsletterForm compact />
-          </div>
+          <p className="mt-6 max-w-sm text-sm text-ink-2">
+            Follow{" "}
+            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
+              {siteConfig.instagramHandle}
+            </a>{" "}
+            for new collections and editorials.
+          </p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
           {footerLinks.map((group) => (
