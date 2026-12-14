@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 2 — Frontend
-Next task: P2.2 — Hero with animations
+Next task: P2.3 — Remaining homepage sections
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
 
 ## Phase status
@@ -28,7 +28,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P1.6 | Route map; scaffold Next.js project, tooling, lint, test runners | done | Next 16.5.1 scaffold, tokens in app/globals.css, Vitest + Playwright configured, docs/ROUTES.md, .env.example. typecheck/lint/test/build/e2e all pass |
 | P1.7 | Record implementation decisions | done | See Decisions |
 | P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | done | app/(store)/layout.tsx; components/layout/*; accessible Drawer (focus trap, Esc, scroll lock); browser-only cart store + drawer (replaced by server cart in P4.1); SAMPLE catalogue source in database/catalogue (replaced in P3.6); 34 labelled SVG placeholders. Screenshots checked at 1440px and Pixel 7 |
-| P2.2 | Hero with animations and reduced-motion support | todo | |
+| P2.2 | Hero with animations and reduced-motion support | done | components/home/hero.tsx: art-directed image (getImageProps, preload), GSAP settle-zoom + desktop-only scroll parallax (gsap.matchMedia), Motion masked word/letter reveals, CTAs, scroll cue. Verified 320–1920px no horizontal overflow; reduced-motion e2e test |
 | P2.3 | Remaining homepage sections (data-driven) | todo | |
 | P2.4 | Collection listing and collection page with filters and sort UI | todo | |
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | todo | |
@@ -87,6 +87,9 @@ None.
 | 2026-12-14 | add_repo push access for infoindiekraft-spec/Indiekraftlabel; `git ls-remote` | Push refused (no push access); repo exists, public, empty |
 | 2026-12-14 | add_repo (push) retried; `git push -u origin main` | Access granted; Phase 1 history pushed to main |
 | 2026-12-14 | P2.1: typecheck, lint, build; Playwright screenshots desktop + mobile menu | Pass. Console 404s are prefetches of routes built later in Phase 2 |
+| 2026-12-14 | P2.2 screenshots 1440px + Pixel 7 | Found: wordmark cut off below fold (both), clipped on mobile, footer wordmark caused 6px horizontal scroll at 360px. All fixed; scrollWidth == viewport at 320/360/390/768/1024/1440 |
+| 2026-12-14 | Reduced-motion check (Playwright reducedMotion=reduce) | Found bug: hero headline stuck hidden (translateY 100px). Fixed SplitReveal; regression test tests/e2e/reduced-motion.spec.ts |
+| 2026-12-14 | `npm run lint`, `npm run build`, `npm run test`, `npm run test:e2e` | Pass: 4 unit, 4 e2e (desktop + mobile) |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
