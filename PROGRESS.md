@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 1 — Research and design
-Next task: P1.4 — Architecture (ARCHITECTURE.md)
+Next task: P1.6 — Scaffold Next.js project
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Owner chose to start in a local folder for now because GitHub could not be reached from the session; push once a GitHub repo is connected. Ask again before Phase 2.
 
 ## Phase status
@@ -23,9 +23,9 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P1.1 | Inspect existing project directory and repo state | done | No existing Indiekraft repo on GitHub (list_repos "kraft": none); working dir empty. New local repo at /home/user/indiekraft |
 | P1.2 | Inspect brand references (Instagram); write docs/BRAND.md | done | Instagram NOT reachable (proxy 403 + DNS fail); nothing inspected. docs/BRAND.md records this and an interim direction with labelled placeholders |
 | P1.3 | Visual identity and design system | done | docs/DESIGN_SYSTEM.md (interim tokens: colour, type, spacing, motion). Contrast verified by script |
-| P1.4 | Architecture (ARCHITECTURE.md) | todo | |
-| P1.5 | Data model and ER diagram (DATABASE.md draft) | todo | |
-| P1.6 | Route map; scaffold Next.js project, tooling, lint, test runners | todo | |
+| P1.4 | Architecture (ARCHITECTURE.md) | done | Stack versions checked on npm 2026-12-14 |
+| P1.5 | Data model and ER diagram (DATABASE.md draft) | done | Draft; finalised with migrations in P3.2 |
+| P1.6 | Route map; scaffold Next.js project, tooling, lint, test runners | in progress | create-next-app 16.5.1 into temp dir, merge into repo; add Vitest + Playwright; route stubs |
 | P1.7 | Record implementation decisions | todo | |
 | P2.1 | Layout shell: announcement bar, nav, footer, mobile nav | todo | |
 | P2.2 | Hero with animations and reduced-motion support | todo | |
@@ -82,6 +82,8 @@ None.
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 
 ## Decisions (defaults chosen)
+- TypeScript pinned to 6.0.x: typescript-eslint 8.75 supports only <6.1 (TS 7.0.2 is latest).
+- Rate limiting backed by Postgres (no extra service); swappable later.
 - Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.
 - Started as a local git repo (branch `main`) — owner's choice while GitHub access from the session is broken.
 

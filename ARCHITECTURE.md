@@ -1,0 +1,131 @@
+# Indiekraft architecture
+
+## Overview
+
+One Next.js App Router application deployed on Vercel, backed by Supabase
+(Postgres, Auth, Storage). All business logic and every third-party secret stays on the
+server. The browser only ever talks to Next.js and to Supabase through the public anon key,
+which Row Level Security (RLS) constrains.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|RSC / server actions / route handlers| N[Next.js on Vercel]
+  B -->|anon key, RLS-limited| S[(Supabase Postgres)]
+  B -->|Standard Checkout| RZC[Razorpay Checkout]
+  N -->|service role, server only| S
+  N --> ST[Supabase Storage]
+  N --> RZ[Razorpay Orders API]
+  RZ -->|webhook, raw body + HMAC| N
+  N --> AI[LLM provider, tool calling]
+  N --> RS[Resend email]
+  N --> SH[Shipping adapter: Shiprocket or Mock]
+```
+
+## Stack (versions checked on npm, 2026-12-14)
+
+| Area | Choice | Version |
+|---|---|---|
+| Framework | Next.js App Router, React | next 16.5.x, react 19.3.x |
+| Language | TypeScript, strict | 6.0.x (7.x not yet supported by typescript-eslint) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/postcss`) | 4.3.x |
+| Animation | Motion (Framer Motion), GSAP + ScrollTrigger, `@gsap/react` | motion 15, gsap 3.15 |
+| Icons | lucide-react | 1.x |
+| Data / auth | `@supabase/supabase-js`, `@supabase/ssr` | 2.120, 0.12 |
+| Validation | Zod | 4.x |
+| Payments | razorpay (Node SDK) | 2.9.x |
+| Email | resend | 6.x |
+| Tests | Vitest, Playwright | 5.x, 1.66 |
+
+Exact versions are pinned in `package.json` and the lockfile.
+
+## Folders
+
+```
+app/                 Routes only: pages, layouts, route handlers, thin server actions
+  (store)/           Storefront routes
+  account/           Customer account (auth required)
+  admin/             Admin area (role checked on the server in layout and in every action)
+  api/               Route handlers: razorpay webhook, AI chat, health
+components/          Reusable presentational UI (ui/, layout/, product/, motion/)
+features/            Feature modules: cart, checkout, catalogue, stylist, support, admin…
+                     Each holds its components, server actions and schemas
+lib/                 Shared utilities: money, env, rate limit, validation, errors
+services/            External integrations behind interfaces:
+  payments/          Razorpay client, signature verification, webhook handling
+  shipping/          ShippingProvider interface, shiprocket + mock adapters
+  ai/                Provider-agnostic LLM client, tool registry
+  email/             Resend client and templates
+database/            Typed data-access functions (the only place that queries tables)
+supabase/            migrations/, seed.sql (dev only), config
+hooks/               Client hooks
+types/               Shared types, generated Supabase types
+public/placeholders/ Labelled stand-in imagery
+tests/               unit/, integration/, e2e/ (Playwright)
+docs/                Brand, design system, guides
+```
+
+Dependency direction: `app` → `features` → `database` / `services` → `lib`.
+Components never import `database` or `services` directly.
+
+## Key principles
+
+- **Server is the authority.** Prices, totals, coupons, stock, tax and shipping are always
+  recomputed on the server from database values. Client values are display only.
+- **Money** is stored and computed as integer paise (`bigint`). Formatting only at the edge.
+- **Every input** to a server action or route handler is parsed with a Zod schema.
+- **Authorisation twice:** a server-side check (session + `user_roles`) and RLS in Postgres.
+- **Secrets** are read only in server modules via a typed `lib/env.server.ts` guarded with
+  `import "server-only"`. Only `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  and `NEXT_PUBLIC_RAZORPAY_KEY_ID` reach the browser.
+- **Integrations behind interfaces** so tests and development use clearly labelled
+  mock adapters when credentials are missing. Mock output is always marked TEST/MOCK.
+
+## Rendering
+
+- Home, collection and product pages: server components with ISR (revalidate on admin
+  changes via `revalidateTag`/`revalidatePath`).
+- Cart, checkout, account, admin: dynamic, per-request.
+- Client components only where interaction or animation needs them.
+
+## Inventory and orders
+
+- Stock lives per variant in `inventory`. Checkout runs a Postgres function that, inside one
+  transaction, locks the variant rows (`SELECT … FOR UPDATE`), checks availability, creates
+  the order and `order_items` with price snapshots, and records reservations.
+  Reservations expire if payment does not complete.
+- Payment confirmation (verified signature or verified webhook, whichever arrives first)
+  moves the order `pending_payment → confirmed` exactly once; idempotency keys on Razorpay
+  payment ID and webhook event ID prevent double processing.
+- Allowed order status transitions are defined in one table-driven function used by both
+  server code and a database check.
+
+## Payments flow
+
+1. Client submits checkout (address, cart ID, coupon).
+2. Server validates and reprices, creates the internal order (`pending_payment`) plus a Razorpay order.
+3. Client opens Razorpay Standard Checkout with the Razorpay order ID.
+4. Client posts `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature`; server
+   verifies HMAC-SHA256(`order_id|payment_id`, key secret) with a timing-safe compare.
+5. Webhook `/api/webhooks/razorpay` verifies HMAC over the raw body with the webhook secret,
+   stores the event (unique event ID), and applies state changes idempotently.
+6. When unsure (timeouts, missing webhooks), a reconciliation job fetches the order from Razorpay.
+
+## AI assistants
+
+- `/api/ai/stylist` and `/api/ai/support` route handlers. Provider and model come from env vars.
+- The model can only call registered tools; each tool validates arguments with Zod and runs
+  fixed, parameterised queries through `database/`. No raw SQL from the model.
+- Support tools take identity from the session (or a verified guest order token), never from
+  model arguments.
+- Rate limiting per IP and per user; message length limits; friendly fallback on failure.
+
+## Rate limiting
+
+Postgres-backed fixed-window counter (no extra service needed). Can be swapped for
+Upstash or Vercel KV later through `lib/rate-limit.ts`.
+
+## Environments
+
+- Local: `.env.local`, Supabase local or a dev project, Razorpay test keys, mock shipping.
+- Production: Vercel env vars, Supabase production project, Razorpay live keys only after
+  test payments and webhooks pass.
