@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-15 by Claude Code cloud session
 Current phase: 4 — E-commerce
-Next task: P4.2 — Wishlist and recently viewed
+Next task: P4.3 — Coupons with abuse protection
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. 2026-12-15: owner approved Phase 4 batch (P4.1 to P4.8) with commits and pushes to `main`. Ask again before Phase 5.
 
 ## Phase status
@@ -40,7 +40,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P3.5 | Account pages | done | /account overview, orders list + detail (status history, payment, shipments with mock marker), addresses CRUD with default handling, profile + change password, wishlist (device-saved until P4.2), returns list; proxy redirects; header account link |
 | P3.6 | Catalogue queries wired to storefront; dev seed data | done | SQL functions for search/filters/sort/facets/related; cached cookie-free reads; generated `seed.sql` (all `is_sample`); sample fallback without Supabase with a parity test; sample notice driven by data; newsletter sign-ups stored (rate limited) |
 | P4.1 | Persistent cart with guest merge and server-side pricing | done | Server cart (`carts`/`cart_items`, hashed guest token cookie; cookie cart in sample mode); every view priced from the database; stock/unpublished/unpriced line states; change size in cart; guest → account merge on every sign-in path; 50-line cap, 120 changes/min/IP |
-| P4.2 | Wishlist and recently viewed | todo | |
+| P4.2 | Wishlist and recently viewed | done | Signed-in customers keep both in their account (`wishlists`/`wishlist_items`, `recently_viewed_products`, RLS owner-only, written as the customer); guests keep them in the browser; browser lists merge into the account on sign-in and are then cleared; limits 100 saved / 24 recent; SessionSync replaces CartSync and reloads cart + wishlist when the session flips |
 | P4.3 | Coupons with abuse protection | todo | |
 | P4.4 | Tax and shipping calculation | todo | |
 | P4.5 | Checkout and order creation with stock reservation | todo | |
@@ -109,6 +109,7 @@ None.
 | 2026-12-15 | P3.5: `npm run db:reset`, `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` | pgTAP 60/60; 56 unit; e2e 70 pass, 2 skipped by design (new: account guard + return path, profile, addresses CRUD/default, orders list/detail + other customer's order hidden, empty states, change password + sign out, no sideways scroll). Errors found and fixed on the way: generated types required `order_number` (trigger-filled) → moved to column defaults (migration 0700); account nav read the URL outside Suspense (build error); Supabase auth read `Date.now()` during prerender → `await io()` in the server client; Zod union hid the phone message; duplicate input ids across forms Next keeps mounted (hidden) → `useId` |
 | 2026-12-15 | P3.6: `npm run db:reset` (with seed), `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` in database mode and again with Supabase variables blank (sample mode) | pgTAP 60/60; 72 unit + integration (16 new parity tests: database functions and sample source agree on 14 filter/search/sort cases, facets, and anon cannot see drafts or inventory); e2e database mode 70 pass / 6 skipped by design; sample mode 44 pass / 32 skipped (database-only tests). Fixed on the way: Next skips `.env.local` under NODE_ENV=test (parity test read 0 rows → uses `process.loadEnvFile`); auth e2e assumed Supabase whenever Mailpit was up; a pgTAP count included orders left by e2e runs; e2e catalogue counts now depend on mode (unpriced sample is a draft in the database) |
 | 2026-12-15 | P4.1: `npm run db:reset`, `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` (database mode twice, sample mode once) | pgTAP 60/60; 75 unit/integration (3 new pricing tests); e2e database mode 78 pass / 6 skipped (new stateful cart tests: server pricing follows DB price changes, cart shared across tabs, stock caps and shortfalls, size change, sold out, unpublished item, guest → account merge, sign-out); sample mode 44 pass / 40 skipped. Found and fixed: cart refresh reused an in-flight request, so a sign-out could show the old account cart (responses are now sequenced; newest wins); test product left by a timed-out run skewed counts (global cleanup + stateful tests run after read-only ones); pgTAP and parity tests counted rows other tests create (scoped to their fixtures) |
+| 2026-12-15 | P4.2: `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` (database mode, sample mode) | pgTAP 60/60; 75 unit + 16 integration pass; e2e database mode 82 pass / 6 skipped (new: guest wishlist merges on sign-in, follows the customer to a second browser, removal syncs back; recently viewed follows the customer to a second browser); sample mode 44 pass / 44 skipped (database-only specs) |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -141,6 +142,7 @@ None.
 - Playwright: tests that change shared database state live in `*.stateful.spec.ts` and run after the read-only projects; a global setup removes leftover test products.
 - Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
+- Wishlist and recently viewed (P4.2): for signed-in customers the account is the source of truth and writes run as the customer, so RLS limits them to their own rows and only published products can be saved. Wishlist changes show at once and roll back with a message if the server refuses. Guest lists stay in localStorage and are merged (then cleared) at the first sync after sign-in; signing out shows the device list again, which is empty after a merge.
 
 ## Owner input needed
 
@@ -171,7 +173,7 @@ None.
 - [ ] Product media from Supabase Storage needs the bucket and `images.remotePatterns` (P5.3); seeded products use local placeholders.
 - [ ] Catalogue search is substring-based in SQL; revisit ranking (full-text) if the catalogue grows to thousands of products.
 - [ ] Local test runs leave test users, orders and subscribers in the local database; `npm run db:reset` clears them.
-- [ ] Wishlist is saved per device until P4.2 (account page says so). Returns are listed but requested via Contact until P5.6.
+- [ ] Returns are listed but requested via Contact until P5.6.
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports

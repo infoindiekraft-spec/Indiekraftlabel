@@ -27,7 +27,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/account/orders`, `/account/orders/[orderNumber]` | Order history and detail | P3.5 |
 | `/account/addresses`, `/account/addresses/new`, `/account/addresses/[id]` | Saved addresses | P3.5 |
 | `/account/profile` | Profile | P3.5 |
-| `/account/wishlist` | Wishlist (device-saved list in P3.5; synced to account in P4.2) | P3.5 / P4.2 |
+| `/account/wishlist` | Wishlist (saved to the account; guest list merged on sign-in) | P3.5 / P4.2 |
 | `/account/returns` | Return requests (list in P3.5; requests in P5.6) | P3.5 / P5.6 |
 
 ## Admin (admin role, checked on server + RLS)

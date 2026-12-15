@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { CartDrawer } from "@/features/cart/cart-drawer";
-import { CartSync } from "@/features/cart/cart-sync";
+import { SessionSync } from "@/features/session/session-sync";
 import { announcement, navLinks } from "@/features/content/site-content";
 import { AnnouncementBar, SampleDataNotice } from "./announcement-bar";
 import { SiteFooter } from "./site-footer";
@@ -25,7 +25,7 @@ export function StoreChrome({ children, sampleNotice }: { children: ReactNode; s
       <SiteFooter />
       <CartDrawer />
       <Suspense fallback={null}>
-        <CartSync />
+        <SessionSync />
       </Suspense>
     </>
   );

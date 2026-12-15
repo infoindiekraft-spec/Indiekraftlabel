@@ -8,7 +8,7 @@ import { useWishlist } from "@/features/wishlist/wishlist-store";
 import type { Product } from "@/types/catalogue";
 
 export function AccountWishlist() {
-  const { slugs } = useWishlist();
+  const { slugs, mode, error } = useWishlist();
   const [products, setProducts] = useState<Product[] | null>(null);
   const key = slugs.join(",");
 
@@ -25,7 +25,15 @@ export function AccountWishlist() {
     };
   }, [key]);
 
-  if (products === null) return <div className="h-40" aria-busy="true" />;
+  if (error && mode !== "account") {
+    return (
+      <p role="alert" className="border border-line px-6 py-10 text-center text-ink-2">
+        {error}
+      </p>
+    );
+  }
+  // Wait for the account list before deciding the wishlist is empty.
+  if (products === null || mode !== "account") return <div className="h-40" aria-busy="true" />;
   if (!products.length) {
     return (
       <div className="border border-line px-6 py-10 text-center">

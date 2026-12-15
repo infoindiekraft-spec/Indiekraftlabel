@@ -22,7 +22,7 @@ export function WishlistButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleWishlist(slug);
+        void toggleWishlist(slug);
       }}
       aria-pressed={saved}
       aria-label={withLabel ? undefined : saved ? `Remove ${name} from wishlist` : `Save ${name} to wishlist`}
