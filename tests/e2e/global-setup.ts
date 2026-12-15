@@ -21,4 +21,6 @@ export default async function globalSetup() {
   const coupons = await admin.from("coupons").delete().like("code", "E2E-%");
   if (coupons.error) throw new Error(`e2e cleanup failed: ${coupons.error.message}`);
   await setStoreSettings(admin, DEFAULT_SETTINGS);
+  // Assistant limits are per network address, and every local test shares one.
+  await admin.from("rate_limits").delete().like("key", "ai:%");
 }

@@ -45,7 +45,7 @@ app/                 Routes only: pages, layouts, route handlers, thin server ac
   (store)/           Storefront routes
   account/           Customer account (auth required)
   admin/             Admin area (role checked on the server in layout and in every action)
-  api/               Route handlers: razorpay webhook, AI chat, health
+  api/               Route handlers: razorpay webhook, cron, health
 components/          Reusable presentational UI (ui/, layout/, product/, motion/)
 features/            Feature modules: cart, checkout, catalogue, stylist, support, admin…
                      Each holds its components, server actions and schemas
@@ -125,7 +125,13 @@ Components never import `database` or `services` directly.
 
 ## AI assistants
 
-- `/api/ai/stylist` and `/api/ai/support` route handlers. Provider and model come from env vars.
+- Each assistant is a Server Action (`features/stylist/actions.ts` `askStylist`, P6.3 support),
+  which gives same-origin (CSRF) checks for free. Provider and model come from env vars.
+- Stylist (P6.2): tools in `features/stylist/tools.ts` read the catalogue data layer, with
+  live stock from `get_variant_availability`; replies carry product cards; `add_to_cart`
+  only proposes a line and the customer's tap on the card calls the normal cart action.
+  The chat (`stylist-chat.tsx`) shows on collection, product and search pages when
+  configured; the conversation is kept for the browser tab in sessionStorage.
 - `services/ai`: provider-neutral types and `AiProvider`; `AnthropicProvider` (official SDK,
   `AI_MODEL` default `claude-opus-5-5`) and a labelled `[TEST/MOCK]` provider for development.
   `getAiProvider()` returns null when nothing is configured, and the assistants show a fallback.

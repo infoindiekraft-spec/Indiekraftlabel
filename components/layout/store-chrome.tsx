@@ -1,20 +1,24 @@
 import { Suspense, type ReactNode } from "react";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { SessionSync } from "@/features/session/session-sync";
+import { StylistChat } from "@/features/stylist/stylist-chat";
 import { navLinks } from "@/features/content/site-content";
 import type { ContentOf } from "@/features/content/schema";
 import { AnnouncementBar, SampleDataNotice } from "./announcement-bar";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
-/** Storefront frame: announcement, header, footer and cart drawer. */
+/** Storefront frame: announcement, header, footer, cart drawer and (when configured) the stylist. */
 export function StoreChrome({
   children,
   sampleNotice,
   announcement,
   instagram,
+  stylist,
 }: {
   children: ReactNode;
+  /** True when an AI provider and the database are configured. */
+  stylist: boolean;
   sampleNotice: boolean;
   announcement: ContentOf<"announcement">;
   instagram: { url: string; handle: string };
@@ -35,6 +39,11 @@ export function StoreChrome({
       </main>
       <SiteFooter instagram={instagram} />
       <CartDrawer />
+      {stylist && (
+        <Suspense fallback={null}>
+          <StylistChat />
+        </Suspense>
+      )}
       <Suspense fallback={null}>
         <SessionSync />
       </Suspense>

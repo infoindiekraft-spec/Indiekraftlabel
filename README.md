@@ -53,4 +53,4 @@ npm run test:e2e    # Playwright (runs against `npm run start`; build first)
 - [`docs/ROUTES.md`](docs/ROUTES.md): route map
 
 Setup guides for Supabase, Razorpay, AI, email, shipping and deployment are added as each
-phase is built.
+phase is built. AI assistants: [docs/AI_SETUP.md](docs/AI_SETUP.md).

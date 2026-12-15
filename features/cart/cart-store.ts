@@ -102,9 +102,9 @@ export const cartActions = {
       set({ loaded: true });
     }
   },
-  async add(variantId: string, quantity = 1): Promise<CartActionResult> {
-    const result = await run(() => addToCart({ variantId, quantity }));
-    if (result.ok) set({ drawerOpen: true });
+  async add(variantId: string, quantity = 1, options: { openDrawer?: boolean } = {}): Promise<CartActionResult> {
+    const result = await run(() => addToCart({ variantId, quantity }), { inline: options.openDrawer === false });
+    if (result.ok && options.openDrawer !== false) set({ drawerOpen: true });
     return result;
   },
   setQuantity: (variantId: string, quantity: number) => run(() => updateCartQuantity({ variantId, quantity })),
