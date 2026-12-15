@@ -241,6 +241,14 @@ All `security definer`, callable only by the service role.
 Tax and shipping arithmetic lives in `features/cart/totals.ts` (pure, unit-tested) and is
 applied to the cart and, in P4.5, to orders.
 
+## Admin (P5.1)
+
+- `log_admin_action(action, entity, entity_id, diff)`: the only way to write `audit_logs`.
+  Staff only; the actor is `auth.uid()`, never a parameter. Action names are dotted lower case
+  (`product.publish`); entity names lower case. Admins read the log (RLS); staff cannot.
+- Roles live in `user_roles` (`staff`, `admin`); `is_staff()` / `is_admin()` back every staff
+  policy. Granted with `npm run admin:grant`.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal

@@ -30,10 +30,15 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/account/wishlist` | Wishlist (saved to the account; guest list merged on sign-in) | P3.5 / P4.2 |
 | `/account/returns` | Return requests (list in P3.5; requests in P5.6) | P3.5 / P5.6 |
 
-## Admin (admin role, checked on server + RLS)
+## Admin (staff or admin role, checked on the server for every page and action, and again by RLS)
+
+Signed-out visitors are redirected to `/login?next=…`; signed-in users without a role get the
+not-found page. Staff: catalogue, inventory, orders, returns, support. Admin only: coupons, content,
+settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
+
 | Route | Phase |
 |---|---|
-| `/admin` | P5.2 |
+| `/admin` | P5.1 (shell), P5.2 (dashboard) |
 | `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | P5.3–P5.4 |
 | `/admin/collections` | P5.5 |
 | `/admin/inventory` | P5.5 |

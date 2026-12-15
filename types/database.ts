@@ -725,6 +725,9 @@ isOneToOne: false
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"log_admin_action":
+{ Args: { "p_action": string,"p_diff"?: Json,"p_entity": string,"p_entity_id"?: string }; Returns: number
+                           },
 "mark_payment_refund":
 { Args: { "p_provider_order_id": string,"p_refund_id": string }; Returns: undefined
                            },

@@ -6,7 +6,7 @@ const GUEST_ONLY = new Set(["/login", "/signup"]);
 
 /**
  * Refreshes the Supabase session cookie once per navigation so Server Components
- * see a valid token, and makes optimistic redirects (signed out → /login for /account,
+ * see a valid token, and makes optimistic redirects (signed out → /login for /account and /admin,
  * signed in → /account for /login and /signup). Real authorisation happens in pages,
  * actions and RLS.
  */
@@ -43,7 +43,8 @@ export async function refreshSupabaseSession(request: NextRequest): Promise<Next
     return redirect;
   };
 
-  if (!signedIn && (pathname === "/account" || pathname.startsWith("/account/"))) {
+  const isPrivate = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  if (!signedIn && (isPrivate("/account") || isPrivate("/admin"))) {
     return redirectTo(`/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (signedIn && GUEST_ONLY.has(pathname)) return redirectTo("/account");

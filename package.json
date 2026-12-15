@@ -17,7 +17,8 @@
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
     "db:types": "supabase gen types typescript --local > types/database.ts",
-    "db:seed:generate": "node --experimental-strip-types --no-warnings scripts/generate-seed.mts"
+    "db:seed:generate": "node --experimental-strip-types --no-warnings scripts/generate-seed.mts",
+    "admin:grant": "node --experimental-strip-types --no-warnings scripts/grant-role.mts"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

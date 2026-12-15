@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Suspense } from "react";
 import { AccountNav, AccountNavList } from "@/features/account/components/account-nav";
+import { AdminLink } from "@/features/admin/components/admin-link";
 
 export const metadata: Metadata = { title: { template: "%s · Account · Indiekraft", default: "Account" }, robots: { index: false } };
 
@@ -12,6 +13,9 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
         <aside>
           <Suspense fallback={<AccountNavList />}>
             <AccountNav />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AdminLink />
           </Suspense>
         </aside>
         <div className="min-w-0">{children}</div>
