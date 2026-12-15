@@ -48,6 +48,29 @@ Role changes take effect on the next page load.
 - A **TEST/MOCK** note appears when some orders were paid with the test payment provider;
   no money moved for those.
 
+## Products
+
+**Products** lists everything, newest change first. Search by name or SKU; filter by status
+or category.
+
+To add a product:
+
+1. **New product**: enter the name, SKU (your product code) and, if known, the selling price
+   and MRP. **Create draft**. Drafts are hidden from the store.
+2. **Sizes and stock**: choose the sizes, type the colour (and its colour code for the
+   swatch), the stock per size, then **Add sizes**. Repeat for each colour. Each size gets its
+   own SKU, built from the product SKU.
+3. Photos: see the image manager (added next).
+4. **Publish** in the Status panel. It stays disabled until there is a selling price and at
+   least one size on sale; the checklist says what is missing.
+
+Prices are in rupees, GST included when the store's prices include GST. The "% off" buttons
+set the selling price from the MRP. Leave a size's price empty to use the product price.
+
+Changing stock or a price shows in the store straight away. **Unpublish** hides a product;
+**Archive** hides it for good while keeping past orders linked. Only products that have never
+been ordered can be deleted. Every change is recorded in the audit log.
+
 ## Audit log
 
 Sensitive admin actions (publishing, price and stock changes, order status changes,

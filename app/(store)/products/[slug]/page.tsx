@@ -15,6 +15,13 @@ import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { isInStock, sortSizes } from "@/lib/catalogue";
 import type { Product } from "@/types/catalogue";
 
+/**
+ * Products and collections are added in the admin at any time, so most slugs are unknown at
+ * build. Let those render on request (from the cached catalogue) instead of failing the
+ * runtime prerender; slugs from generateStaticParams are still built ahead of time.
+ */
+export const instant = false;
+
 export async function generateStaticParams() {
   return (await listProductSlugs()).map((slug) => ({ slug }));
 }

@@ -253,6 +253,13 @@ applied to the cart and, in P4.5, to orders.
   Returns the overview figures as JSON. Definitions are in the migration header: a sale is a
   captured payment on an order not cancelled, returned or refunded; days are India time.
 
+- Product admin (P5.3): `audit_catalogue_change` triggers on `products`, `product_variants`
+  and `inventory` write `audit_logs` rows for changes made by staff (actions `product.create`,
+  `product.update`, `product.delete`, `variant.*`, `inventory.adjust`; `diff` holds only the
+  changed fields as `[old, new]`). `admin_set_product_status(id, status)` refuses `no_price`
+  and `no_variants` when publishing. A deferred constraint trigger refuses
+  `last_active_variant` when an on-sale product would be left with no size on sale.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal

@@ -15,6 +15,13 @@ async function resolveCollection(slug: string) {
   return getCollectionBySlug(slug);
 }
 
+/**
+ * Products and collections are added in the admin at any time, so most slugs are unknown at
+ * build. Let those render on request (from the cached catalogue) instead of failing the
+ * runtime prerender; slugs from generateStaticParams are still built ahead of time.
+ */
+export const instant = false;
+
 export async function generateStaticParams() {
   const collections = await listCollections();
   return [{ slug: ALL.slug }, ...collections.map((c) => ({ slug: c.slug }))];

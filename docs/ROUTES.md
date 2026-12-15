@@ -39,7 +39,7 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | Route | Phase |
 |---|---|
 | `/admin` | P5.1 (shell), P5.2 (dashboard) |
-| `/admin/products`, `/admin/products/new`, `/admin/products/[id]` | P5.3–P5.4 |
+| `/admin/products` (list, search, filters), `/admin/products/new`, `/admin/products/[id]` (details, price, sizes and stock, status) | P5.3; photos P5.4 |
 | `/admin/collections` | P5.5 |
 | `/admin/inventory` | P5.5 |
 | `/admin/coupons` | P5.5 |

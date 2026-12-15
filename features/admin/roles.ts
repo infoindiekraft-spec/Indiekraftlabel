@@ -13,7 +13,10 @@ export type AdminSection = {
  * Admin sections, in navigation order. A section is listed here only once its page exists,
  * so the navigation never shows a dead link.
  */
-export const ADMIN_SECTIONS: readonly AdminSection[] = [{ href: "/admin", label: "Overview", role: "staff" }];
+export const ADMIN_SECTIONS: readonly AdminSection[] = [
+  { href: "/admin", label: "Overview", role: "staff" },
+  { href: "/admin/products", label: "Products", role: "staff" },
+];
 
 /** admin can do everything staff can. */
 export function roleAllows(roles: readonly AppRole[], needed: AppRole): boolean {

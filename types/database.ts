@@ -676,6 +676,9 @@ isOneToOne: false
             "admin_dashboard":
 { Args: { "p_days"?: number }; Returns: Json
                            },
+"admin_set_product_status":
+{ Args: { "p_product_id": string,"p_status": Database["public"]['Enums']["product_status"] }; Returns: Database["public"]['Enums']["product_status"]
+                           },
 "begin_payment_event":
 { Args: { "p_event_id": string,"p_event_type": string,"p_payload": Json,"p_provider": string }; Returns: string
                            },
