@@ -36,6 +36,10 @@ export interface CartStore {
   add(variantId: string, quantity: number): Promise<void>;
   set(variantId: string, quantity: number): Promise<void>;
   remove(variantId: string): Promise<void>;
+  /** The coupon code saved on the cart, if any. */
+  coupon(): Promise<string | null>;
+  /** Saves (or clears) the cart's coupon code; creates the cart if needed. */
+  setCoupon(code: string | null): Promise<void>;
 }
 
 class DatabaseCart implements CartStore {
@@ -60,6 +64,13 @@ class DatabaseCart implements CartStore {
   }
   async remove(variantId: string) {
     if (this.cartId) await repo.removeItem(this.cartId, variantId);
+  }
+  async coupon() {
+    return this.cartId ? repo.getCartCoupon(this.cartId) : null;
+  }
+  async setCoupon(code: string | null) {
+    if (code === null && !this.cartId) return;
+    await repo.setCartCoupon(await this.id(), code);
   }
 }
 
@@ -98,6 +109,19 @@ class CookieCart implements CartStore {
   }
   async remove(variantId: string) {
     await this.write((await this.read()).filter((i) => i.variantId !== variantId));
+  }
+  // Coupons live in the database; the sample preview has none.
+  async coupon() {
+    return null;
+  }
+  async setCoupon(code: string | null) {
+    if (code !== null) throw new CouponsUnavailableError();
+  }
+}
+
+export class CouponsUnavailableError extends Error {
+  constructor() {
+    super("Coupons can't be used in this preview.");
   }
 }
 

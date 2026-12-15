@@ -4,9 +4,11 @@ import { useSyncExternalStore } from "react";
 import type { CartActionResult, CartView } from "@/types/cart";
 import {
   addToCart,
+  applyCoupon,
   changeCartVariant,
   getCart,
   importBrowserCart,
+  removeCoupon,
   removeFromCart,
   updateCartQuantity,
 } from "./actions";
@@ -71,12 +73,14 @@ const accept = (seq: number) => {
   return true;
 };
 
-async function run(action: () => Promise<CartActionResult>): Promise<CartActionResult> {
+/** `inline`: the caller shows the failure message itself (e.g. next to the coupon field). */
+async function run(action: () => Promise<CartActionResult>, { inline = false } = {}): Promise<CartActionResult> {
   const seq = ++issued;
   set({ pending: true, message: null });
   try {
     const result = await action();
-    if (accept(seq)) set({ cart: result.cart, loaded: true, pending: false, message: result.ok ? null : result.message });
+    if (accept(seq))
+      set({ cart: result.cart, loaded: true, pending: false, message: result.ok || inline ? null : result.message });
     else set({ pending: false });
     return result;
   } catch {
@@ -106,6 +110,8 @@ export const cartActions = {
   setQuantity: (variantId: string, quantity: number) => run(() => updateCartQuantity({ variantId, quantity })),
   remove: (variantId: string) => run(() => removeFromCart({ variantId })),
   changeVariant: (from: string, to: string) => run(() => changeCartVariant({ from, to })),
+  applyCoupon: (code: string) => run(() => applyCoupon({ code }), { inline: true }),
+  removeCoupon: () => run(() => removeCoupon(), { inline: true }),
   dismissMessage: () => set({ message: null }),
   open: () => set({ drawerOpen: true }),
   close: () => set({ drawerOpen: false, message: null }),

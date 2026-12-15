@@ -165,3 +165,14 @@ function sampleFacts(ids: string[]): VariantFacts {
   }
   return { details, options };
 }
+
+export async function getCartCoupon(cartId: string): Promise<string | null> {
+  const { data, error } = await db().from("carts").select("coupon_code").eq("id", cartId).single();
+  if (error) fail("coupon", error);
+  return data.coupon_code;
+}
+
+export async function setCartCoupon(cartId: string, code: string | null): Promise<void> {
+  const { error } = await db().from("carts").update({ coupon_code: code }).eq("id", cartId);
+  if (error) fail("set coupon", error);
+}

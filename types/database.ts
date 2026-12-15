@@ -670,6 +670,16 @@ isOneToOne: false
 "catalogue_facets":
 { Args: { "p_collection"?: string }; Returns: Json
                            },
+"coupon_uses":
+{ Args: { "p_coupon_id": string,"p_email"?: string,"p_user_id"?: string }; Returns: {
+              "customer_uses": number,"total_uses": number
+            }[]
+                           },
+"evaluate_coupon":
+{ Args: { "p_code": string,"p_email"?: string,"p_subtotal_paise": number,"p_user_id"?: string }; Returns: {
+              "code": string,"coupon_id": string,"discount_paise": number,"error": string,"min_cart_paise": number
+            }[]
+                           },
 "get_variant_availability":
 { Args: { "p_product_ids": (string)[] }; Returns: {
               "available": number,"product_id": string,"variant_id": string

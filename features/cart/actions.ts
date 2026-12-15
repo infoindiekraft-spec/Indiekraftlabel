@@ -2,11 +2,14 @@
 
 import { z } from "zod";
 import { variantFacts } from "@/database/cart";
+import { evaluateCoupon } from "@/database/coupons";
+import { getCurrentUser } from "@/features/auth/session";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
 import type { CartActionResult, CartView } from "@/types/cart";
+import { couponMessage, normaliseCouponCode, withCoupon } from "./coupons";
 import { EMPTY_CART, MAX_LINE_QUANTITY, priceCart } from "./pricing";
-import { CartFullError, currentCart, type CartStore } from "./session";
+import { CartFullError, CouponsUnavailableError, currentCart, type CartStore } from "./session";
 
 const variantId = z.string().min(1).max(80);
 const quantity = z.number().int().min(1).max(MAX_LINE_QUANTITY);
@@ -15,7 +18,19 @@ async function view(cart: CartStore): Promise<CartView> {
   const items = await cart.items();
   if (!items.length) return EMPTY_CART;
   const { details, options } = await variantFacts(items.map((i) => i.variantId));
-  return priceCart(items, details, options);
+  const priced = priceCart(items, details, options);
+  const code = await cart.coupon();
+  if (!code) return priced;
+  try {
+    const user = await getCurrentUser();
+    return withCoupon(priced, await evaluateCoupon({ code, subtotal: priced.subtotal, userId: user?.id, email: user?.email }));
+  } catch (e) {
+    console.error("[cart] coupon check failed", e);
+    return {
+      ...priced,
+      coupon: { code, applied: false, discount: 0, message: "We couldn't check this code right now." },
+    };
+  }
 }
 
 async function safeView(): Promise<CartView> {
@@ -131,5 +146,44 @@ export async function importBrowserCart(input: unknown): Promise<CartView> {
   } catch (e) {
     console.error("[cart] import failed", e);
     return safeView();
+  }
+}
+
+/**
+ * Applies a coupon code to the cart. Abuse protection: codes are format-checked, attempts
+ * are limited to 10 per 10 minutes per visitor (on top of the cart limit), unknown,
+ * inactive and future codes all get the same answer, and one coupon per cart. The code is
+ * checked again on every cart view and, under a row lock, when the order is placed.
+ */
+export async function applyCoupon(input: unknown): Promise<CartActionResult> {
+  try {
+    if (!isSupabaseConfigured()) return failed(new CouponsUnavailableError().message);
+    if (!(await allow("coupon", await clientKey(), 10, 600))) {
+      return failed("Too many code attempts. Please wait a few minutes and try again.");
+    }
+    const code = normaliseCouponCode((input as { code?: unknown } | null)?.code);
+    if (!code) return failed(couponMessage("invalid", 0, 0));
+    const cart = await currentCart();
+    const current = await view(cart);
+    if (!current.lines.length) return failed("Add items to your cart before applying a code.");
+    const user = await getCurrentUser();
+    const result = await evaluateCoupon({ code, subtotal: current.subtotal, userId: user?.id, email: user?.email });
+    if (result.error) return failed(couponMessage(result.error, result.minCart, current.subtotal));
+    await cart.setCoupon(result.code);
+    return { ok: true, cart: await view(cart) };
+  } catch (e) {
+    console.error("[cart] apply coupon failed", e);
+    return failed("Something went wrong. Please try again.");
+  }
+}
+
+export async function removeCoupon(): Promise<CartActionResult> {
+  try {
+    const cart = await currentCart();
+    await cart.setCoupon(null);
+    return { ok: true, cart: await view(cart) };
+  } catch (e) {
+    console.error("[cart] remove coupon failed", e);
+    return failed("Something went wrong. Please try again.");
   }
 }

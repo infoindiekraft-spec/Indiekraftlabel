@@ -1,9 +1,13 @@
 import { testAdmin } from "./helpers/supabase-admin";
 
-/** Removes test products left behind by an interrupted run (local database only). */
+/** Removes test products and coupons left behind by an interrupted run (local database only). */
 export default async function globalSetup() {
   const admin = testAdmin();
   if (!admin) return;
   const { error } = await admin.from("products").delete().like("slug", "e2e-test-product-%");
   if (error) throw new Error(`e2e cleanup failed: ${error.message}`);
+  const orders = await admin.from("orders").delete().eq("email", "e2e-coupon@example.com");
+  if (orders.error) throw new Error(`e2e cleanup failed: ${orders.error.message}`);
+  const coupons = await admin.from("coupons").delete().like("code", "E2E-%");
+  if (coupons.error) throw new Error(`e2e cleanup failed: ${coupons.error.message}`);
 }

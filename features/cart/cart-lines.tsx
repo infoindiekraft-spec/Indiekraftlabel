@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useId, useState } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { formatINR } from "@/lib/money";
 import type { CartLineView, CartView } from "@/types/cart";
@@ -132,14 +133,102 @@ export function CartMessage() {
   );
 }
 
+function CouponForm({ cart }: { cart: CartView }) {
+  const { pending } = useCart();
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+
+  if (cart.coupon) {
+    const { coupon } = cart;
+    return (
+      <div className="border border-line px-3 py-2 text-sm" data-coupon={coupon.code}>
+        <div className="flex items-center justify-between gap-3">
+          <span>
+            Code <strong className="font-medium">{coupon.code}</strong> {coupon.applied ? "applied" : "not applied"}
+          </span>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={async () => {
+              const result = await cartActions.removeCoupon();
+              setError(result.ok ? null : result.message);
+            }}
+            className="text-xs underline underline-offset-4 disabled:opacity-40"
+            aria-label={`Remove code ${coupon.code}`}
+          >
+            Remove
+          </button>
+        </div>
+        {coupon.message ? <p className="mt-1 text-xs text-danger">{coupon.message}</p> : null}
+        {error ? <p role="alert" className="mt-1 text-xs text-danger">{error}</p> : null}
+      </div>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!code.trim()) return setError("Enter a code.");
+        const result = await cartActions.applyCoupon(code);
+        if (result.ok) setCode("");
+        setError(result.ok ? null : result.message);
+      }}
+    >
+      <label htmlFor={`${id}-coupon`} className="text-xs text-ink-2">
+        Coupon code
+      </label>
+      <div className="mt-1 flex gap-2">
+        <input
+          id={`${id}-coupon`}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={32}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-coupon-error` : undefined}
+          className="h-10 min-w-0 flex-1 border border-line bg-transparent px-3 text-sm uppercase outline-none focus:border-ink"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-10 border border-ink px-4 text-micro uppercase tracking-[0.12em] disabled:opacity-40"
+        >
+          Apply
+        </button>
+      </div>
+      {error ? (
+        <p id={`${id}-coupon-error`} role="alert" className="mt-1 text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
 export function CartSummary({ cart }: { cart: CartView }) {
   return (
     <div className="space-y-3">
+      <CouponForm cart={cart} />
       <div className="flex justify-between text-sm">
         <span>Subtotal</span>
         <span data-cart-subtotal>{formatINR(cart.subtotal)}</span>
       </div>
-      <p className="text-xs text-ink-2">Shipping, tax and discounts are calculated at checkout.</p>
+      {cart.discount > 0 ? (
+        <div className="flex justify-between text-sm">
+          <span>Discount ({cart.coupon?.code})</span>
+          <span data-cart-discount>−{formatINR(cart.discount)}</span>
+        </div>
+      ) : null}
+      <div className="flex justify-between border-t border-line pt-3 text-sm font-medium">
+        <span>Total before shipping</span>
+        <span data-cart-total>{formatINR(cart.total)}</span>
+      </div>
+      <p className="text-xs text-ink-2">Shipping and tax are calculated at checkout.</p>
       {cart.hasIssues ? (
         <p className="text-xs text-danger">Some items need attention before you can check out.</p>
       ) : null}

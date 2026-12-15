@@ -42,11 +42,24 @@ export type CartLineView = {
   options: CartVariantOption[];
 };
 
+export type CouponError = "invalid" | "expired" | "exhausted" | "used" | "min_cart";
+
+/** Result of checking a coupon code against a subtotal (database function evaluate_coupon). */
+export type CouponEvaluation = { code: string; discount: Paise; error: CouponError | null; minCart: Paise };
+
+/** The coupon saved on a cart. It stays on the cart when it stops applying, with the reason. */
+export type CartCouponView = { code: string; applied: boolean; discount: Paise; message: string | null };
+
 export type CartView = {
   lines: CartLineView[];
   itemCount: number;
   /** Sum of line totals for lines that can be bought. */
   subtotal: Paise;
+  coupon: CartCouponView | null;
+  /** Coupon discount; 0 when no coupon applies. */
+  discount: Paise;
+  /** subtotal − discount (tax and shipping are added in P4.4). */
+  total: Paise;
   /** True when any line must be fixed before checkout. */
   hasIssues: boolean;
 };

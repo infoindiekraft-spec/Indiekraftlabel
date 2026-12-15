@@ -57,12 +57,16 @@ export function priceCart(
       options: options.get(d.productId) ?? [],
     };
   });
+  const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
   return {
     lines,
     itemCount: lines.reduce((n, l) => n + l.quantity, 0),
-    subtotal: lines.reduce((sum, l) => sum + l.lineTotal, 0),
+    subtotal,
+    coupon: null,
+    discount: 0,
+    total: subtotal,
     hasIssues: lines.some((l) => l.status !== "ok"),
   };
 }
 
-export const EMPTY_CART: CartView = { lines: [], itemCount: 0, subtotal: 0, hasIssues: false };
+export const EMPTY_CART: CartView = { lines: [], itemCount: 0, subtotal: 0, coupon: null, discount: 0, total: 0, hasIssues: false };
