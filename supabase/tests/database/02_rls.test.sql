@@ -134,14 +134,14 @@ select is((select count(*)::int from public.products where slug like 'rls-%'), 2
 select is((select count(*)::int from public.orders where id::text like '55555555-%'), 2, 'staff sees every customer''s orders');
 select isnt_empty($$ update public.inventory set on_hand = 10 where variant_id = '44444444-0000-0000-0000-000000000001' returning variant_id $$,
   'staff can update inventory');
-select is((select count(*)::int from public.coupons), 1, 'staff can read coupons');
+select is((select count(*)::int from public.coupons where code = 'RLSTEST'), 1, 'staff can read coupons');
 select throws_ok($$ insert into public.coupons (code, discount_type, value) values ('STAFFX', 'fixed', 100) $$,
   '42501', null, 'staff cannot create coupons');
 select is((select count(*)::int from public.audit_logs), 0, 'staff cannot read audit logs');
 
 -- Admin -------------------------------------------------------------------
 select pg_temp.act_as('11111111-0000-0000-0000-000000000004');
-select is((select count(*)::int from public.newsletter_subscribers), 1, 'admin can read newsletter subscribers');
+select is((select count(*)::int from public.newsletter_subscribers where email = 'news@example.com'), 1, 'admin can read newsletter subscribers');
 select lives_ok($$ insert into public.user_roles (user_id, role) values ('11111111-0000-0000-0000-000000000001', 'staff') $$,
   'admin can grant roles');
 

@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { mergeGuestCartInto } from "@/features/cart/session";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 const DESTINATIONS: Partial<Record<EmailOtpType, string>> = {
@@ -23,10 +24,11 @@ export async function GET(request: NextRequest) {
   const supabase = await getServerSupabase();
   if (!supabase) return fail("unavailable");
 
-  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
   if (error) {
     console.error("[auth] verify failed", error.code, error.status);
     return fail(type === "recovery" ? "reset-link" : "link");
   }
+  if (data.user) await mergeGuestCartInto(data.user.id);
   return NextResponse.redirect(new URL(destination, request.nextUrl.origin));
 }

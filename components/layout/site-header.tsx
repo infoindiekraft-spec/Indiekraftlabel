@@ -4,7 +4,7 @@ import { Menu, Search, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Drawer } from "@/components/ui/drawer";
-import { cartActions, cartCount, useCart } from "@/features/cart/cart-store";
+import { cartActions, useCart } from "@/features/cart/cart-store";
 import { Wordmark } from "./wordmark";
 
 type NavLink = { label: string; href: string };
@@ -12,8 +12,7 @@ type NavLink = { label: string; href: string };
 export function SiteHeader({ links }: { links: NavLink[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { lines } = useCart();
-  const count = cartCount(lines);
+  const count = useCart().cart.itemCount;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

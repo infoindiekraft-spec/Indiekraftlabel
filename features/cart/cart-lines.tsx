@@ -5,71 +5,111 @@ import Image from "next/image";
 import Link from "next/link";
 import { SampleBadge } from "@/components/ui/container";
 import { formatINR } from "@/lib/money";
-import { type CartLine, cartActions, MAX_LINE_QUANTITY } from "./cart-store";
+import type { CartLineView, CartView } from "@/types/cart";
+import { cartActions, MAX_LINE_QUANTITY, useCart } from "./cart-store";
+import { LINE_MESSAGES } from "./pricing";
 
-export function CartLines({ lines, onNavigate }: { lines: CartLine[]; onNavigate?: () => void }) {
+function LineOptions({ line }: { line: CartLineView }) {
+  const sameColour = line.options.filter((o) => o.colour === line.colour);
+  if (sameColour.length < 2) return <p className="mt-1 text-xs text-ink-2">{line.colour} / {line.size}</p>;
   return (
-    <ul className="divide-y divide-line">
+    <p className="mt-1 flex items-center gap-1 text-xs text-ink-2">
+      {line.colour} /
+      <select
+        aria-label={`Size for ${line.name}`}
+        value={line.variantId}
+        onChange={(e) => void cartActions.changeVariant(line.variantId, e.target.value)}
+        className="border-b border-line bg-transparent py-0.5 text-ink outline-none focus:border-ink"
+      >
+        {sameColour.map((o) => (
+          <option key={o.variantId} value={o.variantId} disabled={o.available <= 0 && o.variantId !== line.variantId}>
+            {o.size}
+            {o.available <= 0 ? " (sold out)" : ""}
+          </option>
+        ))}
+      </select>
+    </p>
+  );
+}
+
+export function CartLines({ lines, onNavigate }: { lines: CartLineView[]; onNavigate?: () => void }) {
+  const { pending } = useCart();
+  return (
+    <ul className="divide-y divide-line" aria-busy={pending}>
       {lines.map((l) => {
-        const max = Math.min(MAX_LINE_QUANTITY, l.maxAvailable);
+        const max = Math.min(MAX_LINE_QUANTITY, Math.max(l.available, 1));
+        const href = l.productSlug ? `/products/${l.productSlug}` : null;
         return (
           <li key={l.variantId} className="flex gap-4 py-5">
-            <Link
-              href={`/products/${l.productSlug}`}
-              onClick={onNavigate}
-              className="relative aspect-[4/5] w-24 shrink-0 bg-paper-2"
-            >
-              <Image src={l.image.src} alt={l.image.alt} fill sizes="96px" className="object-cover" />
-            </Link>
+            <div className="relative aspect-[4/5] w-24 shrink-0 bg-paper-2">
+              {l.image ? (
+                href ? (
+                  <Link href={href} onClick={onNavigate} tabIndex={-1} aria-hidden>
+                    <Image src={l.image.src} alt="" fill sizes="96px" className="object-cover" />
+                  </Link>
+                ) : (
+                  <Image src={l.image.src} alt="" fill sizes="96px" className="object-cover" />
+                )
+              ) : null}
+            </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link
-                    href={`/products/${l.productSlug}`}
-                    onClick={onNavigate}
-                    className="block truncate text-sm hover:underline"
-                  >
-                    {l.name}
-                  </Link>
-                  <p className="mt-1 text-xs text-ink-2">
-                    {l.colour} / {l.size}
-                  </p>
+                  {href ? (
+                    <Link href={href} onClick={onNavigate} className="block truncate text-sm hover:underline">
+                      {l.name}
+                    </Link>
+                  ) : (
+                    <p className="truncate text-sm">{l.name}</p>
+                  )}
+                  {l.status !== "unavailable" ? <LineOptions line={l} /> : null}
                   {l.isSample && (
                     <div className="mt-1">
                       <SampleBadge />
                     </div>
                   )}
                 </div>
-                <p className="text-sm">{formatINR(l.unitPrice * l.quantity)}</p>
+                <p className="text-sm">{l.unitPrice !== null && l.status !== "unavailable" ? formatINR(l.lineTotal) : "—"}</p>
               </div>
+              {l.status !== "ok" ? (
+                <p className="mt-2 text-xs text-danger">
+                  {l.status === "insufficient" ? `Only ${l.available} left: reduce the quantity to continue.` : LINE_MESSAGES[l.status]}
+                </p>
+              ) : null}
               <div className="mt-auto flex items-center justify-between pt-3">
-                <div className="flex items-center border border-line" role="group" aria-label={`Quantity for ${l.name}`}>
-                  <button
-                    type="button"
-                    className="p-2 disabled:opacity-30"
-                    onClick={() => cartActions.setQuantity(l.variantId, l.quantity - 1)}
-                    disabled={l.quantity <= 1}
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus size={14} />
-                  </button>
-                  <span className="w-8 text-center text-sm" aria-live="polite">
-                    {l.quantity}
-                  </span>
-                  <button
-                    type="button"
-                    className="p-2 disabled:opacity-30"
-                    onClick={() => cartActions.setQuantity(l.variantId, l.quantity + 1)}
-                    disabled={l.quantity >= max}
-                    aria-label="Increase quantity"
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
+                {l.status === "unavailable" || l.status === "sold-out" ? (
+                  <span className="text-xs text-ink-2">Qty {l.quantity}</span>
+                ) : (
+                  <div className="flex items-center border border-line" role="group" aria-label={`Quantity for ${l.name}`}>
+                    <button
+                      type="button"
+                      className="p-2 disabled:opacity-30"
+                      onClick={() => void cartActions.setQuantity(l.variantId, Math.min(l.quantity - 1, max))}
+                      disabled={l.quantity <= 1 || pending}
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="w-8 text-center text-sm" aria-live="polite">
+                      {l.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      className="p-2 disabled:opacity-30"
+                      onClick={() => void cartActions.setQuantity(l.variantId, l.quantity + 1)}
+                      disabled={l.quantity >= max || pending}
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
-                  onClick={() => cartActions.remove(l.variantId)}
+                  onClick={() => void cartActions.remove(l.variantId)}
+                  disabled={pending}
                   className="text-xs text-ink-2 underline underline-offset-4 hover:text-ink"
+                  aria-label={`Remove ${l.name}${l.size ? `, ${l.colour} / ${l.size}` : ""}`}
                 >
                   Remove
                 </button>
@@ -82,16 +122,27 @@ export function CartLines({ lines, onNavigate }: { lines: CartLine[]; onNavigate
   );
 }
 
-export function CartSummary({ subtotal }: { subtotal: number }) {
+export function CartMessage() {
+  const { message } = useCart();
+  if (!message) return null;
+  return (
+    <p role="alert" className="border border-danger px-3 py-2 text-sm text-danger">
+      {message}
+    </p>
+  );
+}
+
+export function CartSummary({ cart }: { cart: CartView }) {
   return (
     <div className="space-y-3">
       <div className="flex justify-between text-sm">
         <span>Subtotal</span>
-        <span>{formatINR(subtotal)}</span>
+        <span data-cart-subtotal>{formatINR(cart.subtotal)}</span>
       </div>
-      <p className="text-xs text-ink-2">
-        Shipping, tax and discounts are calculated at checkout.
-      </p>
+      <p className="text-xs text-ink-2">Shipping, tax and discounts are calculated at checkout.</p>
+      {cart.hasIssues ? (
+        <p className="text-xs text-danger">Some items need attention before you can check out.</p>
+      ) : null}
       <button
         type="button"
         disabled

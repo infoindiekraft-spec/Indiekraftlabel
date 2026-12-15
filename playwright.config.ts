@@ -7,6 +7,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -16,9 +17,23 @@ export default defineConfig({
     trace: "off",
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
+  // Tests that change shared database state (stock, prices, test products) run after the
+  // rest, so counts and prices seen by read-only tests never change under them.
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /\.stateful\.spec\.ts$/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /\.stateful\.spec\.ts$/ },
+    {
+      name: "stateful-desktop",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /\.stateful\.spec\.ts$/,
+      dependencies: ["desktop", "mobile"],
+    },
+    {
+      name: "stateful-mobile",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /\.stateful\.spec\.ts$/,
+      dependencies: ["desktop", "mobile"],
+    },
   ],
   webServer: {
     command: `npm run start -- -p ${PORT}`,

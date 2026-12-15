@@ -659,7 +659,15 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "catalogue_facets":
+            "cart_add_item":
+{ Args: { "p_cart_id": string,"p_quantity": number,"p_variant_id": string }; Returns: number
+                           },
+"cart_variant_details":
+{ Args: { "p_variant_ids": (string)[] }; Returns: {
+              "available": number,"colour": string,"image_alt": string,"image_path": string,"is_sample": boolean,"mrp_paise": number,"product_id": string,"product_name": string,"product_slug": string,"size": string,"unit_price_paise": number,"variant_id": string
+            }[]
+                           },
+"catalogue_facets":
 { Args: { "p_collection"?: string }; Returns: Json
                            },
 "get_variant_availability":
@@ -679,6 +687,9 @@ isOneToOne: false
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"merge_carts":
+{ Args: { "p_from": string,"p_to": string }; Returns: undefined
+                           },
 "next_order_number":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -687,6 +698,9 @@ isOneToOne: false
                            },
 "order_transition_allowed":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"to_status": Database["public"]['Enums']["order_status"] }; Returns: boolean
+                           },
+"purge_stale_guest_carts":
+{ Args: { "p_days"?: number }; Returns: number
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean

@@ -45,13 +45,14 @@ test("cart page lists items, updates quantity and empties", async ({ page }) => 
   await page.goto("/products/sample-oxford-shirt");
   await page.locator("fieldset", { hasText: "Size" }).locator("label", { hasText: /^L$/ }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page.getByRole("button", { name: "Open cart, 1 item" })).toBeVisible();
   await page.goto("/cart");
   const main = page.getByRole("main");
   await expect(main.getByText("Sample Oxford Shirt")).toBeVisible();
   await main.getByRole("button", { name: "Increase quantity" }).click();
   await expect(main.getByText("₹3,780").first()).toBeVisible();
   await expect(main.getByRole("button", { name: "Checkout" })).toBeDisabled();
-  await main.getByRole("button", { name: "Remove" }).click();
+  await main.getByRole("button", { name: /^Remove / }).click();
   await expect(main.getByText("Your cart is empty.")).toBeVisible();
 });
 

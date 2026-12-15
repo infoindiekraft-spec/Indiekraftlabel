@@ -1,115 +1,112 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { createLocalStore } from "@/lib/local-store";
-import type { Paise } from "@/lib/money";
+import type { CartActionResult, CartView } from "@/types/cart";
+import {
+  addToCart,
+  changeCartVariant,
+  getCart,
+  importBrowserCart,
+  removeFromCart,
+  updateCartQuantity,
+} from "./actions";
+import { EMPTY_CART } from "./pricing";
+
+export { MAX_LINE_QUANTITY } from "./pricing";
 
 /**
- * Phase 2 cart: kept in the browser so the storefront is usable end to end.
- * Prices here are for display only. In P4.1 the cart moves to the server
- * (Supabase, guest merge) and every total is recalculated from the database.
+ * Client copy of the server cart. The server is the source of truth: every change goes
+ * through a server action that returns the freshly priced cart, which replaces this state.
  */
+type State = { cart: CartView; loaded: boolean; pending: boolean; message: string | null; drawerOpen: boolean };
 
-export const MAX_LINE_QUANTITY = 10;
+let state: State = { cart: EMPTY_CART, loaded: false, pending: false, message: null, drawerOpen: false };
+const listeners = new Set<() => void>();
+const SERVER_STATE = state;
 
-export type CartLine = {
-  variantId: string;
-  productSlug: string;
-  name: string;
-  size: string;
-  colour: string;
-  image: { src: string; alt: string };
-  unitPrice: Paise;
-  quantity: number;
-  /** Known availability when added; the server re-checks at checkout. */
-  maxAvailable: number;
-  isSample: boolean;
+function set(patch: Partial<State>) {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function useCart(): State {
+  return useSyncExternalStore(subscribe, () => state, () => SERVER_STATE);
+}
+
+export function useCartDrawerOpen(): boolean {
+  return useCart().drawerOpen;
+}
+
+// Cart saved in the browser by the Phase 2 preview; imported once, then removed.
+const LEGACY_KEY = "ik-cart-v1";
+
+function takeLegacyCart(): { variantId: string; quantity: number }[] {
+  try {
+    const raw = window.localStorage.getItem(LEGACY_KEY);
+    if (!raw) return [];
+    window.localStorage.removeItem(LEGACY_KEY);
+    const lines = (JSON.parse(raw) as { lines?: { variantId?: unknown; quantity?: unknown }[] }).lines ?? [];
+    return lines.flatMap((l) =>
+      typeof l.variantId === "string" && typeof l.quantity === "number"
+        ? [{ variantId: l.variantId, quantity: Math.min(Math.max(Math.floor(l.quantity), 1), 10) }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+// Every server round trip gets a number; only the newest response may replace the cart,
+// so a slow refresh can never overwrite a later change (or a sign-in/sign-out switch).
+let issued = 0;
+let applied = 0;
+const accept = (seq: number) => {
+  if (seq < applied) return false;
+  applied = seq;
+  return true;
 };
 
-type CartState = { lines: CartLine[] };
-
-function isCartState(v: unknown): v is CartState {
-  if (typeof v !== "object" || v === null) return false;
-  const lines = (v as { lines?: unknown }).lines;
-  return (
-    Array.isArray(lines) &&
-    lines.every(
-      (l) =>
-        typeof l === "object" &&
-        l !== null &&
-        typeof l.variantId === "string" &&
-        Number.isSafeInteger(l.quantity) &&
-        Number.isSafeInteger(l.unitPrice),
-    )
-  );
+async function run(action: () => Promise<CartActionResult>): Promise<CartActionResult> {
+  const seq = ++issued;
+  set({ pending: true, message: null });
+  try {
+    const result = await action();
+    if (accept(seq)) set({ cart: result.cart, loaded: true, pending: false, message: result.ok ? null : result.message });
+    else set({ pending: false });
+    return result;
+  } catch {
+    const message = "We couldn't update your cart. Check your connection and try again.";
+    set({ pending: false, message });
+    return { ok: false, cart: state.cart, message };
+  }
 }
-
-const store = createLocalStore<CartState>("ik-cart-v1", { lines: [] }, isCartState);
-
-export const useCart = store.useValue;
-
-// Drawer visibility is per tab and never persisted.
-let drawerOpen = false;
-const drawerListeners = new Set<() => void>();
-function setDrawer(open: boolean) {
-  drawerOpen = open;
-  drawerListeners.forEach((l) => l());
-}
-export function useCartDrawerOpen(): boolean {
-  return useSyncExternalStore(
-    (l) => {
-      drawerListeners.add(l);
-      return () => drawerListeners.delete(l);
-    },
-    () => drawerOpen,
-    () => false,
-  );
-}
-
-const clampQty = (q: number, max: number) =>
-  Math.max(1, Math.min(Math.floor(q), MAX_LINE_QUANTITY, Math.max(max, 1)));
 
 export const cartActions = {
-  add(line: Omit<CartLine, "quantity">, quantity = 1) {
-    store.set((s) => {
-      const existing = s.lines.find((l) => l.variantId === line.variantId);
-      const lines = existing
-        ? s.lines.map((l) =>
-            l.variantId === line.variantId
-              ? { ...l, ...line, quantity: clampQty(l.quantity + quantity, line.maxAvailable) }
-              : l,
-          )
-        : [...s.lines, { ...line, quantity: clampQty(quantity, line.maxAvailable) }];
-      return { lines };
-    });
-    setDrawer(true);
+  /** Loads the cart from the server (and imports a legacy browser cart once). */
+  async refresh(): Promise<void> {
+    const seq = ++issued;
+    try {
+      const legacy = state.loaded ? [] : takeLegacyCart();
+      const cart = legacy.length ? await importBrowserCart(legacy) : await getCart();
+      if (accept(seq)) set({ cart, loaded: true });
+    } catch {
+      set({ loaded: true });
+    }
   },
-  setQuantity(variantId: string, quantity: number) {
-    store.set((s) => ({
-      ...s,
-      lines: s.lines.map((l) =>
-        l.variantId === variantId ? { ...l, quantity: clampQty(quantity, l.maxAvailable) } : l,
-      ),
-    }));
+  async add(variantId: string, quantity = 1): Promise<CartActionResult> {
+    const result = await run(() => addToCart({ variantId, quantity }));
+    if (result.ok) set({ drawerOpen: true });
+    return result;
   },
-  remove(variantId: string) {
-    store.set((s) => ({ ...s, lines: s.lines.filter((l) => l.variantId !== variantId) }));
-  },
-  clear() {
-    store.set({ lines: [] });
-  },
-  open() {
-    setDrawer(true);
-  },
-  close() {
-    setDrawer(false);
-  },
+  setQuantity: (variantId: string, quantity: number) => run(() => updateCartQuantity({ variantId, quantity })),
+  remove: (variantId: string) => run(() => removeFromCart({ variantId })),
+  changeVariant: (from: string, to: string) => run(() => changeCartVariant({ from, to })),
+  dismissMessage: () => set({ message: null }),
+  open: () => set({ drawerOpen: true }),
+  close: () => set({ drawerOpen: false, message: null }),
 };
-
-export function cartCount(lines: CartLine[]): number {
-  return lines.reduce((n, l) => n + l.quantity, 0);
-}
-
-export function cartSubtotal(lines: CartLine[]): Paise {
-  return lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
-}

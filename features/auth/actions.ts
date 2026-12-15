@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { mergeGuestCartInto } from "@/features/cart/session";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { authOrigin } from "./origin";
@@ -42,7 +43,7 @@ export async function signIn(_prev: AuthFormState, form: FormData): Promise<Auth
   const supabase = await getServerSupabase();
   if (!supabase) return NOT_CONFIGURED;
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
@@ -64,6 +65,7 @@ export async function signIn(_prev: AuthFormState, form: FormData): Promise<Auth
     console.error("[auth] sign in failed", error.code, error.status);
     return { status: "error", email: parsed.data.email, message: GENERIC_FAILURE };
   }
+  if (data.user) await mergeGuestCartInto(data.user.id);
   redirect(safeNextPath(parsed.data.next, "/account"));
 }
 

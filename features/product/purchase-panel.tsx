@@ -45,25 +45,21 @@ export function PurchasePanel({
   const maxQty = status.kind === "ok" ? Math.min(MAX_LINE_QUANTITY, status.variant.available) : MAX_LINE_QUANTITY;
   const quantity = Math.min(qty, maxQty);
 
-  function add(goToCart: boolean) {
+  const [pending, setPending] = useState(false);
+  const [serverMessage, setServerMessage] = useState<string | null>(null);
+
+  async function add(goToCart: boolean) {
     setAttempted(true);
-    if (status.kind !== "ok" || product.price === null) return;
-    const v = status.variant;
-    const image = product.images.find((i) => i.colour === v.colour) ?? product.images[0];
-    cartActions.add(
-      {
-        variantId: v.id,
-        productSlug: product.slug,
-        name: product.name,
-        size: v.size,
-        colour: v.colour,
-        image: { src: image?.src ?? "", alt: image?.alt ?? product.name },
-        unitPrice: v.priceOverride ?? product.price,
-        maxAvailable: v.available,
-        isSample: product.isSample,
-      },
-      quantity,
-    );
+    setServerMessage(null);
+    if (status.kind !== "ok" || product.price === null || pending) return;
+    setPending(true);
+    // The server re-checks price and stock; only the variant and quantity are sent.
+    const result = await cartActions.add(status.variant.id, quantity);
+    setPending(false);
+    if (!result.ok) {
+      setServerMessage(result.message);
+      return;
+    }
     onAdded?.();
     if (goToCart) {
       cartActions.close();
@@ -73,11 +69,12 @@ export function PurchasePanel({
 
   // Before a click, only show problems the customer cannot fix by choosing.
   const message =
-    status.kind === "ok"
+    serverMessage ??
+    (status.kind === "ok"
       ? null
       : status.kind === "unpriced" || status.kind === "unavailable" || attempted
         ? MESSAGES[status.kind]
-        : null;
+        : null);
 
   return (
     <div className="space-y-6">
@@ -188,16 +185,17 @@ export function PurchasePanel({
         <button
           type="button"
           onClick={() => add(false)}
-          disabled={status.kind === "unpriced"}
+          disabled={status.kind === "unpriced" || pending}
+          aria-busy={pending}
           className="h-12 w-full bg-ink text-micro uppercase tracking-[0.12em] text-paper transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Add to cart
+          {pending ? "Adding…" : "Add to cart"}
         </button>
         {showBuyNow && (
           <button
             type="button"
             onClick={() => add(true)}
-            disabled={status.kind === "unpriced"}
+            disabled={status.kind === "unpriced" || pending}
             className="h-12 w-full border border-ink text-micro uppercase tracking-[0.12em] transition-colors hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
           >
             Buy now

@@ -39,7 +39,9 @@ async function fromDb(q: ProductQuery): Promise<string[]> {
   const { data: rows, error: e2 } = await db!.from("products").select("id, slug").in("id", data.map((r) => r.id));
   if (e2) throw e2;
   const slug = new Map(rows.map((r) => [r.id, r.slug]));
-  return data.map((r) => slug.get(r.id)!);
+  // Only the seeded sample products: ignore anything other tests created.
+  const sampleSlugs = new Set(SAMPLE_PRODUCTS.map((p) => p.slug));
+  return data.map((r) => slug.get(r.id)!).filter((s) => sampleSlugs.has(s));
 }
 
 const fromSample = (q: ProductQuery) => queryProducts(published, { ...q, pageSize: 48 }).items.map((p) => p.slug);
