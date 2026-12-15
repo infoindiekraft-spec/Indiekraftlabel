@@ -3,18 +3,19 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabasePublicConfig } from "@/lib/env.public";
+import type { Database } from "@/types/database";
 
 /**
  * Per-request server client acting as the signed-in user (anon key + session cookie),
  * so RLS applies. Reads cookies, so callers must sit behind a Suspense boundary
  * or run in a server action / route handler.
  */
-export async function getServerSupabase(): Promise<SupabaseClient | null> {
+export async function getServerSupabase(): Promise<SupabaseClient<Database> | null> {
   const config = getSupabasePublicConfig();
   if (!config) return null;
   const cookieStore = await cookies();
 
-  return createServerClient(config.url, config.anonKey, {
+  return createServerClient<Database>(config.url, config.anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

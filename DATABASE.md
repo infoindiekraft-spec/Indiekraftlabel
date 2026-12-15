@@ -1,8 +1,15 @@
-# Indiekraft database (draft, Phase 1)
+# Indiekraft database
 
-Postgres on Supabase. Migrations will live in `supabase/migrations/` (Phase 3).
-This draft defines tables, keys and relationships; column details may be refined when the
-migrations are written, and this file will be updated to match.
+Postgres on Supabase. The schema is defined by the migrations in `supabase/migrations/`
+(the source of truth); this file summarises it. Generated TypeScript types: `types/database.ts`
+(`npm run db:types`). Database tests (pgTAP): `supabase/tests/database/` (`npm run db:test`).
+
+## Local development
+
+1. Docker running, then `npm run db:start` (Supabase local stack, unused services skipped).
+2. `npx supabase status -o env` → copy `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY` into `.env.local`.
+3. `npm run db:reset` re-applies all migrations and `supabase/seed.sql`.
+4. `npm run db:test` runs the pgTAP suite; `npm run db:lint` runs the schema linter.
 
 ## Conventions
 
@@ -11,9 +18,12 @@ migrations are written, and this file will be updated to match.
   `updated_at` maintained by a trigger.
 - Money: `bigint` paise, with `check (amount >= 0)`. Column names end in `_paise`.
 - Enums as Postgres enum types: `order_status`, `payment_status`, `shipment_status`,
-  `ticket_status`, `discount_type`, `app_role`.
-- RLS enabled on **every** table. Customers see only their own rows. Admin access is via
-  `public.is_admin()` (a `security definer` function that checks `user_roles`).
+  `ticket_status`, `discount_type`, `app_role`, `product_status`, `media_kind`, `return_status`.
+- RLS enabled on **every** table at creation (deny by default). Customers see only their own
+  rows. Admin access is via `public.is_admin()` / `public.is_staff()` (`security definer`
+  functions that check `user_roles`, `search_path` pinned).
+- Emails are `citext`; coupon codes are case-insensitive `citext`.
+- Every function sets `search_path = ''` and uses schema-qualified names.
 - Sample data only in `supabase/seed.sql`, every row marked as sample.
 
 ## Entity relationship diagram
@@ -123,10 +133,47 @@ erDiagram
 - **audit_logs**: actor_id, action, entity, entity_id, diff jsonb.
 - **rate_limits**: key, window_start, count; PK(key, window_start).
 
-## Key database functions (Phase 3–4)
+## Triggers and functions in place (P3.2)
 
-- `is_admin()`: role check used in RLS policies.
+- `set_updated_at()` on every mutable table.
+- `handle_new_user()` creates a `profiles` row for each new `auth.users` row.
+- `create_variant_inventory()` gives every new variant an `inventory` row (zero stock).
+- `set_published_at()` stamps `products.published_at` when a product first goes active.
+- `assign_order_number()` → `IK-<year in IST>-<6 digits>`; `assign_ticket_number()` → `TK-<6 digits>`.
+- `order_transition_allowed(from, to)` + `enforce_order_transition()` reject disallowed status
+  changes for every writer, including the service role; `log_order_status()` writes
+  `order_status_history`.
+- `rate_limit_hit(key, window_seconds, max)`: atomic fixed-window counter (service role only).
+- View `variant_availability` (security invoker): `greatest(on_hand - reserved, 0)` per variant.
+
+### Order status transitions
+
+`pending_payment → confirmed | payment_failed | cancelled`; `payment_failed → pending_payment |
+confirmed | cancelled`; `confirmed → processing | cancelled`; `processing → packed | cancelled`;
+`packed → shipped | cancelled`; `shipped → out_for_delivery | delivered`;
+`out_for_delivery → delivered`; `delivered → return_requested`;
+`return_requested → returned | delivered` (request rejected); `returned → refund_initiated`;
+`cancelled → refund_initiated` (paid orders); `refund_initiated → refunded`.
+
+### Additions made while writing the migrations
+
+- `products`: `sales_count` (best-selling sort), `published_at`, `is_sample`; checks that an
+  active product has a price and that MRP is not below price.
+- `categories` / `collections`: `is_sample`, `is_visible`; collections cannot use the slug `all`
+  (reserved for the virtual "all products" listing).
+- `product_images`: `width`, `height`.
+- `carts.guest_token_hash` stores a SHA-256 hash, never the raw cookie token.
+- `orders`: `billing_address`, `coupon_code`, `cancelled_at`, `cancellation_reason`; a check
+  that the total equals subtotal − discount + shipping (+ tax when prices exclude GST).
+- `order_items`: `product_id`, `product_slug`, `image_path` snapshots; line total check.
+- `order_status_history` table (new).
+- `payments`: `error_code`, `error_description`, `verified_at`.
+- `returns`: `user_id`, `quantity`, `return_status` enum; one open return per order item.
+- `support_tickets`: `subject`, `created_via`, category check.
+
+## Business functions still to come (Phase 4)
+
 - `create_order_from_cart(...)`: locks variant inventory, validates, reserves, snapshots prices.
 - `confirm_order_payment(order_id, payment_id)`: idempotent; converts reservations to deductions.
 - `release_expired_reservations()`: frees stock for unpaid orders past expiry.
-- `transition_order_status(order_id, new_status)`: enforces allowed transitions.
+- `transition_order_status(order_id, new_status, note)`: admin-facing wrapper over the trigger-enforced transitions.

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 3 — Database and auth
-Next task: P3.2 — Migrations for all tables, indexes, triggers
+Next task: P3.3 — RLS policies plus RLS tests
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
@@ -34,7 +34,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | done | /products/[slug] static via generateStaticParams. Gallery: desktop thumbnails + hover zoom, mobile swipe strip, full-screen viewer with 2x zoom. PurchasePanel (colour/size/qty, sold-out sizes disabled, clear messages, low stock, Buy now → /cart). Size guide with empty cells (no invented measurements). PIN checker validates, says estimates not available until P7.2. Accordions, related products, recently viewed (browser + fresh server data), Product JSON-LD, OG metadata |
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | done | /search, /cart, /about, /contact, /faq and 4 policy pages (DRAFT — OWNER/LEGAL REVIEW REQUIRED; every unknown commitment marked [To be confirmed by Indiekraft]); branded 404 for unmatched URLs (StoreChrome). Responsive sweep: 17 routes × 320/390/768/1024/1440, no overflow, no console errors, 28 internal links none dead |
 | P3.1 | Supabase setup, env config, clients | done | Supabase CLI 3.6 local stack in Docker; typed env validation; browser/server/admin clients via @supabase/ssr; Next 16 proxy for session refresh |
-| P3.2 | Migrations for all tables, indexes, triggers | todo | |
+| P3.2 | Migrations for all tables, indexes, triggers | done | 5 migrations; RLS on (deny-all) at creation; order status machine in a trigger; pgTAP schema tests; generated `types/database.ts`; `db:*` npm scripts |
 | P3.3 | RLS policies plus RLS tests | todo | |
 | P3.4 | Auth flows | todo | |
 | P3.5 | Account pages | todo | |
@@ -103,6 +103,7 @@ None.
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
 | 2026-12-15 | `npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,supavisor,postgres-meta` | Local stack up (Postgres 54322, API 54321, Mailpit 54324). First default start had image pulls refused by the network proxy for unused services; excluded them |
 | 2026-12-15 | P3.1: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `curl` on built app with proxy and `.env.local` pointing at local stack | All pass: 28 unit (3 new env tests); build lists `Proxy (Middleware)`; `/` and a product page answer 200 |
+| 2026-12-15 | P3.2: `npm run db:reset`, `npm run db:lint`, `npm run db:test`, `npm run typecheck`, `npm run lint` | Migrations apply cleanly; linter: no schema errors; pgTAP 19/19 pass. `supabase test db` image pull from ghcr blob host was refused by the proxy; the CLI fell back to Docker Hub and ran |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -125,6 +126,8 @@ None.
 - Development and tests run against the official Supabase local stack (CLI 3.6, Docker) until the owner's hosted project exists. The CLI uses `supabase/config.jsonc`; edited for: email confirmation on, password min 8, redirect URLs for ports 3000/3100/3200, unused services off. The CLI suggested an experimental stack; not adopted.
 - Supabase is optional at runtime: with no keys the store still runs on the sample catalogue, and features that need Supabase say so instead of failing. Env validated with Zod in `lib/env.public.ts` and `lib/env.server.ts` (`server-only`).
 - Clients in `lib/supabase/`: browser (anon key), server (anon key + cookies, RLS applies), admin (service role, server-only), and `proxy.ts` (Next 16 proxy, formerly middleware) refreshing the session via `getClaims()`.
+- Schema details beyond the Phase 1 draft are listed in DATABASE.md ("Additions made while writing the migrations"). Order status transitions are enforced in a trigger so no writer, including the service role, can skip states.
+- Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
 ## Owner input needed
