@@ -1,5 +1,6 @@
 import { formatINR } from "@/lib/money";
 import type { CartView, CouponError, CouponEvaluation } from "@/types/cart";
+import { computeTotals, type TaxSettings } from "./totals";
 
 /** Codes are 3–32 letters, digits, hyphens or underscores; matching ignores case. */
 const CODE = /^[A-Za-z0-9_-]{3,32}$/;
@@ -27,19 +28,34 @@ export function couponMessage(error: CouponError, minCart: number, subtotal: num
   }
 }
 
-/** Puts a coupon evaluation onto a priced cart. Discount never exceeds the subtotal. */
-export function withCoupon(cart: CartView, evaluation: CouponEvaluation | null): CartView {
-  if (!evaluation) return { ...cart, coupon: null, discount: 0, total: cart.subtotal };
-  const discount = evaluation.error ? 0 : Math.min(evaluation.discount, cart.subtotal);
+/**
+ * Completes a priced cart: applies the coupon evaluation (if any), then works out shipping,
+ * GST and the total with the store's tax settings. Only lines that can be bought count.
+ */
+export function finaliseCart(cart: CartView, evaluation: CouponEvaluation | null, settings: TaxSettings): CartView {
+  const couponDiscount = evaluation && !evaluation.error ? Math.min(evaluation.discount, cart.subtotal) : 0;
+  const totals = computeTotals(
+    cart.lines
+      .filter((l) => l.lineTotal > 0)
+      .map((l) => ({ key: l.variantId, lineTotal: l.lineTotal, quantity: l.quantity })),
+    couponDiscount,
+    settings,
+  );
   return {
     ...cart,
-    coupon: {
-      code: evaluation.code,
-      applied: !evaluation.error,
-      discount,
-      message: evaluation.error ? couponMessage(evaluation.error, evaluation.minCart, cart.subtotal) : null,
-    },
-    discount,
-    total: cart.subtotal - discount,
+    coupon: evaluation
+      ? {
+          code: evaluation.code,
+          applied: !evaluation.error,
+          discount: totals.discount,
+          message: evaluation.error ? couponMessage(evaluation.error, evaluation.minCart, cart.subtotal) : null,
+        }
+      : null,
+    discount: totals.discount,
+    shipping: totals.shipping,
+    tax: totals.tax,
+    taxInclusive: totals.taxInclusive,
+    total: totals.total,
+    freeShippingRemaining: totals.freeShippingRemaining,
   };
 }

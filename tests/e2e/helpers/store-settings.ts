@@ -1,0 +1,19 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
+
+type Settings = Database["public"]["Tables"]["store_settings"]["Update"];
+
+/** The migration defaults (placeholders until the owner confirms them). */
+export const DEFAULT_SETTINGS: Settings = {
+  prices_include_gst: true,
+  gst_low_rate_bp: 500,
+  gst_high_rate_bp: 1800,
+  gst_threshold_paise: 250000,
+  shipping_fee_paise: 0,
+  free_shipping_min_paise: null,
+};
+
+export async function setStoreSettings(admin: SupabaseClient<Database>, settings: Settings) {
+  const { error } = await admin.from("store_settings").update(settings).eq("id", true);
+  if (error) throw error;
+}

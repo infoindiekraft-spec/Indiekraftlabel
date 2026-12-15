@@ -18,10 +18,11 @@ export default defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   // Tests that change shared database state (stock, prices, test products) run after the
-  // rest, so counts and prices seen by read-only tests never change under them.
+  // rest, so counts and prices seen by read-only tests never change under them. Tests that
+  // change store-wide settings (tax, shipping) run last, alone.
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /\.stateful\.spec\.ts$/ },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /\.stateful\.spec\.ts$/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /\.(stateful|settings)\.spec\.ts$/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /\.(stateful|settings)\.spec\.ts$/ },
     {
       name: "stateful-desktop",
       use: { ...devices["Desktop Chrome"] },
@@ -33,6 +34,12 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testMatch: /\.stateful\.spec\.ts$/,
       dependencies: ["desktop", "mobile"],
+    },
+    {
+      name: "settings",
+      use: { ...devices["Pixel 7"] },
+      testMatch: /\.settings\.spec\.ts$/,
+      dependencies: ["stateful-desktop", "stateful-mobile"],
     },
   ],
   webServer: {

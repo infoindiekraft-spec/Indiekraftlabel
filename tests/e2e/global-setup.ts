@@ -1,6 +1,7 @@
+import { DEFAULT_SETTINGS, setStoreSettings } from "./helpers/store-settings";
 import { testAdmin } from "./helpers/supabase-admin";
 
-/** Removes test products and coupons left behind by an interrupted run (local database only). */
+/** Undoes what an interrupted run may have left: test products, coupons, store settings (local database only). */
 export default async function globalSetup() {
   const admin = testAdmin();
   if (!admin) return;
@@ -10,4 +11,5 @@ export default async function globalSetup() {
   if (orders.error) throw new Error(`e2e cleanup failed: ${orders.error.message}`);
   const coupons = await admin.from("coupons").delete().like("code", "E2E-%");
   if (coupons.error) throw new Error(`e2e cleanup failed: ${coupons.error.message}`);
+  await setStoreSettings(admin, DEFAULT_SETTINGS);
 }

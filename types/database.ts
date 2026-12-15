@@ -261,14 +261,14 @@ isOneToOne: true
                   ]
                 },"order_items": {
                   Row: {
-                    "colour": string,"created_at": string,"id": string,"image_path": string | null,"line_total_paise": number,"order_id": string,"product_id": string | null,"product_name": string,"product_slug": string | null,"quantity": number,"size": string,"sku": string,"unit_price_paise": number,"variant_id": string | null
+                    "colour": string,"created_at": string,"discount_paise": number,"gst_rate_bp": number,"id": string,"image_path": string | null,"line_total_paise": number,"order_id": string,"product_id": string | null,"product_name": string,"product_slug": string | null,"quantity": number,"size": string,"sku": string,"tax_paise": number,"unit_price_paise": number,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "colour": string,"created_at"?: string,"id"?: string,"image_path"?: string | null,"line_total_paise": number,"order_id": string,"product_id"?: string | null,"product_name": string,"product_slug"?: string | null,"quantity": number,"size": string,"sku": string,"unit_price_paise": number,"variant_id"?: string | null
+                    "colour": string,"created_at"?: string,"discount_paise"?: number,"gst_rate_bp"?: number,"id"?: string,"image_path"?: string | null,"line_total_paise": number,"order_id": string,"product_id"?: string | null,"product_name": string,"product_slug"?: string | null,"quantity": number,"size": string,"sku": string,"tax_paise"?: number,"unit_price_paise": number,"variant_id"?: string | null
                   }
                   Update: {
-                    "colour"?: string,"created_at"?: string,"id"?: string,"image_path"?: string | null,"line_total_paise"?: number,"order_id"?: string,"product_id"?: string | null,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"size"?: string,"sku"?: string,"unit_price_paise"?: number,"variant_id"?: string | null
+                    "colour"?: string,"created_at"?: string,"discount_paise"?: number,"gst_rate_bp"?: number,"id"?: string,"image_path"?: string | null,"line_total_paise"?: number,"order_id"?: string,"product_id"?: string | null,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"size"?: string,"sku"?: string,"tax_paise"?: number,"unit_price_paise"?: number,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -555,6 +555,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"is_published"?: boolean,"key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"store_settings": {
+                  Row: {
+                    "free_shipping_min_paise": number | null,"gst_high_rate_bp": number,"gst_low_rate_bp": number,"gst_threshold_paise": number,"id": boolean,"prices_include_gst": boolean,"shipping_fee_paise": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"shipping_fee_paise"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"shipping_fee_paise"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     

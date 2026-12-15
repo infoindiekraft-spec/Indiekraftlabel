@@ -58,8 +58,14 @@ export type CartView = {
   coupon: CartCouponView | null;
   /** Coupon discount; 0 when no coupon applies. */
   discount: Paise;
-  /** subtotal − discount (tax and shipping are added in P4.4). */
+  shipping: Paise;
+  /** GST on goods and shipping; already inside `total` when `taxInclusive`. */
+  tax: Paise;
+  taxInclusive: boolean;
+  /** subtotal − discount + shipping (+ tax when prices exclude GST). */
   total: Paise;
+  /** Amount still needed for free shipping, when a threshold is set and not yet reached. */
+  freeShippingRemaining: Paise | null;
   /** True when any line must be fixed before checkout. */
   hasIssues: boolean;
 };

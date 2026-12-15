@@ -224,11 +224,28 @@ export function CartSummary({ cart }: { cart: CartView }) {
           <span data-cart-discount>−{formatINR(cart.discount)}</span>
         </div>
       ) : null}
+      <div className="flex justify-between text-sm">
+        <span>Shipping</span>
+        <span data-cart-shipping>{formatINR(cart.shipping)}</span>
+      </div>
+      {cart.taxInclusive ? null : (
+        <div className="flex justify-between text-sm">
+          <span>GST</span>
+          <span data-cart-tax>{formatINR(cart.tax)}</span>
+        </div>
+      )}
       <div className="flex justify-between border-t border-line pt-3 text-sm font-medium">
-        <span>Total before shipping</span>
+        <span>Total</span>
         <span data-cart-total>{formatINR(cart.total)}</span>
       </div>
-      <p className="text-xs text-ink-2">Shipping and tax are calculated at checkout.</p>
+      {cart.taxInclusive && cart.tax > 0 ? (
+        <p className="text-xs text-ink-2" data-cart-tax>
+          Includes {formatINR(cart.tax)} GST.
+        </p>
+      ) : null}
+      {cart.freeShippingRemaining ? (
+        <p className="text-xs text-ink-2">Add {formatINR(cart.freeShippingRemaining)} more for free shipping.</p>
+      ) : null}
       {cart.hasIssues ? (
         <p className="text-xs text-danger">Some items need attention before you can check out.</p>
       ) : null}

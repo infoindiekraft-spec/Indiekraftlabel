@@ -3,11 +3,12 @@
 import { z } from "zod";
 import { variantFacts } from "@/database/cart";
 import { evaluateCoupon } from "@/database/coupons";
+import { getTaxSettings } from "@/database/settings";
 import { getCurrentUser } from "@/features/auth/session";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
 import type { CartActionResult, CartView } from "@/types/cart";
-import { couponMessage, normaliseCouponCode, withCoupon } from "./coupons";
+import { couponMessage, finaliseCart, normaliseCouponCode } from "./coupons";
 import { EMPTY_CART, MAX_LINE_QUANTITY, priceCart } from "./pricing";
 import { CartFullError, CouponsUnavailableError, currentCart, type CartStore } from "./session";
 
@@ -19,17 +20,16 @@ async function view(cart: CartStore): Promise<CartView> {
   if (!items.length) return EMPTY_CART;
   const { details, options } = await variantFacts(items.map((i) => i.variantId));
   const priced = priceCart(items, details, options);
-  const code = await cart.coupon();
-  if (!code) return priced;
+  const [settings, code] = await Promise.all([getTaxSettings(), cart.coupon()]);
+  if (!code) return finaliseCart(priced, null, settings);
   try {
     const user = await getCurrentUser();
-    return withCoupon(priced, await evaluateCoupon({ code, subtotal: priced.subtotal, userId: user?.id, email: user?.email }));
+    const evaluation = await evaluateCoupon({ code, subtotal: priced.subtotal, userId: user?.id, email: user?.email });
+    return finaliseCart(priced, evaluation, settings);
   } catch (e) {
     console.error("[cart] coupon check failed", e);
-    return {
-      ...priced,
-      coupon: { code, applied: false, discount: 0, message: "We couldn't check this code right now." },
-    };
+    const view = finaliseCart(priced, null, settings);
+    return { ...view, coupon: { code, applied: false, discount: 0, message: "We couldn't check this code right now." } };
   }
 }
 

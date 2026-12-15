@@ -112,6 +112,10 @@ erDiagram
   max_discount_paise, min_cart_paise, starts_at, expires_at, usage_limit_total,
   usage_limit_per_customer, is_active.
 - **coupon_redemptions**: coupon_id, order_id unique, user_id nullable, email.
+- **store_settings** (P4.4): a single row (`id = true`): prices_include_gst, gst_low_rate_bp,
+  gst_high_rate_bp, gst_threshold_paise (per-piece taxable value up to which the low rate
+  applies), shipping_fee_paise, free_shipping_min_paise. Everyone can read it; only admins
+  can update it. Defaults are placeholders for the owner and their accountant to confirm.
 
 ### Fulfilment
 - **shipments**: order_id FK, provider, awb unique nullable, courier, status, tracking_url,
@@ -186,11 +190,29 @@ confirmed | cancelled`; `confirmed → processing | cancelled`; `processing → 
 - `carts.guest_token_hash` stores a SHA-256 hash, never the raw cookie token.
 - `orders`: `billing_address`, `coupon_code`, `cancelled_at`, `cancellation_reason`; a check
   that the total equals subtotal − discount + shipping (+ tax when prices exclude GST).
-- `order_items`: `product_id`, `product_slug`, `image_path` snapshots; line total check.
+- `order_items`: `product_id`, `product_slug`, `image_path` snapshots; line total check;
+  per-line `discount_paise`, `tax_paise`, `gst_rate_bp` (P4.4).
 - `order_status_history` table (new).
 - `payments`: `error_code`, `error_description`, `verified_at`.
 - `returns`: `user_id`, `quantity`, `return_status` enum; one open return per order item.
 - `support_tickets`: `subject`, `created_via`, category check.
+
+### Shopping functions (Phase 4)
+
+All `security definer`, callable only by the service role.
+
+- Cart (P4.1): `cart_add_item`, `merge_carts`, `cart_variant_details`, `purge_stale_guest_carts`.
+- `evaluate_coupon(code, subtotal_paise, user_id, email)` (P4.3) → `(coupon_id, code,
+  discount_paise, error, min_cart_paise)`; `error` is `invalid` (unknown, inactive or not
+  started: one answer so codes cannot be probed), `expired`, `exhausted`, `used` or
+  `min_cart`. Percent discounts round down to the paisa and respect `max_discount_paise`.
+- `coupon_uses(coupon_id, user_id, email)` (P4.3): uses that count against limits, i.e.
+  redemptions whose order is not `payment_failed` or `cancelled`.
+- With `search_path = ''`, citext comparisons must be written `a operator(extensions.=) b`,
+  otherwise Postgres silently compares as case-sensitive text.
+
+Tax and shipping arithmetic lives in `features/cart/totals.ts` (pure, unit-tested) and is
+applied to the cart and, in P4.5, to orders.
 
 ## Business functions still to come (Phase 4)
 

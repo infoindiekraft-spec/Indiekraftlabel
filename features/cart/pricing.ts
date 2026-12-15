@@ -64,9 +64,25 @@ export function priceCart(
     subtotal,
     coupon: null,
     discount: 0,
+    shipping: 0,
+    tax: 0,
+    taxInclusive: true,
     total: subtotal,
+    freeShippingRemaining: null,
     hasIssues: lines.some((l) => l.status !== "ok"),
   };
 }
 
-export const EMPTY_CART: CartView = { lines: [], itemCount: 0, subtotal: 0, coupon: null, discount: 0, total: 0, hasIssues: false };
+export const EMPTY_CART: CartView = {
+  lines: [],
+  itemCount: 0,
+  subtotal: 0,
+  coupon: null,
+  discount: 0,
+  shipping: 0,
+  tax: 0,
+  taxInclusive: true,
+  total: 0,
+  freeShippingRemaining: null,
+  hasIssues: false,
+};
