@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { catalogueFromDatabase } from "./helpers/catalogue-mode";
 
 test.describe("product page", () => {
   test("blocks sold-out variants, asks for a size, then adds the chosen quantity", async ({ page }) => {
@@ -15,9 +16,18 @@ test.describe("product page", () => {
   });
 
   test("unpriced products cannot be bought", async ({ page }) => {
+    test.skip(catalogueFromDatabase, "The database cannot publish unpriced products; see the draft test below");
     await page.goto("/products/sample-knit-polo");
     await expect(page.getByText("Price coming soon").first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Add to cart" })).toBeDisabled();
+  });
+
+  test("draft (unpublished) products are not shown", async ({ page }) => {
+    test.skip(!catalogueFromDatabase, "Drafts exist only in the database catalogue");
+    await page.goto("/products/sample-knit-polo");
+    await expect(page.getByRole("heading", { name: "This page could not be found." })).toBeVisible();
+    await page.goto("/search?q=polo");
+    await expect(page.getByText("No products match these filters.")).toBeVisible();
   });
 
   test("PIN checker validates and does not invent delivery estimates", async ({ page }) => {

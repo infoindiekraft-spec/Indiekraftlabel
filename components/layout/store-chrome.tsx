@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { usingSampleCatalogue } from "@/database/catalogue";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { announcement, navLinks } from "@/features/content/site-content";
 import { AnnouncementBar, SampleDataNotice } from "./announcement-bar";
@@ -7,7 +6,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
 /** Storefront frame: announcement, header, footer and cart drawer. */
-export function StoreChrome({ children }: { children: ReactNode }) {
+export function StoreChrome({ children, sampleNotice }: { children: ReactNode; sampleNotice: boolean }) {
   return (
     <>
       <a
@@ -17,7 +16,7 @@ export function StoreChrome({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {announcement.enabled && <AnnouncementBar text={announcement.text} href={announcement.href} />}
-      {usingSampleCatalogue && <SampleDataNotice />}
+      {sampleNotice && <SampleDataNotice />}
       <SiteHeader links={navLinks} />
       <main id="main" className="flex flex-1 flex-col">
         {children}

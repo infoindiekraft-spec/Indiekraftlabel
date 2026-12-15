@@ -1,16 +1,16 @@
 # Indiekraft build progress
 
-Last updated: 2026-12-14 by Claude Code cloud session
-Current phase: 3 — Database and auth
-Next task: P3.6 — Catalogue queries wired to storefront; dev seed data
+Last updated: 2026-12-15 by Claude Code cloud session
+Current phase: 3 — Database and auth (complete; awaiting owner approval for Phase 4)
+Next task: P4.1 — Persistent cart with guest merge and server-side pricing (needs owner approval for Phase 4)
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
 | Phase | Status | Notes |
 |---|---|---|
 | 1 Research and design | done | Brand not inspected (Instagram blocked); interim direction in use |
-| 2 Frontend | done | Runs on labelled SAMPLE catalogue until P3.6 |
-| 3 Database and auth | in progress | Built and tested against the official local Supabase stack (Docker) until the owner's hosted project exists |
+| 2 Frontend | done | |
+| 3 Database and auth | done | Built and tested against the official local Supabase stack (Docker); hosted project still needed from the owner |
 | 4 E-commerce | todo | |
 | 5 Admin | todo | |
 | 6 AI assistants | todo | |
@@ -38,7 +38,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P3.3 | RLS policies plus RLS tests | done | Policies on every table (rate_limits: service role only); customers own rows only; staff vs admin split; orders/payments/tickets written only by server; stock exposed via `get_variant_availability()`; 41 pgTAP RLS tests |
 | P3.4 | Auth flows | done | Sign up (email confirmation), sign in, resend confirmation, forgot/reset password, sign out action, Google behind `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`; token-hash email templates; safe `next` redirects; no account enumeration |
 | P3.5 | Account pages | done | /account overview, orders list + detail (status history, payment, shipments with mock marker), addresses CRUD with default handling, profile + change password, wishlist (device-saved until P4.2), returns list; proxy redirects; header account link |
-| P3.6 | Catalogue queries wired to storefront; dev seed data | todo | |
+| P3.6 | Catalogue queries wired to storefront; dev seed data | done | SQL functions for search/filters/sort/facets/related; cached cookie-free reads; generated `seed.sql` (all `is_sample`); sample fallback without Supabase with a parity test; sample notice driven by data; newsletter sign-ups stored (rate limited) |
 | P4.1 | Persistent cart with guest merge and server-side pricing | todo | |
 | P4.2 | Wishlist and recently viewed | todo | |
 | P4.3 | Coupons with abuse protection | todo | |
@@ -107,6 +107,7 @@ None.
 | 2026-12-15 | P3.3: `npm run db:reset`, `npm run db:lint`, `npm run db:test`; anon REST requests to inventory/orders/coupons/rate_limits | Lint clean; pgTAP 60/60 (19 schema + 41 RLS). First run: plan count off by one, and the staff inventory check used `lives_ok`, which would also pass on a silently filtered update; changed to assert a returned row. Anon REST returns `[]` for protected tables |
 | 2026-12-15 | P3.4: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` (local Supabase + Mailpit) | 43 unit; 54 e2e pass (12 new auth tests on desktop + mobile: signup → confirm email → sign in, unconfirmed blocked, replayed link rejected, wrong password, validation, forgot/reset, off-site `next` ignored), 2 skipped by design. First run: 6 failures from tests matching Next's route announcer (`role=alert`); selectors scoped to `main` |
 | 2026-12-15 | P3.5: `npm run db:reset`, `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` | pgTAP 60/60; 56 unit; e2e 70 pass, 2 skipped by design (new: account guard + return path, profile, addresses CRUD/default, orders list/detail + other customer's order hidden, empty states, change password + sign out, no sideways scroll). Errors found and fixed on the way: generated types required `order_number` (trigger-filled) → moved to column defaults (migration 0700); account nav read the URL outside Suspense (build error); Supabase auth read `Date.now()` during prerender → `await io()` in the server client; Zod union hid the phone message; duplicate input ids across forms Next keeps mounted (hidden) → `useId` |
+| 2026-12-15 | P3.6: `npm run db:reset` (with seed), `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` in database mode and again with Supabase variables blank (sample mode) | pgTAP 60/60; 72 unit + integration (16 new parity tests: database functions and sample source agree on 14 filter/search/sort cases, facets, and anon cannot see drafts or inventory); e2e database mode 70 pass / 6 skipped by design; sample mode 44 pass / 32 skipped (database-only tests). Fixed on the way: Next skips `.env.local` under NODE_ENV=test (parity test read 0 rows → uses `process.loadEnvFile`); auth e2e assumed Supabase whenever Mailpit was up; a pgTAP count included orders left by e2e runs; e2e catalogue counts now depend on mode (unpriced sample is a draft in the database) |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -133,6 +134,8 @@ None.
 - RLS roles: staff manage catalogue, inventory, orders, fulfilment, returns, support; admins additionally manage roles, coupons, site content, newsletter and read audit/payment event logs. Customers never insert or update orders, payments, tickets or AI logs directly; server code does that with the service role after validation. Raw stock counts are staff-only; the storefront reads availability through `get_variant_availability()`.
 - Auth emails use token-hash links to `/auth/confirm` (custom templates in `supabase/templates/`), so confirmation works even when the link is opened on another device; PKCE code exchange is only used for Google OAuth. Sign-up, resend and forgot-password always show the same message whether or not the email has an account. Auth email links use the request host only for localhost; otherwise `NEXT_PUBLIC_SITE_URL` (Supabase also checks its redirect allow-list).
 - Account pages: a static shell with the session read inside Suspense (Cache Components). `proxy.ts` makes optimistic redirects (signed out → `/login?next=…`; signed in away from `/login` and `/signup`); every page still calls `requireUser()` and RLS limits rows. After sign-in the default destination is `/account`.
+- Catalogue (P3.6): database mode whenever Supabase is configured, else the in-code sample. Reads are `"use cache"` with tag `catalogue` and `cacheLife("minutes")`, so shown stock can lag by about a minute; checkout re-checks stock under lock (P4.5). The unpriced sample product is a draft in the database (an active product needs a price), so "price coming soon" is only seen in sample mode.
+- Newsletter sign-ups are stored with the service role and limited to 5 per 10 minutes per hashed IP (`rate_limit_hit`). No confirmation email or unsubscribe link yet: those come with email in P7.4, and nothing is sent before then.
 - Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
@@ -161,11 +164,21 @@ None.
 - [ ] Size guide shows empty cells until the owner supplies measurements.
 - [ ] JSON-LD/OG URLs are relative until `metadataBase` / site URL is set (P8.4).
 - [ ] Cart is browser-only and checkout is disabled until P4.1/P4.5.
-- [ ] Newsletter sign-ups are not stored until P3 (form says so). Form is on the homepage only; footer links to Instagram.
+- [ ] Newsletter: sign-ups are stored; double opt-in confirmation and unsubscribe links arrive with email (P7.4). Form is on the homepage only; footer links to Instagram.
+- [ ] Product media from Supabase Storage needs the bucket and `images.remotePatterns` (P5.3); seeded products use local placeholders.
+- [ ] Catalogue search is substring-based in SQL; revisit ranking (full-text) if the catalogue grows to thousands of products.
+- [ ] Local test runs leave test users, orders and subscribers in the local database; `npm run db:reset` clears them.
 - [ ] Wishlist is saved per device until P4.2 (account page says so). Returns are listed but requested via Contact until P5.6.
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports
+### Phase 3 report (2026-12-15)
+**Implemented:** Supabase CLI local stack config; typed env validation (public / server-only); Supabase clients (browser, server with cookies, admin service role, cookie-free public) and a Next 16 `proxy.ts` that refreshes sessions and redirects optimistically; 9 migrations covering every table in DATABASE.md plus `order_status_history`, with constraints, indexes, triggers (updated_at, profile on sign-up, inventory per variant, published_at, order status machine + history log) and number defaults; RLS on every table with customer/staff/admin policies; storefront SQL functions (availability, search, facets, related) and a Postgres rate limiter; auth (sign up with email confirmation, sign in, resend, forgot/reset password, sign out, Google behind a flag) with token-hash email templates; account area (overview, orders + detail, addresses, profile + password, wishlist, returns); catalogue switched to Supabase with a generated sample seed; newsletter storage.
+**Tests:** pgTAP 60 (19 schema, 41 RLS); Vitest 72 (unit + 16 catalogue parity); Playwright 70 in database mode (desktop + Pixel 7) and 44 in sample mode — all passing, skips by design (see Verification log).
+**Errors found and fixed:** CLI image pulls blocked for unused services (excluded them); type generation needed column defaults instead of trigger-filled numbers; URL read outside Suspense; `Date.now()` in Supabase auth during prerender (`await io()`); duplicate input ids across pages Next keeps mounted (`useId`); a Zod union hiding a field message; several test-selector issues (route announcer `role=alert`, substring text matches, env loading under NODE_ENV=test).
+**Needs from the owner:** a hosted Supabase project (Mumbai region) with keys entered as environment variables; email templates, redirect URLs and SMTP set in that project; optional Google OAuth credentials. Everything else in "Owner input needed" is unchanged.
+**Next:** Phase 4 (cart in the database with guest merge and server pricing, wishlist/recently viewed sync, coupons, tax and shipping, checkout with stock reservation, Razorpay test mode) — needs owner approval.
+
 ### Phase 2 report (2026-12-14)
 **Implemented:** storefront layout (announcement bar, sample-data notice, sticky header, mobile menu drawer, footer); animated hero (art-directed image, GSAP zoom + parallax, Motion text reveals, reduced-motion safe); data-driven homepage sections; product card (hover swap, badges, wishlist); collection pages with URL-driven filters (category, size, colour, price, stock), sort, pagination, mobile filter sheet, quick view + quick add; product page (gallery with zoom and full-screen viewer, colour/size/quantity with stock rules, size guide, PIN check, related, recently viewed, JSON-LD); search; cart drawer and cart page; about, contact, FAQ and policy drafts; branded 404.
 **Data:** everything reads through database/catalogue, currently a clearly labelled SAMPLE source; P3.6 swaps in Supabase without UI changes. Cart, wishlist and recently viewed are browser-only until Phase 4.

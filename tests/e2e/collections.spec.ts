@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SAMPLE_ACTIVE_PRODUCTS } from "./helpers/catalogue-mode";
 
 test.describe("collection page", () => {
   test("filters by category on desktop and keeps the URL shareable", async ({ page, isMobile }) => {
@@ -10,7 +11,7 @@ test.describe("collection page", () => {
     await page.reload();
     await expect(page.locator("[data-result-count]")).toHaveText("2 products");
     await page.getByRole("link", { name: "Remove filter: Trousers" }).click();
-    await expect(page.locator("[data-result-count]")).toHaveText("8 products");
+    await expect(page.locator("[data-result-count]")).toHaveText(`${SAMPLE_ACTIVE_PRODUCTS} products`);
   });
 
   test("filters from the mobile sheet", async ({ page, isMobile }) => {

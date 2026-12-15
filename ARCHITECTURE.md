@@ -89,6 +89,14 @@ Components never import `database` or `services` directly.
   (Next's "ISR with Cache Components" guide in `node_modules/next/dist/docs`).
 - Per-request data (session, cart) is read inside `<Suspense>` boundaries so the static shell
   still prerenders.
+- Catalogue source (P3.6): `database/catalogue` reads Supabase through a cookie-free anon client
+  (`lib/supabase/public.ts`) inside `"use cache"` (tag `catalogue`, `cacheLife("minutes")`).
+  Filtering, search, sorting, facets and related products run in SQL functions
+  (`search_products`, `catalogue_facets`, `related_products`). Without Supabase it falls back
+  to the labelled in-code sample data; a parity test keeps both sources in agreement.
+- Session reads go through `lib/supabase/server.ts`, which awaits `cookies()` and `io()` so
+  nothing after it is prerendered. `proxy.ts` refreshes the session and makes optimistic
+  redirects for `/account` and the auth pages.
 - Cart, checkout, account, admin: dynamic, per-request.
 - Client components only where interaction or animation needs them.
 

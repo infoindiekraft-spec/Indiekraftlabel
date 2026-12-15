@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { latestLinkFor, mailpitAvailable, uniqueEmail } from "./helpers/mailpit";
+import { testAdmin } from "./helpers/supabase-admin";
 
 // These run against the local Supabase stack (npm run db:start) and its Mailpit inbox.
+const supabaseConfigured = testAdmin() !== null;
+
 test.beforeAll(async () => {
-  test.skip(!(await mailpitAvailable()), "Local Supabase stack (Mailpit) is not running");
+  test.skip(!supabaseConfigured || !(await mailpitAvailable()), "Local Supabase stack (and Mailpit) is not configured");
 });
 
 async function hasSession(page: Page) {

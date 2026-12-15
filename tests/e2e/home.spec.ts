@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { uniqueEmail } from "./helpers/mailpit";
+import { testAdmin } from "./helpers/supabase-admin";
 
 test("homepage shows every section with catalogue products", async ({ page }) => {
   await page.goto("/");
@@ -28,13 +30,23 @@ test("no horizontal overflow", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("newsletter validates and says plainly that nothing is saved yet", async ({ page }) => {
+test("newsletter validates, then stores the sign-up (or says plainly that it did not)", async ({ page }) => {
+  const admin = testAdmin();
+  // Every test run comes from the same IP: start from a clean rate-limit window.
+  if (admin) await admin.from("rate_limits").delete().like("key", "newsletter:%");
   await page.goto("/");
   const form = page.locator("form").filter({ hasText: "Email address" });
   await form.getByLabel("Email address").fill("not-an-email");
   await form.getByRole("button", { name: "Subscribe" }).click();
   await expect(form.getByRole("status")).toHaveText("Enter a valid email address.");
-  await form.getByLabel("Email address").fill("test@example.com");
+  const email = uniqueEmail("news");
+  await form.getByLabel("Email address").fill(email);
   await form.getByRole("button", { name: "Subscribe" }).click();
-  await expect(form.getByRole("status")).toContainText("was not saved");
+  if (!admin) {
+    await expect(form.getByRole("status")).toContainText("was not saved");
+    return;
+  }
+  await expect(form.getByRole("status")).toHaveText("Thanks, you're signed up.");
+  const { data } = await admin.from("newsletter_subscribers").select("email, source").eq("email", email);
+  expect(data).toEqual([{ email, source: "homepage" }]);
 });

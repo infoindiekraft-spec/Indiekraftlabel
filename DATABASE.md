@@ -146,6 +146,27 @@ erDiagram
 - `rate_limit_hit(key, window_seconds, max)`: atomic fixed-window counter (service role only).
 - `get_variant_availability(product_ids)` (P3.3, security definer): `greatest(on_hand - reserved, 0)` per active variant of active products; raw stock counts stay staff-only.
 
+### Storefront catalogue functions (P3.6)
+
+`security definer`, callable by anon; they only ever return active products, active variants
+and visible collections/categories.
+
+- `search_products(collection, categories[], sizes[], colours[], min_price, max_price,
+  in_stock_only, search, flag, sort, limit, offset)` → `(id, total)` in display order. Size,
+  colour and stock filters must hold for one variant. Search requires every term to appear in
+  the product's name, description, category, material, tags or colours (substring match; fine
+  for a boutique catalogue, revisit with full-text ranking if it grows to thousands).
+  Sorts: `recommended` (featured, in stock, sales), `newest`, `price-asc`, `price-desc`,
+  `best-selling` (`sales_count`).
+- `catalogue_facets(collection)` → jsonb of categories, sizes, colours and price range.
+- `related_products(product_id, limit)`: same category (×2) + shared collections + shared tags.
+
+### Seed data
+
+`supabase/seed.sql` is generated from `database/catalogue/sample-data.ts`
+(`npm run db:seed:generate`). Every row has `is_sample = true`; the unpriced sample product
+stays a draft because an active product needs a price. Never run the seed against production.
+
 ### Order status transitions
 
 `pending_payment → confirmed | payment_failed | cancelled`; `payment_failed → pending_payment |

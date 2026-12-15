@@ -1,6 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { addSubscriber } from "@/database/newsletter";
+import { isSupabaseConfigured } from "@/lib/env.public";
+import { allow, clientKey } from "@/lib/rate-limit";
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
@@ -12,11 +15,12 @@ export type NewsletterState =
   | { status: "not-saved"; message: string }
   | { status: "subscribed"; message: string };
 
-/**
- * Validates the sign-up. Storage arrives with Supabase in Phase 3
- * (newsletter_subscribers); until then the response says plainly that
- * nothing was saved instead of pretending the sign-up worked.
- */
+const NOT_SAVED: NewsletterState = {
+  status: "not-saved",
+  message: "Sorry, sign-up isn't available right now, so this email was not saved.",
+};
+
+/** Stores the sign-up in newsletter_subscribers. Says plainly when nothing was saved. */
 export async function subscribeToNewsletter(
   _prev: NewsletterState,
   formData: FormData,
@@ -25,8 +29,15 @@ export async function subscribeToNewsletter(
   if (!parsed.success) {
     return { status: "invalid", message: "Enter a valid email address." };
   }
-  return {
-    status: "not-saved",
-    message: "Thanks. Newsletter sign-up isn't connected yet, so this email was not saved.",
-  };
+  if (!isSupabaseConfigured()) return NOT_SAVED;
+  try {
+    if (!(await allow("newsletter", await clientKey(), 5, 600))) {
+      return { status: "invalid", message: "Too many attempts. Please try again in a few minutes." };
+    }
+    await addSubscriber(parsed.data.email, "homepage");
+  } catch (e) {
+    console.error("[newsletter] subscribe failed", e);
+    return NOT_SAVED;
+  }
+  return { status: "subscribed", message: "Thanks, you're signed up." };
 }

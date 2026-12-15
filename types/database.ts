@@ -659,7 +659,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "get_variant_availability":
+            "catalogue_facets":
+{ Args: { "p_collection"?: string }; Returns: Json
+                           },
+"get_variant_availability":
 { Args: { "p_product_ids": (string)[] }; Returns: {
               "available": number,"product_id": string,"variant_id": string
             }[]
@@ -687,6 +690,16 @@ isOneToOne: false
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"related_products":
+{ Args: { "p_limit"?: number,"p_product_id": string }; Returns: {
+              "id": string
+            }[]
+                           },
+"search_products":
+{ Args: { "p_categories"?: (string)[],"p_collection"?: string,"p_colours"?: (string)[],"p_flag"?: string,"p_in_stock_only"?: boolean,"p_limit"?: number,"p_max_price"?: number,"p_min_price"?: number,"p_offset"?: number,"p_search"?: string,"p_sizes"?: (string)[],"p_sort"?: string }; Returns: {
+              "id": string,"total": number
+            }[]
                            }
           }
           Enums: {

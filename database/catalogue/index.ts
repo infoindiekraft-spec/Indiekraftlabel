@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { isSupabaseConfigured } from "@/lib/env.public";
 import type {
   Category,
   Collection,
@@ -10,37 +12,70 @@ import type {
 } from "@/types/catalogue";
 import { facetsFor, queryProducts } from "./query";
 import { SAMPLE_CATEGORIES, SAMPLE_COLLECTIONS, SAMPLE_PRODUCTS } from "./sample-data";
+import * as db from "./supabase-source";
 
 /**
- * Catalogue data access. The only module the UI uses to read products.
+ * Catalogue data access: the only module the UI uses to read products.
  *
- * Phase 2: backed by development SAMPLE data.
- * Phase 3 (P3.6): switches to Supabase when it is configured; sample data then
- * remains only for local development and tests.
+ * With Supabase configured, reads come from the database (cached for a few minutes and
+ * tagged "catalogue" so admin edits can revalidate them). Without it, the labelled
+ * development SAMPLE data in sample-data.ts is used, so the storefront still runs.
  */
 
-export const usingSampleCatalogue = true;
+export const CATALOGUE_TAG = "catalogue";
 
+function cached() {
+  cacheTag(CATALOGUE_TAG);
+  cacheLife("minutes");
+}
+
+const fromDatabase = () => isSupabaseConfigured();
 const categoryNames = new Map(SAMPLE_CATEGORIES.map((c) => [c.slug, c.name]));
 
+/** True while the catalogue being shown contains sample rows (drives the site-wide notice). */
+export async function catalogueHasSamples(): Promise<boolean> {
+  "use cache";
+  cached();
+  return fromDatabase() ? db.hasSampleProducts() : true;
+}
+
 export async function listProducts(query: ProductQuery = {}): Promise<ProductPage> {
-  return queryProducts(SAMPLE_PRODUCTS, query);
+  "use cache";
+  cached();
+  return fromDatabase() ? db.listProducts(query) : queryProducts(SAMPLE_PRODUCTS, query);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  "use cache";
+  cached();
+  if (fromDatabase()) return db.getProductBySlug(slug);
   return SAMPLE_PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
 
 export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
+  "use cache";
+  cached();
+  if (fromDatabase()) return db.getProductsBySlugs(slugs);
   const bySlug = new Map(SAMPLE_PRODUCTS.map((p) => [p.slug, p]));
   return slugs.flatMap((s) => bySlug.get(s) ?? []);
 }
 
 export async function listProductSlugs(): Promise<string[]> {
-  return SAMPLE_PRODUCTS.map((p) => p.slug);
+  "use cache";
+  cached();
+  return fromDatabase() ? db.listProductSlugs() : SAMPLE_PRODUCTS.map((p) => p.slug);
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
+  return relatedById(product.id, limit);
+}
+
+async function relatedById(productId: string, limit: number): Promise<Product[]> {
+  "use cache";
+  cached();
+  if (fromDatabase()) return db.getRelatedProducts(productId, limit);
+  const product = SAMPLE_PRODUCTS.find((p) => p.id === productId);
+  if (!product) return [];
   return SAMPLE_PRODUCTS.filter((p) => p.id !== product.id)
     .map((p) => ({
       p,
@@ -55,19 +90,29 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
 }
 
 export async function listCollections(): Promise<Collection[]> {
-  return SAMPLE_COLLECTIONS;
+  "use cache";
+  cached();
+  return fromDatabase() ? db.listCollections() : SAMPLE_COLLECTIONS;
 }
 
 export async function getCollectionBySlug(slug: string): Promise<Collection | null> {
+  "use cache";
+  cached();
+  if (fromDatabase()) return db.getCollectionBySlug(slug);
   return SAMPLE_COLLECTIONS.find((c) => c.slug === slug) ?? null;
 }
 
 export async function listCategories(): Promise<Category[]> {
-  return SAMPLE_CATEGORIES;
+  "use cache";
+  cached();
+  return fromDatabase() ? db.listCategories() : SAMPLE_CATEGORIES;
 }
 
 /** Facet options for a collection (or the whole catalogue), before other filters. */
 export async function getFacets(collection?: string): Promise<FacetValues> {
+  "use cache";
+  cached();
+  if (fromDatabase()) return db.getFacets(collection);
   const scope = collection
     ? SAMPLE_PRODUCTS.filter((p) => p.collectionSlugs.includes(collection))
     : SAMPLE_PRODUCTS;

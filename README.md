@@ -18,6 +18,20 @@ cp .env.example .env.local   # fill in values as each phase needs them
 npm run dev                  # http://localhost:3000
 ```
 
+Without Supabase settings the store runs on labelled in-code sample data, and accounts show
+"not available yet".
+
+### Local database (Supabase, needs Docker)
+
+```bash
+npm run db:start             # Supabase local stack (Postgres, Auth, Mailpit at :54324)
+npx supabase status -o env   # copy API_URL, ANON_KEY, SERVICE_ROLE_KEY into .env.local
+npm run db:reset             # apply migrations + supabase/seed.sql (sample data, marked is_sample)
+npm run db:test              # pgTAP schema and RLS tests
+npm run db:types             # regenerate types/database.ts after a migration
+npm run db:seed:generate     # rebuild seed.sql from database/catalogue/sample-data.ts
+```
+
 ## Checks
 
 ```bash
@@ -26,6 +40,7 @@ npm run lint
 npm run test        # Vitest unit and integration tests
 npm run build
 npm run test:e2e    # Playwright (runs against `npm run start`; build first)
+                    # auth/account e2e and catalogue parity tests need the local database
 ```
 
 ## Documentation
