@@ -3,6 +3,10 @@ import { Container, Eyebrow } from "@/components/ui/container";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { getContent } from "@/database/content";
 import { siteConfig } from "@/features/content/site-content";
+import { OpenHelpButton } from "@/features/support/help-chat";
+import { buttonClass } from "@/components/ui/button";
+import { isSupabaseConfigured } from "@/lib/env.public";
+import { getAiProvider } from "@/services/ai";
 
 export const metadata: Metadata = { title: "Contact", description: "Get in touch with Indiekraft." };
 
@@ -54,9 +58,12 @@ export default async function ContactPage() {
             </dd>
           </div>
         </dl>
-        <p className="mt-8 text-sm text-ink-2">
-          A support assistant and ticket system for order questions are planned for a later build phase.
-        </p>
+        {isSupabaseConfigured() && getAiProvider() !== null && (
+          <div className="mt-10 flex flex-col items-start gap-3">
+            <p className="text-ink-2">Questions about an order, delivery or a return? Our Help chat can check your order and open a ticket for the team.</p>
+            <OpenHelpButton className={buttonClass("primary")}>Chat with Indiekraft Help</OpenHelpButton>
+          </div>
+        )}
       </div>
     </Container>
   );

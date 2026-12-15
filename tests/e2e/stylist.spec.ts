@@ -33,7 +33,7 @@ test("suggests real products within a budget as cards", async ({ page }) => {
   await panel.getByRole("button", { name: "Shirts under ₹2,000" }).click();
 
   await expect(panel.getByText(/^\[TEST\/MOCK\] I found \d+ pieces? that could work\.$/)).toBeVisible();
-  await expect(panel.getByText("Test replies, not the real stylist.")).toBeVisible();
+  await expect(panel.getByText("Test replies, not the real assistant.")).toBeVisible();
   const cards = panel.getByRole("list", { name: "Suggested products" }).getByRole("link");
   // Every suggestion is within budget: the oxford shirt (₹1,890) is in, the linen shirt (₹2,190) is not.
   const hrefs = await cards.evaluateAll((links) => links.map((a) => a.getAttribute("href")));

@@ -125,7 +125,8 @@ Components never import `database` or `services` directly.
 
 ## AI assistants
 
-- Each assistant is a Server Action (`features/stylist/actions.ts` `askStylist`, P6.3 support),
+- Each assistant is a Server Action (`features/stylist/actions.ts` `askStylist`,
+  `features/support/actions.ts` `askHelp`),
   which gives same-origin (CSRF) checks for free. Provider and model come from env vars.
 - Stylist (P6.2): tools in `features/stylist/tools.ts` read the catalogue data layer, with
   live stock from `get_variant_availability`; replies carry product cards; `add_to_cart`
@@ -141,8 +142,15 @@ Components never import `database` or `services` directly.
   `database/ai.ts` (only the owner's conversation is ever loaded).
 - The model can only call registered tools; each tool validates arguments with Zod and runs
   fixed, parameterised queries through `database/`. No raw SQL from the model.
-- Support tools take identity from the session (or a verified guest order token), never from
-  model arguments.
+- Help (P6.3): tools in `features/support/tools.ts` (`list_my_orders`, `verify_order`,
+  `get_order_status`, `check_return_eligibility`, `get_policy`, `get_contact_options`,
+  `create_support_ticket`). Identity comes from the session, never from model arguments: an
+  order is shown only to its signed-in owner, the browser holding its order cookie, or a chat
+  that proved it with `verify_order_contact` (recorded in `ai_order_verifications`, 24 hours,
+  5 attempts an hour per person). Anyone else gets the same answer as a missing order. Help can
+  read and open tickets; it cannot cancel, refund, return or change anything. The shared chat
+  UI is `features/ai/chat-ui.tsx`; the Help button shows on every store page except checkout
+  (an icon above the Stylist on shopping pages) and from the contact page.
 - Rate limiting per IP and per user; message length limits; friendly fallback on failure.
 
 ## Rate limiting

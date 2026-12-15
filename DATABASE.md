@@ -143,6 +143,14 @@ erDiagram
   tokens (P6.1). Tool rows record only which tool ran and `ok`/`failed`. New messages touch
   the conversation's `updated_at`; `purge_ai_conversations(days)` (service role) deletes
   conversations idle longer than that. Written only by the server with the service role.
+- **ai_order_verifications** (P6.3): conversation_id + order_id (both FK cascade), verified_at.
+  A Help chat that proved a guest order (number plus the email or phone on it); valid 24
+  hours, for that conversation only. Written by the server; staff may read; customers cannot.
+- `support_tickets.conversation_id` (P6.3): the Help chat that opened the ticket (set null when
+  the chat is purged, so tickets outlive it).
+- `verify_order_contact(order_number, contact)` (P6.3, service role only): returns the order id
+  when the email (any letter case) or phone (last 10 digits) matches, otherwise null, with no
+  hint about which part failed. Order numbers must look like `IK-2026-000123`.
 
 ### Content and admin
 - **site_content**: key unique (e.g. `hero`, `announcement`, `brand_story`), data jsonb, is_published.

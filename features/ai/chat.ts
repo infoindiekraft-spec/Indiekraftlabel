@@ -30,7 +30,8 @@ export async function chat<Ctx, Ui>(options: {
   limitKey: string;
   system: string;
   tools: AiTool<Ctx, Ui>[];
-  ctx: Ctx;
+  /** The tools' context, or a function that builds it for the conversation (e.g. to tie proofs to it). */
+  ctx: Ctx | ((conversationId: string) => Ctx);
   planner?: MockPlanner;
 }): Promise<ChatOutcome<Ui>> {
   const message = checkMessage(options.message);
@@ -54,7 +55,7 @@ export async function chat<Ctx, Ui>(options: {
       system: options.system,
       history: [...history, { role: "user", text: message.text }],
       tools: options.tools,
-      ctx: options.ctx,
+      ctx: typeof options.ctx === "function" ? (options.ctx as (id: string) => Ctx)(conversationId) : options.ctx,
       maxSteps: AI_LIMITS.maxSteps,
       signal: AbortSignal.timeout(90_000),
     });

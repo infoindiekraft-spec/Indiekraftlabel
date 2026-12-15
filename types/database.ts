@@ -71,6 +71,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_order_verifications": {
+                  Row: {
+                    "conversation_id": string,"order_id": string,"verified_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id": string,"order_id": string,"verified_at"?: string
+                  }
+                  Update: {
+                    "conversation_id"?: string,"order_id"?: string,"verified_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_order_verifications_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_order_verifications_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"created_at": string,"diff": Json | null,"entity": string,"entity_id": string | null,"id": number
@@ -627,17 +653,23 @@ isOneToOne: false
                   ]
                 },"support_tickets": {
                   Row: {
-                    "category": string,"created_at": string,"created_via": string,"description": string,"email": string,"id": string,"order_id": string | null,"resolution_notes": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string | null,"ticket_number": string,"updated_at": string,"user_id": string | null
+                    "category": string,"conversation_id": string | null,"created_at": string,"created_via": string,"description": string,"email": string,"id": string,"order_id": string | null,"resolution_notes": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string | null,"ticket_number": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "category": string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "category"?: string,"created_at"?: string,"created_via"?: string,"description"?: string,"email"?: string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "category"?: string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description"?: string,"email"?: string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "support_tickets_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "support_tickets_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -876,6 +908,9 @@ isOneToOne: false
                            },
 "transition_order_status":
 { Args: { "p_note"?: string,"p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Database["public"]['Enums']["order_status"]
+                           },
+"verify_order_contact":
+{ Args: { "p_contact": string,"p_order_number": string }; Returns: string
                            }
           }
           Enums: {

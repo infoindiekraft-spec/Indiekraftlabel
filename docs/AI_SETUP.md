@@ -13,9 +13,13 @@ tools, and show a friendly fallback whenever the AI service is not configured or
    - `AI_API_KEY` = your key (never paste it in chat, email or the code)
    - optional `AI_MODEL` (default `claude-opus-5-5`), `AI_EFFORT` (`low` to `max`),
      `AI_DAILY_LIMIT` (messages the whole store answers per day, default 2,000).
-3. Redeploy. The "Ask the stylist" button appears on collection, product and search pages
-   only when a provider and the database are configured, and the pages are built with
-   these variables, so changes need a new deployment.
+3. Redeploy. The "Ask the stylist" button appears on collection, product and search pages,
+   and the "Help" button on every store page except checkout (and on the contact page), only
+   when a provider and the database are configured. The pages are built with these
+   variables, so changes need a new deployment.
+4. For Help's escalation options, set the store's support email and WhatsApp number in the
+   environment variables (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`); until then Help offers the
+   contact page and support tickets.
 
 ## Limits and data
 
@@ -26,6 +30,11 @@ tools, and show a friendly fallback whenever the AI service is not configured or
   retention period belongs in the privacy policy.
 - The Stylist never adds to the cart by itself: it shows a card, and the customer taps
   **Add to cart** to confirm.
+- Help shows an order only to its signed-in owner, the browser that placed it, or a guest who
+  gives the order number with the email or phone used on it (5 tries an hour). It explains
+  the published return policy and checks an order against the return window set in
+  Admin > Settings. It cannot cancel, refund or change orders: it opens a support ticket
+  instead (5 a day per person), linked to the chat for the team.
 
 ## Development and tests
 

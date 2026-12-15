@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { SessionSync } from "@/features/session/session-sync";
 import { StylistChat } from "@/features/stylist/stylist-chat";
+import { HelpChat } from "@/features/support/help-chat";
 import { navLinks } from "@/features/content/site-content";
 import type { ContentOf } from "@/features/content/schema";
 import { AnnouncementBar, SampleDataNotice } from "./announcement-bar";
@@ -17,7 +18,7 @@ export function StoreChrome({
   stylist,
 }: {
   children: ReactNode;
-  /** True when an AI provider and the database are configured. */
+  /** True when an AI provider and the database are configured (Stylist and Help chats). */
   stylist: boolean;
   sampleNotice: boolean;
   announcement: ContentOf<"announcement">;
@@ -42,6 +43,7 @@ export function StoreChrome({
       {stylist && (
         <Suspense fallback={null}>
           <StylistChat />
+          <HelpChat withStylist />
         </Suspense>
       )}
       <Suspense fallback={null}>
