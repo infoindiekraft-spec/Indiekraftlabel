@@ -21,6 +21,7 @@
     "admin:grant": "node --experimental-strip-types --no-warnings scripts/grant-role.mts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@gsap/react": "2.1.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",

@@ -54,6 +54,8 @@ select is((select count(*)::int from public.site_content where key = 'announceme
 reset role;
 
 -- Settings -----------------------------------------------------------------------
+-- Start from the defaults, whatever earlier local runs left behind.
+update public.store_settings set shipping_fee_paise = 0, return_window_days = null where id;
 select pg_temp.act_as('fa000000-0000-0000-0000-000000000002');
 update public.store_settings set shipping_fee_paise = 9900 where id;
 reset role;

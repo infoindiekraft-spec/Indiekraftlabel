@@ -138,7 +138,11 @@ erDiagram
   category, description, status `ticket_status`, resolution_notes.
 - **support_messages**: ticket_id FK cascade, author (`customer`, `agent`, `assistant`), body.
 - **ai_conversations**: user_id nullable, session_key, kind (`stylist`, `support`).
-- **ai_messages**: conversation_id FK cascade, role, content, tool_name nullable.
+- **ai_messages**: conversation_id FK cascade, role, content (1 to 20,000 characters),
+  tool_name nullable; for assistant replies provider (`anthropic`, `mock`) and input/output
+  tokens (P6.1). Tool rows record only which tool ran and `ok`/`failed`. New messages touch
+  the conversation's `updated_at`; `purge_ai_conversations(days)` (service role) deletes
+  conversations idle longer than that. Written only by the server with the service role.
 
 ### Content and admin
 - **site_content**: key unique (e.g. `hero`, `announcement`, `brand_story`), data jsonb, is_published.

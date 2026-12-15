@@ -53,14 +53,14 @@ export type Database = {
                   ]
                 },"ai_messages": {
                   Row: {
-                    "content": string,"conversation_id": string,"created_at": string,"id": string,"role": string,"tool_name": string | null
+                    "content": string,"conversation_id": string,"created_at": string,"id": string,"input_tokens": number | null,"output_tokens": number | null,"provider": string | null,"role": string,"tool_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"role": string,"tool_name"?: string | null
+                    "content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"input_tokens"?: number | null,"output_tokens"?: number | null,"provider"?: string | null,"role": string,"tool_name"?: string | null
                   }
                   Update: {
-                    "content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"role"?: string,"tool_name"?: string | null
+                    "content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"input_tokens"?: number | null,"output_tokens"?: number | null,"provider"?: string | null,"role"?: string,"tool_name"?: string | null
                   }
                   Relationships: [
                     {
@@ -839,6 +839,9 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_older_than_minutes"?: number }; Returns: {
               "order_number": string,"provider": string,"provider_order_id": string
             }[]
+                           },
+"purge_ai_conversations":
+{ Args: { "p_days": number }; Returns: number
                            },
 "purge_stale_guest_carts":
 { Args: { "p_days"?: number }; Returns: number

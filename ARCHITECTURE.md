@@ -126,6 +126,13 @@ Components never import `database` or `services` directly.
 ## AI assistants
 
 - `/api/ai/stylist` and `/api/ai/support` route handlers. Provider and model come from env vars.
+- `services/ai`: provider-neutral types and `AiProvider`; `AnthropicProvider` (official SDK,
+  `AI_MODEL` default `claude-opus-5-5`) and a labelled `[TEST/MOCK]` provider for development.
+  `getAiProvider()` returns null when nothing is configured, and the assistants show a fallback.
+- `features/ai`: `defineTool` (Zod input, JSON Schema for the model), `runAssistant` (the
+  tool loop: check input, run, send results back, at most 6 rounds), `limits.ts`, `session.ts`
+  (signed-in user or hashed guest cookie `ik_ai`), and `chat()` which ties them to storage in
+  `database/ai.ts` (only the owner's conversation is ever loaded).
 - The model can only call registered tools; each tool validates arguments with Zod and runs
   fixed, parameterised queries through `database/`. No raw SQL from the model.
 - Support tools take identity from the session (or a verified guest order token), never from

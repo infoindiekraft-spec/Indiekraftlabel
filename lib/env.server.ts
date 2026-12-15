@@ -18,6 +18,13 @@ const serverSchema = z.object({
   // Shared secret Vercel Cron sends as a Bearer token to scheduled routes (P4.7).
   CRON_SECRET: z.string().min(16).optional(),
   VERCEL_ENV: z.string().optional(),
+  // AI assistants (P6.1). "mock" is a labelled development stand-in, ignored in production.
+  AI_PROVIDER: z.enum(["anthropic", "mock"]).optional(),
+  AI_MODEL: z.string().regex(/^[A-Za-z0-9._:@-]{1,100}$/, "must be a model id").optional(),
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
+  // Most AI messages the whole store may send per day (cost guard). Default 2000.
+  AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
 });
 
 let cached: z.infer<typeof serverSchema> | undefined;
@@ -32,6 +39,11 @@ function serverEnv() {
       PAYMENTS_MOCK: process.env.PAYMENTS_MOCK || undefined,
       CRON_SECRET: process.env.CRON_SECRET || undefined,
       VERCEL_ENV: process.env.VERCEL_ENV || undefined,
+      AI_PROVIDER: process.env.AI_PROVIDER || undefined,
+      AI_MODEL: process.env.AI_MODEL || undefined,
+      AI_API_KEY: process.env.AI_API_KEY || undefined,
+      AI_EFFORT: process.env.AI_EFFORT || undefined,
+      AI_DAILY_LIMIT: process.env.AI_DAILY_LIMIT || undefined,
     });
     if (!parsed.success) {
       throw new Error(
