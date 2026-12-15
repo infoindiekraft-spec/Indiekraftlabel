@@ -479,16 +479,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"returns": {
+                },"refunds": {
                   Row: {
-                    "created_at": string,"id": string,"notes": string | null,"order_id": string,"order_item_id": string,"quantity": number,"reason": string,"refund_amount_paise": number | null,"status": Database["public"]['Enums']["return_status"],"updated_at": string,"user_id": string | null
+                    "amount_paise": number,"created_at": string,"created_by": string | null,"id": string,"is_mock": boolean,"order_id": string,"payment_id": string,"processed_at": string | null,"provider": string,"provider_refund_id": string,"reason": string,"recorded_only": boolean,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"notes"?: string | null,"order_id": string,"order_item_id": string,"quantity"?: number,"reason": string,"refund_amount_paise"?: number | null,"status"?: Database["public"]['Enums']["return_status"],"updated_at"?: string,"user_id"?: string | null
+                    "amount_paise": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_mock"?: boolean,"order_id": string,"payment_id": string,"processed_at"?: string | null,"provider": string,"provider_refund_id": string,"reason": string,"recorded_only"?: boolean,"status"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"notes"?: string | null,"order_id"?: string,"order_item_id"?: string,"quantity"?: number,"reason"?: string,"refund_amount_paise"?: number | null,"status"?: Database["public"]['Enums']["return_status"],"updated_at"?: string,"user_id"?: string | null
+                    "amount_paise"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_mock"?: boolean,"order_id"?: string,"payment_id"?: string,"processed_at"?: string | null,"provider"?: string,"provider_refund_id"?: string,"reason"?: string,"recorded_only"?: boolean,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"returns": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"notes": string | null,"order_id": string,"order_item_id": string,"quantity": number,"reason": string,"received_at": string | null,"refund_amount_paise": number | null,"refund_id": string | null,"restocked": boolean,"status": Database["public"]['Enums']["return_status"],"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"order_id": string,"order_item_id": string,"quantity"?: number,"reason": string,"received_at"?: string | null,"refund_amount_paise"?: number | null,"refund_id"?: string | null,"restocked"?: boolean,"status"?: Database["public"]['Enums']["return_status"],"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"notes"?: string | null,"order_id"?: string,"order_item_id"?: string,"quantity"?: number,"reason"?: string,"received_at"?: string | null,"refund_amount_paise"?: number | null,"refund_id"?: string | null,"restocked"?: boolean,"status"?: Database["public"]['Enums']["return_status"],"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -502,6 +528,12 @@ isOneToOne: false
       columns: ["order_item_id"]
 isOneToOne: false
       referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "returns_refund_id_fkey"
+      columns: ["refund_id"]
+isOneToOne: false
+      referencedRelation: "refunds"
       referencedColumns: ["id"]
     }
                   ]
@@ -561,14 +593,14 @@ isOneToOne: false
                   ]
                 },"store_settings": {
                   Row: {
-                    "free_shipping_min_paise": number | null,"gst_high_rate_bp": number,"gst_low_rate_bp": number,"gst_threshold_paise": number,"id": boolean,"prices_include_gst": boolean,"shipping_fee_paise": number,"updated_at": string
+                    "free_shipping_min_paise": number | null,"gst_high_rate_bp": number,"gst_low_rate_bp": number,"gst_threshold_paise": number,"id": boolean,"prices_include_gst": boolean,"return_window_days": number | null,"shipping_fee_paise": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"shipping_fee_paise"?: number,"updated_at"?: string
+                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"return_window_days"?: number | null,"shipping_fee_paise"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"shipping_fee_paise"?: number,"updated_at"?: string
+                    "free_shipping_min_paise"?: number | null,"gst_high_rate_bp"?: number,"gst_low_rate_bp"?: number,"gst_threshold_paise"?: number,"id"?: boolean,"prices_include_gst"?: boolean,"return_window_days"?: number | null,"shipping_fee_paise"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -681,12 +713,28 @@ isOneToOne: false
               "coupon_id": string,"discount_paise": number,"uses": number
             }[]
                            },
+"admin_customers":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_user_id"?: string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"last_order_at": string,"last_sign_in_at": string,"orders": number,"phone": string,"role": string,"spent_paise": number,"total": number
+            }[]
+                           },
 "admin_dashboard":
 { Args: { "p_days"?: number }; Returns: Json
+                           },
+"admin_decide_return":
+{ Args: { "p_note"?: string,"p_restock"?: boolean,"p_return_id": string,"p_status": Database["public"]['Enums']["return_status"] }; Returns: Database["public"]['Enums']["return_status"]
                            },
 "admin_inventory":
 { Args: { "p_filter"?: string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: {
               "available": number,"colour": string,"is_active": boolean,"low_stock_threshold": number,"on_hand": number,"product_id": string,"product_name": string,"product_status": Database["public"]['Enums']["product_status"],"reserved": number,"size": string,"sku": string,"total": number,"variant_id": string
+            }[]
+                           },
+"admin_record_refund":
+{ Args: { "p_amount_paise": number,"p_is_mock"?: boolean,"p_order_id": string,"p_provider_refund_id": string,"p_reason": string,"p_recorded_only"?: boolean,"p_return_ids"?: (string)[] }; Returns: string
+                           },
+"admin_refund_check":
+{ Args: { "p_order_id": string }; Returns: {
+              "paid_paise": number,"payment_id": string,"provider": string,"provider_payment_id": string,"refundable_paise": number
             }[]
                            },
 "admin_reorder_product_images":
@@ -768,6 +816,9 @@ isOneToOne: false
 "next_ticket_number":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"order_delivered_at":
+{ Args: { "p_order_id": string }; Returns: string
+                           },
 "order_transition_allowed":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"to_status": Database["public"]['Enums']["order_status"] }; Returns: boolean
                            },
@@ -796,10 +847,16 @@ isOneToOne: false
 "release_order_reservation":
 { Args: { "p_order_id": string,"p_reason": string }; Returns: boolean
                            },
+"request_return":
+{ Args: { "p_items": Json,"p_order_id": string,"p_reason": string }; Returns: number
+                           },
 "search_products":
 { Args: { "p_categories"?: (string)[],"p_collection"?: string,"p_colours"?: (string)[],"p_flag"?: string,"p_in_stock_only"?: boolean,"p_limit"?: number,"p_max_price"?: number,"p_min_price"?: number,"p_offset"?: number,"p_search"?: string,"p_sizes"?: (string)[],"p_sort"?: string }; Returns: {
               "id": string,"total": number
             }[]
+                           },
+"settle_order_returns":
+{ Args: { "p_note"?: string,"p_order_id": string }; Returns: undefined
                            },
 "transition_order_status":
 { Args: { "p_note"?: string,"p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Database["public"]['Enums']["order_status"]

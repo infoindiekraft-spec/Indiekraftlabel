@@ -114,15 +114,24 @@ erDiagram
 - **coupon_redemptions**: coupon_id, order_id unique, user_id nullable, email.
 - **store_settings** (P4.4): a single row (`id = true`): prices_include_gst, gst_low_rate_bp,
   gst_high_rate_bp, gst_threshold_paise (per-piece taxable value up to which the low rate
-  applies), shipping_fee_paise, free_shipping_min_paise. Everyone can read it; only admins
-  can update it. Defaults are placeholders for the owner and their accountant to confirm.
+  applies), shipping_fee_paise, free_shipping_min_paise, return_window_days (P5.6; null until
+  the owner sets a return policy, which keeps online return requests closed). Everyone can read
+  it; only admins can update it. Defaults are placeholders for the owner and their accountant
+  to confirm.
+- **refunds** (P5.6): order_id, payment_id, provider, provider_refund_id unique, amount_paise,
+  reason, status (`pending`, `processed`), is_mock, recorded_only (made in the provider's
+  dashboard and recorded here), created_by, processed_at. Customers read their own; staff read
+  all; written only through the functions below.
 
 ### Fulfilment
-- **shipments**: order_id FK, provider, awb unique nullable, courier, status, tracking_url,
-  is_mock bool (true when created by the mock adapter).
+- **shipments**: order_id FK, provider, awb unique nullable, courier, status, tracking_url
+  (https only), is_mock bool (true when created by the mock adapter). Manual shipments
+  (`provider = 'manual'`, entered by staff) follow the order's status (`sync_manual_shipment`).
 - **shipment_events**: shipment_id FK cascade, status, description, location, occurred_at,
   unique(shipment_id, occurred_at, status) for idempotent imports.
-- **returns**: order_id, order_item_id, reason, status, refund_amount_paise, notes.
+- **returns**: order_id, order_item_id, quantity, reason, status, refund_amount_paise
+  (suggested), notes (staff notes, shown to the customer), received_at, restocked, refund_id,
+  created_by.
 
 ### Support and AI
 - **support_tickets**: ticket_number unique, user_id nullable, order_id nullable, email,
@@ -278,6 +287,26 @@ applied to the cart and, in P4.5, to orders.
   products with `available = on_hand - reserved`; filters `low` (0 < available <= alert level),
   `out` (available 0). `admin_coupon_usage()` (definer, staff) counts uses and discount per coupon
   from orders not cancelled or failed, the same rule checkout applies.
+
+- Orders, returns and refunds (P5.6): `request_return(order, items jsonb, reason)` for the
+  customer who owns a delivered order (only within `return_window_days` of the latest delivery;
+  refuses `returns_closed`, `window_closed`) or for staff at any time after delivery; items are
+  `[{order_item_id, quantity}]` within what is not already in an open or completed return
+  (`bad_items`, `already_open`). It moves the order to `return_requested`.
+  `admin_decide_return(return, status, note, restock)` (staff): requested → approved / rejected /
+  cancelled, approved → received / cancelled; receiving restocks unless told not to; the order
+  is then settled to `return_requested`, `returned` or back to `delivered`. Actions are logged
+  as `return.*`. `admin_refund_check(order)` (admins) gives the captured payment and what is
+  left to refund on a cancelled, returned or refunding order (`not_refundable` otherwise).
+  `admin_record_refund(order, provider_refund_id, amount, reason, return_ids, is_mock,
+  recorded_only)` (admins) stores a pending refund, links received returns, sets payment
+  `refund_pending` and moves a cancelled or returned order to `refund_initiated`; refuses
+  `too_much`, `bad_returns`, `duplicate_refund`; logs `order.refund`.
+  `mark_payment_refunded(provider_refund_id)` (service role: the `refund.processed` webhook, or
+  at once for TEST/MOCK refunds) marks it processed, its returns refunded, the payment
+  `refunded` or `partially_refunded`, and the order `refunded` when nothing is pending.
+  `admin_customers(search, user_id, limit, offset)` (definer, staff) lists accounts with role,
+  order count, spend (paid orders less processed refunds) and last order.
 
 ## Order status machine (P4.8)
 

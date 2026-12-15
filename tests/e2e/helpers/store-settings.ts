@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS: Settings = {
   gst_threshold_paise: 250000,
   shipping_fee_paise: 0,
   free_shipping_min_paise: null,
+  // No return policy yet: customers can't ask for returns online.
+  return_window_days: null,
 };
 
 export async function setStoreSettings(admin: SupabaseClient<Database>, settings: Settings) {

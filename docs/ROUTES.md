@@ -24,11 +24,11 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/auth/confirm` | Route handler: verifies the token hash from auth emails (signup, recovery, email change) | P3.4 |
 | `/auth/callback` | Route handler: Google OAuth code exchange | P3.4 |
 | `/account` | Dashboard | P3.5 |
-| `/account/orders`, `/account/orders/[orderNumber]` | Order history and detail | P3.5 |
+| `/account/orders`, `/account/orders/[orderNumber]` | Order history and detail (tracking, returns, refunds and the return request form from P5.6) | P3.5 / P5.6 |
 | `/account/addresses`, `/account/addresses/new`, `/account/addresses/[id]` | Saved addresses | P3.5 |
 | `/account/profile` | Profile | P3.5 |
 | `/account/wishlist` | Wishlist (saved to the account; guest list merged on sign-in) | P3.5 / P4.2 |
-| `/account/returns` | Return requests (list in P3.5; requests in P5.6) | P3.5 / P5.6 |
+| `/account/returns` | Return requests (list in P3.5; requested from the order page in P5.6, once the return window is set) | P3.5 / P5.6 |
 
 ## Admin (staff or admin role, checked on the server for every page and action, and again by RLS)
 
@@ -43,8 +43,8 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | `/admin/collections`, `/admin/collections/new`, `/admin/collections/[id]` (products and order, banner, details) | P5.5 |
 | `/admin/inventory` (stock per size; `?stock=low\|out`, `?q=`) | P5.5 |
 | `/admin/coupons` (staff read), `/admin/coupons/new`, `/admin/coupons/[id]` (admin only) | P5.5 |
-| `/admin/orders`, `/admin/orders/[id]` | P5.6 |
-| `/admin/customers` | P5.6 |
+| `/admin/orders` (`?view=to_fulfil\|in_transit\|delivered\|returns\|refunds\|unpaid`, `?q=`), `/admin/orders/[id]` (next step, cancel, tracking, returns, refunds for admins) | P5.6 |
+| `/admin/customers` (`?q=`), `/admin/customers/[id]` | P5.6 |
 | `/admin/content` | P5.7 |
 | `/admin/support` | P6.4 |
 

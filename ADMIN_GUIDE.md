@@ -130,6 +130,59 @@ Untick **On** to stop new uses at once; orders already placed keep their discoun
 that has been used can't be deleted, only switched off. Uses count orders that weren't
 cancelled.
 
+## Orders
+
+**Orders** lists the newest first. The tabs narrow it to what needs doing: **To fulfil**,
+**In transit**, **Delivered**, **Returns**, **Cancelled and refunds** and **Not paid**. Search
+by order number, email or phone (this is also how you find guests who checked out without an
+account). Orders paid with the TEST/MOCK provider are marked; no money moved for them.
+
+Open an order to work on it:
+
+- **Next step**: **Start processing**, **Mark packed**, **Mark shipped**, **Mark out for
+  delivery**, **Mark delivered**. Add a note if useful; it stays in the order's history.
+  Payment steps are set by Razorpay, never by hand.
+- **Cancel order…** (until it is shipped): write the reason. The stock goes back on sale at
+  once. A paid order is not refunded automatically: refund it afterwards (below).
+- **Tracking**: courier, tracking (AWB) number, the courier's `https://` tracking link and an
+  expected date. The customer sees it on their order. The shipment follows the order's
+  status (shipped, out for delivery, delivered).
+
+## Returns
+
+Online return requests stay **off** until a return window (days after delivery) is set; then
+customers can ask from their order page within that time. Until then they contact you, and
+you open the return for them on the order: **Open a return for the customer…**, tick the
+items and quantity, and write their reason.
+
+Each return then goes: **Approve** or **Don't approve** (write why: the customer sees notes)
+or **Cancel return**; once approved, **Mark received** when the parcel is back. Receiving
+puts the item back in stock unless you untick **Put back in stock** (for example if it is
+damaged). The order shows *Return requested* while a return is open and *Returned* once
+returns are received.
+
+## Refunds (admins)
+
+A paid order that is cancelled or returned shows **Refund**, with what is left to refund. The
+amount starts at the received returns' suggested refunds (or the whole order when it was
+cancelled); change it if needed. Shipping is not included automatically.
+
+- **Refund through Razorpay** sends the refund and asks you to confirm first. It shows as
+  *under way* until Razorpay confirms it, then the order and payment show *Refunded* (or
+  *Partially refunded*). TEST/MOCK orders refund at once with no money moving.
+- **Record a refund made in the Razorpay Dashboard**: if you refunded there, enter its
+  refund id (`rfnd_…`) and amount so the order adds up. Don't refund the same money twice.
+
+If Razorpay accepts a refund but the store can't save it, you are shown the refund id:
+record it with the second form instead of refunding again.
+
+## Customers
+
+**Customers** lists people with an account: orders, spend (paid orders less completed
+refunds), when they joined and last ordered. Search by name, email or phone. A customer's
+page shows their orders, returns, support requests, contact details and saved addresses.
+Guests have no account; find their orders by email on the Orders page.
+
 ## Audit log
 
 Sensitive admin actions (publishing, price and stock changes, order status changes,

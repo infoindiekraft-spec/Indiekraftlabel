@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ORDER_STATUS_LABEL, orderStatusTone, type OrderStatus } from "@/lib/order-status";
+export { StatusPill } from "@/features/orders/status-pill";
 
 export function AccountHeading({ title, intro, action }: { title: string; intro?: ReactNode; action?: ReactNode }) {
   return (
@@ -11,12 +11,6 @@ export function AccountHeading({ title, intro, action }: { title: string; intro?
       {action}
     </div>
   );
-}
-
-export function StatusPill({ status }: { status: OrderStatus }) {
-  const tone = orderStatusTone(status);
-  const cls = tone === "bad" ? "border-danger text-danger" : tone === "good" ? "border-success text-success" : "border-line text-ink";
-  return <span className={`inline-block border px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] ${cls}`}>{ORDER_STATUS_LABEL[status]}</span>;
 }
 
 export function Skeleton({ className = "h-40" }: { className?: string }) {

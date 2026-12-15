@@ -9,6 +9,8 @@ import {
   updateAddress,
   updateProfile,
   MAX_ADDRESSES,
+  requestReturn,
+  ReturnRequestError,
 } from "@/database/account";
 import { fieldErrors, newPasswordSchema, type FieldErrors } from "@/features/auth/schemas";
 import { getCurrentUser, requireUser } from "@/features/auth/session";
@@ -132,4 +134,40 @@ export async function makeDefaultAddress(form: FormData): Promise<void> {
   }
   revalidatePath("/account/addresses");
   if (failed) redirect("/account/addresses?error=1");
+}
+
+const RETURN_MESSAGES: Record<ReturnRequestError["code"], string> = {
+  forbidden: "Your session has ended. Please sign in again.",
+  not_found: "We couldn't find this order. Reload the page.",
+  not_returnable: "Returns can be requested once an order is delivered.",
+  returns_closed: "Online return requests aren't open yet. Please contact us about this order.",
+  window_closed: "The return window for this order has closed. Please contact us if you need help.",
+  bad_items: "Choose at least one item to return.",
+  already_open: "One of these items already has a return request.",
+  reason_required: "Tell us why you're returning it.",
+};
+
+export async function askForReturn(_prev: FormState, form: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) return { status: "error", message: RETURN_MESSAGES.forbidden };
+  const orderId = idSchema.safeParse(text(form, "order_id"));
+  const orderNumber = text(form, "order_number");
+  if (!orderId.success) return { status: "error", message: GENERIC };
+  const items = form
+    .getAll("item")
+    .filter((v): v is string => typeof v === "string" && idSchema.safeParse(v).success)
+    .map((id) => ({ order_item_id: id, quantity: Math.max(1, Number.parseInt(text(form, `qty_${id}`), 10) || 1) }));
+  const reason = text(form, "reason").trim();
+  if (!items.length) return { status: "error", message: RETURN_MESSAGES.bad_items };
+  if (reason.length < 3) return { status: "error", fields: { reason: RETURN_MESSAGES.reason_required } };
+  try {
+    await requestReturn(orderId.data, items, reason.slice(0, 1000));
+  } catch (e) {
+    if (e instanceof ReturnRequestError) return { status: "error", message: RETURN_MESSAGES[e.code] };
+    console.error("[account] request return", e);
+    return { status: "error", message: GENERIC };
+  }
+  if (/^IK-\d{4}-\d{6}$/.test(orderNumber)) revalidatePath(`/account/orders/${orderNumber}`);
+  revalidatePath("/account/returns");
+  return { status: "saved", message: "Return requested. We'll review it and update this page." };
 }

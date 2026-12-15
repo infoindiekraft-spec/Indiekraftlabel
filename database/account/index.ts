@@ -167,7 +167,9 @@ export async function getOrderByNumber(userId: string, orderNumber: string) {
        order_items (id, product_name, product_slug, sku, size, colour, image_path, unit_price_paise, quantity, line_total_paise),
        order_status_history (to_status, created_at),
        payments (status, method, created_at),
-       shipments (id, courier, awb, status, tracking_url, estimated_delivery, is_mock, shipped_at, delivered_at)`,
+       shipments (id, courier, awb, status, tracking_url, estimated_delivery, is_mock, shipped_at, delivered_at),
+       returns (id, order_item_id, quantity, reason, status, refund_amount_paise, notes, created_at),
+       refunds (id, amount_paise, status, is_mock, created_at, processed_at)`,
     )
     .eq("user_id", userId)
     .eq("order_number", orderNumber)
@@ -179,6 +181,24 @@ export async function getOrderByNumber(userId: string, orderNumber: string) {
 export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderByNumber>>>;
 
 // Returns ------------------------------------------------------------------
+
+export class ReturnRequestError extends Error {
+  constructor(readonly code: "forbidden" | "not_found" | "not_returnable" | "returns_closed" | "window_closed" | "bad_items" | "already_open" | "reason_required") {
+    super(code);
+  }
+}
+
+const RETURN_REFUSALS = /^(forbidden|not_found|not_returnable|returns_closed|window_closed|bad_items|already_open|reason_required)$/;
+
+/** A customer asks to return items of their own delivered order (the database checks the window). */
+export async function requestReturn(orderId: string, items: { order_item_id: string; quantity: number }[], reason: string): Promise<void> {
+  const db = await client();
+  const { error } = await db.rpc("request_return", { p_order_id: orderId, p_items: items, p_reason: reason });
+  if (error) {
+    if (error.code === "P0001" && RETURN_REFUSALS.test(error.message)) throw new ReturnRequestError(error.message as ReturnRequestError["code"]);
+    fail("requestReturn", error);
+  }
+}
 
 export async function listReturns(userId: string) {
   const db = await client();

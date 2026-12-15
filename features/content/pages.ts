@@ -74,7 +74,7 @@ export const pages = {
       { heading: "Cancellations", body: [`${TBC} Whether and until when an order can be cancelled.`] },
       { heading: "Refunds", body: [`${TBC} Refund method and timeline after the return is received.`] },
       { heading: "Damaged or incorrect items", body: [`${TBC}`] },
-      { heading: "How to start a return", body: ["Return requests will be available from your account. Until then, contact us."] },
+      { heading: "How to start a return", body: ["Once the return window is published here, you can request a return from the order's page in your account (Account, then Orders). Until then, contact us with your order number."] },
     ],
   },
   privacy: {

@@ -3,10 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { getOrderByNumber } from "@/database/account";
+import { getReturnWindowDays } from "@/database/settings";
+import { ReturnRequestForm } from "@/features/account/components/return-request";
 import { requireUser } from "@/features/auth/session";
 import { OrderProgress } from "@/features/orders/order-progress";
 import { formatINR } from "@/lib/money";
-import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
+import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, RETURN_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
+import { deliveredAt, returnDeadline, returnedQuantities, returnWindowOpen } from "@/lib/returns";
 import { AccountHeading, dateFormat, Skeleton, StatusPill } from "../../ui";
 
 export const metadata = { title: "Order details" };
@@ -23,6 +26,15 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
   if (!order) notFound();
   const address = (order.shipping_address ?? {}) as Snapshot;
   const history = [...order.order_status_history].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const itemLabel = new Map(order.order_items.map((i) => [i.id, `${i.product_name} · ${i.colour} · ${i.size}`]));
+  const canReturn = order.status === "delivered" || order.status === "return_requested";
+  const deadline = canReturn ? returnDeadline(deliveredAt(history), await getReturnWindowDays()) : null;
+  const windowOpen = returnWindowOpen(deadline);
+  const taken = returnedQuantities(order.returns);
+  const returnable = order.order_items
+    .map((i) => ({ id: i.id, label: itemLabel.get(i.id) ?? i.product_name, left: i.quantity - (taken.get(i.id) ?? 0) }))
+    .filter((i) => i.left > 0);
+  const returns = [...order.returns].sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   return (
     <>
@@ -64,6 +76,41 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
             </div>
             <div className="flex justify-between border-t border-line pt-3 text-base font-medium"><dt>Total</dt><dd>{formatINR(order.total_paise)}</dd></div>
           </dl>
+          {returns.length ? (
+            <section aria-labelledby="returns-heading" className="mt-10">
+              <h2 id="returns-heading" className="text-micro uppercase tracking-[0.12em]">Returns</h2>
+              <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
+                {returns.map((r) => (
+                  <li key={r.id} className="space-y-1 py-4">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span className="font-medium">{itemLabel.get(r.order_item_id) ?? "Item"} · Qty {r.quantity}</span>
+                      <span className="text-[11px] uppercase tracking-[0.12em]">{RETURN_STATUS_LABEL[r.status]}</span>
+                    </div>
+                    <p className="text-ink-2">Requested {dateFormat.format(new Date(r.created_at))}{r.reason ? ` · ${r.reason}` : ""}</p>
+                    {r.notes ? <p className="whitespace-pre-line text-ink-2">{r.notes}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {order.refunds.length ? (
+            <section aria-labelledby="refunds-heading" className="mt-10">
+              <h2 id="refunds-heading" className="text-micro uppercase tracking-[0.12em]">Refunds</h2>
+              <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
+                {order.refunds.map((r) => (
+                  <li key={r.id} className="flex flex-wrap justify-between gap-2 py-3">
+                    <span>
+                      {r.is_mock ? <><SampleBadge label="Test / mock refund" />{" "}</> : null}
+                      {formatINR(r.amount_paise)}
+                    </span>
+                    <span className="text-ink-2">
+                      {r.status === "processed" && r.processed_at ? `Refunded ${dateFormat.format(new Date(r.processed_at))}` : `Started ${dateFormat.format(new Date(r.created_at))} · on its way`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </section>
 
         <aside className="space-y-10 text-sm">
@@ -108,6 +155,22 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
               ))}
             </ol>
           </section>
+          {canReturn ? (
+            <section aria-labelledby="return-heading">
+              <h2 id="return-heading" className="text-micro uppercase tracking-[0.12em]">Return</h2>
+              <div className="mt-3">
+                {windowOpen && deadline && returnable.length ? (
+                  <ReturnRequestForm orderId={order.id} orderNumber={order.order_number} items={returnable} deadline={dateFormat.format(deadline)} />
+                ) : windowOpen ? (
+                  <p className="text-ink-2">Every item on this order has a return request. We&apos;ll review it and update this page.</p>
+                ) : deadline ? (
+                  <p className="text-ink-2">The online return window closed on {dateFormat.format(deadline)}. <Link href="/contact" className="text-ink underline underline-offset-4">Contact us</Link> if you need help.</p>
+                ) : (
+                  <p className="text-ink-2">To return something from this order, <Link href="/contact" className="text-ink underline underline-offset-4">contact us</Link> with the order number. See the <Link href="/return-policy" className="text-ink underline underline-offset-4">return policy</Link>.</p>
+                )}
+              </div>
+            </section>
+          ) : null}
           <p className="text-ink-2">
             Need help with this order? <Link href="/contact" className="text-ink underline underline-offset-4">Contact us</Link> and mention {order.order_number}.
           </p>

@@ -15,6 +15,8 @@ export type AdminSection = {
  */
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: "/admin", label: "Overview", role: "staff" },
+  { href: "/admin/orders", label: "Orders", role: "staff" },
+  { href: "/admin/customers", label: "Customers", role: "staff" },
   { href: "/admin/products", label: "Products", role: "staff" },
   { href: "/admin/collections", label: "Collections", role: "staff" },
   { href: "/admin/inventory", label: "Inventory", role: "staff" },

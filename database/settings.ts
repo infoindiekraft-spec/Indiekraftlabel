@@ -31,3 +31,14 @@ export async function getTaxSettings(): Promise<TaxSettings> {
     freeShippingMin: data.free_shipping_min_paise,
   };
 }
+
+/**
+ * Days after delivery in which customers can ask for a return online, or null while the owner
+ * has not set a return policy (online requests stay closed; customers contact the store).
+ */
+export async function getReturnWindowDays(): Promise<number | null> {
+  if (!isSupabaseConfigured()) return null;
+  const { data, error } = await getAdminSupabase().from("store_settings").select("return_window_days").single();
+  if (error) throw new Error(`store settings: ${error.code ?? ""} ${error.message}`.trim());
+  return data.return_window_days;
+}
