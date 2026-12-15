@@ -154,7 +154,7 @@ test("orders: empty state, list, detail, and other customers' orders are hidden"
   await row.click();
   await expect(page.getByRole("heading", { name: `Order ${aliceOrder}` })).toBeVisible();
   await expect(page.getByText("Test Shirt")).toBeVisible();
-  await expect(page.getByText("GST (5%), included")).toBeVisible();
+  await expect(page.getByText("GST (included)")).toBeVisible();
   await expect(page.getByText("Not shipped yet.")).toBeVisible();
 
   await page.goto(`/account/orders/${bobOrder}`);

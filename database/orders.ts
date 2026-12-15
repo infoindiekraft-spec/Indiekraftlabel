@@ -103,3 +103,18 @@ export async function createOrder(order: NewOrder): Promise<{ orderId: string; o
   }
   return { orderId: data.order_id, orderNumber: data.order_number, created: data.created };
 }
+
+/** An order with its items, for the confirmation and payment pages (caller checks access). */
+export async function getOrderView(orderNumber: string) {
+  const { data, error } = await getAdminSupabase()
+    .from("orders")
+    .select(
+      "id, order_number, user_id, email, status, payment_status, access_token_hash, reservation_expires_at, created_at, shipping_address, subtotal_paise, discount_paise, shipping_paise, tax_paise, total_paise, tax_inclusive, coupon_code, order_items (id, product_name, product_slug, size, colour, quantity, line_total_paise)",
+    )
+    .eq("order_number", orderNumber)
+    .maybeSingle();
+  if (error) throw new Error(`order view: ${error.code ?? ""} ${error.message}`.trim());
+  return data;
+}
+
+export type OrderView = NonNullable<Awaited<ReturnType<typeof getOrderView>>>;

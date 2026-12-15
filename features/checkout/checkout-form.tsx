@@ -8,6 +8,8 @@ import { CartTotals } from "@/features/cart/cart-lines";
 import { cartActions, useCart } from "@/features/cart/cart-store";
 import { formatINR } from "@/lib/money";
 import { placeOrder, type PlaceOrderResult } from "./actions";
+import { MockGateway } from "./mock-gateway";
+import { usePayment } from "./use-payment";
 
 export type SavedAddress = {
   id: string;
@@ -37,9 +39,23 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
   // One token per checkout attempt: a double submit or retry returns the same order.
   const token = useRef<string | null>(null);
   const id = useId();
+  const payment = usePayment();
 
   if (!loaded) return <div className="mt-8 h-64 animate-pulse bg-paper-2" aria-busy="true" aria-label="Loading checkout" />;
-  if (result?.ok) return <OrderPlaced orderNumber={result.orderNumber} total={result.total} />;
+  if (result?.ok) {
+    return (
+      <>
+        <OrderPlaced
+          orderNumber={result.orderNumber}
+          total={result.total}
+          busy={payment.busy}
+          error={payment.error}
+          onPay={() => void payment.pay(result.orderNumber)}
+        />
+        {payment.mock ? <MockGateway prompt={payment.mock} onPay={payment.mockPay} onCancel={payment.mockCancel} /> : null}
+      </>
+    );
+  }
   if (!cart.lines.length) {
     return (
       <div className="py-12">
@@ -81,7 +97,10 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
         saveAddress: form.get("saveAddress") === "on",
       });
       setResult(res);
-      if (res.ok) token.current = null;
+      if (res.ok) {
+        token.current = null;
+        void payment.pay(res.orderNumber);
+      }
       if (!res.ok && res.cartChanged) await cartActions.refresh();
     } catch {
       setResult({ ok: false, message: "We couldn't reach the store. Check your connection and try again." });
@@ -213,16 +232,36 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
   );
 }
 
-function OrderPlaced({ orderNumber, total }: { orderNumber: string; total: number }) {
+function OrderPlaced({
+  orderNumber,
+  total,
+  busy,
+  error,
+  onPay,
+}: {
+  orderNumber: string;
+  total: number;
+  busy: boolean;
+  error: string | null;
+  onPay: () => void;
+}) {
   return (
-    <div className="mt-8 max-w-xl space-y-4" role="status">
-      <p className="font-display text-3xl">Order {orderNumber} is reserved.</p>
-      <p className="text-ink-2">
-        Your items are held for 30 minutes. Amount to pay: <span className="text-ink">{formatINR(total)}</span>.
+    <div className="mt-8 max-w-xl space-y-4">
+      <p className="font-display text-3xl" role="status">
+        Order {orderNumber} is placed.
       </p>
-      <FormMessage tone="error">
-        Online payment is not connected yet in this build, so this order cannot be paid and will be released automatically.
-      </FormMessage>
+      <p className="text-ink-2">
+        Your items are held for 30 minutes while you pay <span className="text-ink">{formatINR(total)}</span>.
+      </p>
+      {error ? <FormMessage tone="error">{error}</FormMessage> : null}
+      <button
+        type="button"
+        onClick={onPay}
+        disabled={busy}
+        className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40"
+      >
+        {busy ? "Opening payment…" : `Pay ${formatINR(total)}`}
+      </button>
     </div>
   );
 }

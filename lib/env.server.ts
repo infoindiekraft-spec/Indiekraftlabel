@@ -8,6 +8,14 @@ import { z } from "zod";
  */
 const serverSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  // Razorpay (P4.6–P4.7). The key id is public (sent to the browser for Checkout);
+  // the key secret and webhook secret never leave the server.
+  RAZORPAY_KEY_ID: z.string().regex(/^rzp_(test|live)_[A-Za-z0-9]+$/, "must look like rzp_test_… or rzp_live_…").optional(),
+  RAZORPAY_KEY_SECRET: z.string().min(1).optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
+  // Development/testing only: a labelled mock payment provider when Razorpay keys are absent.
+  PAYMENTS_MOCK: z.enum(["true", "false"]).optional(),
+  VERCEL_ENV: z.string().optional(),
 });
 
 let cached: z.infer<typeof serverSchema> | undefined;
@@ -16,6 +24,11 @@ function serverEnv() {
   if (!cached) {
     const parsed = serverSchema.safeParse({
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || undefined,
+      RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || undefined,
+      RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || undefined,
+      RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || undefined,
+      PAYMENTS_MOCK: process.env.PAYMENTS_MOCK || undefined,
+      VERCEL_ENV: process.env.VERCEL_ENV || undefined,
     });
     if (!parsed.success) {
       throw new Error(
@@ -40,4 +53,9 @@ export function requireServerEnv<K extends keyof z.infer<typeof serverSchema>>(
   const value = serverEnv()[name];
   if (value === undefined) throw new MissingEnvError(name);
   return value as NonNullable<z.infer<typeof serverSchema>[K]>;
+}
+
+/** Optional server values (no error when missing). */
+export function optionalServerEnv<K extends keyof z.infer<typeof serverSchema>>(name: K): z.infer<typeof serverSchema>[K] {
+  return serverEnv()[name];
 }

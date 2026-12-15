@@ -40,6 +40,8 @@ export interface CartStore {
   coupon(): Promise<string | null>;
   /** Saves (or clears) the cart's coupon code; creates the cart if needed. */
   setCoupon(code: string | null): Promise<void>;
+  /** Removes every item and the coupon. */
+  clear(): Promise<void>;
 }
 
 class DatabaseCart implements CartStore {
@@ -71,6 +73,9 @@ class DatabaseCart implements CartStore {
   async setCoupon(code: string | null) {
     if (code === null && !this.cartId) return;
     await repo.setCartCoupon(await this.id(), code);
+  }
+  async clear() {
+    if (this.cartId) await repo.clearCart(this.cartId);
   }
 }
 
@@ -116,6 +121,9 @@ class CookieCart implements CartStore {
   }
   async setCoupon(code: string | null) {
     if (code !== null) throw new CouponsUnavailableError();
+  }
+  async clear() {
+    await this.write([]);
   }
 }
 

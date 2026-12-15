@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uniqueEmail } from "./helpers/mailpit";
 import { createConfirmedUser, signInViaUi, testAdmin } from "./helpers/supabase-admin";
 import { createTestProduct } from "./helpers/test-product";
+import { deleteTestOrders } from "./helpers/test-orders";
 import { asNewVisitor } from "./helpers/visitor";
 
 const admin = testAdmin();
@@ -65,7 +66,8 @@ test("guest checkout validates the form, then places an order that reserves stoc
     await main.getByRole("textbox", { name: "Email" }).fill(email);
     await fillAddress(page);
     await main.getByRole("button", { name: "Place order · ₹2,000" }).click();
-    await expect(main.getByRole("status")).toContainText(/Order IK-\d{4}-\d{6} is reserved\./);
+    await expect(main.getByRole("status")).toContainText(/Order IK-\d{4}-\d{6} is placed\./);
+    await expect(page.getByRole("dialog", { name: "Pay ₹2,000" })).toBeVisible();
 
     const [order] = await orderFor(email);
     expect(order).toMatchObject({ status: "pending_payment", stock_state: "reserved", user_id: null, subtotal_paise: 200000, total_paise: 200000 });
@@ -73,7 +75,7 @@ test("guest checkout validates the form, then places an order that reserves stoc
     expect(order.order_items).toEqual([{ quantity: 2, unit_price_paise: 100000, discount_paise: 0 }]);
     expect(await reserved(product.variants.M)).toBe(2);
   } finally {
-    await admin!.from("orders").delete().eq("email", email);
+    await deleteTestOrders(admin!, email);
     await product.remove();
   }
 });
@@ -100,14 +102,14 @@ test("signed-in checkout uses a saved address and a coupon", async ({ page }) =>
     await main.getByRole("button", { name: "Apply" }).click();
     await expect(main.locator("[data-cart-total]")).toHaveText("₹1,300");
     await main.getByRole("button", { name: "Place order · ₹1,300" }).click();
-    await expect(main.getByRole("status")).toContainText("is reserved.");
+    await expect(page.getByRole("dialog", { name: "Pay ₹1,300" })).toBeVisible();
 
     const [order] = await orderFor(email);
     expect(order).toMatchObject({ user_id: userId, subtotal_paise: 150000, discount_paise: 20000, total_paise: 130000, coupon_code: code });
     expect(order.shipping_address).toMatchObject({ name: "Saved Person", city: "Kolkata" });
     expect(order.order_items[0].discount_paise).toBe(20000);
   } finally {
-    await admin!.from("orders").delete().eq("email", email);
+    await deleteTestOrders(admin!, email);
     if (coupon) await admin!.from("coupons").delete().eq("id", coupon.id);
     await admin!.auth.admin.deleteUser(userId);
     await product.remove();

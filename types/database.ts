@@ -313,14 +313,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "billing_address": Json | null,"cancellation_reason": string | null,"cancelled_at": string | null,"checkout_token": string | null,"coupon_code": string | null,"coupon_id": string | null,"created_at": string,"discount_paise": number,"email": string,"gst_rate_bp": number,"id": string,"notes": string | null,"order_number": string,"payment_status": Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at": string | null,"shipping_address": NonNullable<Json>,"shipping_paise": number,"status": Database["public"]['Enums']["order_status"],"stock_state": string,"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise": number,"total_paise": number,"updated_at": string,"user_id": string | null
+                    "access_token_hash": string | null,"billing_address": Json | null,"cancellation_reason": string | null,"cancelled_at": string | null,"checkout_token": string | null,"coupon_code": string | null,"coupon_id": string | null,"created_at": string,"discount_paise": number,"email": string,"gst_rate_bp": number,"id": string,"notes": string | null,"order_number": string,"payment_status": Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at": string | null,"shipping_address": NonNullable<Json>,"shipping_paise": number,"status": Database["public"]['Enums']["order_status"],"stock_state": string,"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise": number,"total_paise": number,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"checkout_token"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"gst_rate_bp": number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at"?: string | null,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state"?: string,"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise"?: number,"total_paise": number,"updated_at"?: string,"user_id"?: string | null
+                    "access_token_hash"?: string | null,"billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"checkout_token"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"gst_rate_bp": number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at"?: string | null,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state"?: string,"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise"?: number,"total_paise": number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"checkout_token"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email"?: string,"gst_rate_bp"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone"?: string,"reservation_expires_at"?: string | null,"shipping_address"?: NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state"?: string,"subtotal_paise"?: number,"tax_inclusive"?: boolean,"tax_paise"?: number,"total_paise"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "access_token_hash"?: string | null,"billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"checkout_token"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email"?: string,"gst_rate_bp"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone"?: string,"reservation_expires_at"?: string | null,"shipping_address"?: NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state"?: string,"subtotal_paise"?: number,"tax_inclusive"?: boolean,"tax_paise"?: number,"total_paise"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -684,6 +684,9 @@ isOneToOne: false
 "catalogue_facets":
 { Args: { "p_collection"?: string }; Returns: Json
                            },
+"confirm_order_payment":
+{ Args: { "p_amount_paise": number,"p_method"?: string,"p_provider_order_id": string,"p_provider_payment_id": string }; Returns: string
+                           },
 "coupon_uses":
 { Args: { "p_coupon_id": string,"p_email"?: string,"p_user_id"?: string }; Returns: {
               "customer_uses": number,"total_uses": number
@@ -733,6 +736,9 @@ isOneToOne: false
                            },
 "rate_limit_hit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"record_payment_failure":
+{ Args: { "p_error_code": string,"p_error_description": string,"p_provider_order_id": string,"p_provider_payment_id": string }; Returns: undefined
                            },
 "related_products":
 { Args: { "p_limit"?: number,"p_product_id": string }; Returns: {

@@ -176,3 +176,10 @@ export async function setCartCoupon(cartId: string, code: string | null): Promis
   const { error } = await db().from("carts").update({ coupon_code: code }).eq("id", cartId);
   if (error) fail("set coupon", error);
 }
+
+/** Empties a cart after its order is paid (items and coupon). */
+export async function clearCart(cartId: string): Promise<void> {
+  const { error } = await db().from("cart_items").delete().eq("cart_id", cartId);
+  if (error) fail("clear", error);
+  await setCartCoupon(cartId, null);
+}

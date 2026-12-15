@@ -222,6 +222,13 @@ All `security definer`, callable only by the service role.
 - `release_order_reservation(order_id, reason)` / `release_expired_reservations(limit)` (P4.5):
   give back reserved stock and cancel unpaid orders; expired ones are released at the start of
   every `create_order` (a schedule is added in Phase 8).
+- `confirm_order_payment(provider_order_id, payment_id, amount, method)` (P4.6): idempotent;
+  marks the payment captured, commits the order's reserved stock (`on_hand` and `reserved`
+  both drop), adds to `sales_count`, confirms the order. Returns `confirmed`,
+  `already_confirmed` or `late_payment` (order already cancelled: payment must be refunded).
+- `record_payment_failure(...)` (P4.6): marks the attempt failed and the order
+  `payment_failed`, keeping the reservation for a retry; never touches a captured payment.
+- `orders.access_token_hash` (P4.6): SHA-256 of the guest's order cookie token.
 - `orders.stock_state`: `reserved` → `committed` (payment confirmed) or `released`.
 - Coupon uses are held until an order is cancelled, so a failed payment that is retried keeps
   its use (`coupon_uses` counts every status except `cancelled`).
@@ -231,5 +238,4 @@ applied to the cart and, in P4.5, to orders.
 
 ## Business functions still to come (Phase 4)
 
-- `confirm_order_payment(order_id, payment_id)`: idempotent; converts reservations to deductions.
 - `transition_order_status(order_id, new_status, note)`: admin-facing wrapper over the trigger-enforced transitions.

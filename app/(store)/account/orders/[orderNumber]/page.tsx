@@ -55,7 +55,7 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
             ) : null}
             <div className="flex justify-between"><dt>Shipping</dt><dd>{order.shipping_paise ? formatINR(order.shipping_paise) : "Free"}</dd></div>
             <div className="flex justify-between text-ink-2">
-              <dt>GST ({order.gst_rate_bp / 100}%){order.tax_inclusive ? ", included" : ""}</dt>
+              <dt>GST{order.tax_inclusive ? " (included)" : ""}</dt>
               <dd>{formatINR(order.tax_paise)}</dd>
             </div>
             <div className="flex justify-between border-t border-line pt-3 text-base font-medium"><dt>Total</dt><dd>{formatINR(order.total_paise)}</dd></div>

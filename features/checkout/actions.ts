@@ -11,6 +11,7 @@ import { couponMessage } from "@/features/cart/coupons";
 import { priceCart } from "@/features/cart/pricing";
 import { currentCart } from "@/features/cart/session";
 import { computeTotals } from "@/features/cart/totals";
+import { issueOrderAccess } from "@/features/orders/access";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
 import type { CouponError } from "@/types/cart";
@@ -132,6 +133,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       shippingGstRateBp: totals.shippingRateBp,
       couponCode: code,
     });
+
+    // Lets this browser pay for and view the order without an account (rotated on every call).
+    await issueOrderAccess(order.orderId, order.orderNumber);
 
     if (order.created && user && typedAddress && data.saveAddress) {
       // Convenience only: the order already holds its own copy of the address.

@@ -47,5 +47,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Without Razorpay keys, payments use the labelled TEST/MOCK provider (never in production).
+    env: { PAYMENTS_MOCK: "true" },
   },
 });
