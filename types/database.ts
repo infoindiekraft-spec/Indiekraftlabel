@@ -353,14 +353,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_paise": number,"created_at": string,"currency": string,"error_code": string | null,"error_description": string | null,"id": string,"method": string | null,"order_id": string,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"verified_at": string | null
+                    "amount_paise": number,"created_at": string,"currency": string,"error_code": string | null,"error_description": string | null,"id": string,"method": string | null,"order_id": string,"provider": string,"provider_order_id": string,"provider_payment_id": string | null,"refund_id": string | null,"refunded_at": string | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string,"verified_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise": number,"created_at"?: string,"currency"?: string,"error_code"?: string | null,"error_description"?: string | null,"id"?: string,"method"?: string | null,"order_id": string,"provider"?: string,"provider_order_id": string,"provider_payment_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
+                    "amount_paise": number,"created_at"?: string,"currency"?: string,"error_code"?: string | null,"error_description"?: string | null,"id"?: string,"method"?: string | null,"order_id": string,"provider"?: string,"provider_order_id": string,"provider_payment_id"?: string | null,"refund_id"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
                   }
                   Update: {
-                    "amount_paise"?: number,"created_at"?: string,"currency"?: string,"error_code"?: string | null,"error_description"?: string | null,"id"?: string,"method"?: string | null,"order_id"?: string,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
+                    "amount_paise"?: number,"created_at"?: string,"currency"?: string,"error_code"?: string | null,"error_description"?: string | null,"id"?: string,"method"?: string | null,"order_id"?: string,"provider"?: string,"provider_order_id"?: string,"provider_payment_id"?: string | null,"refund_id"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"updated_at"?: string,"verified_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -673,7 +673,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cart_add_item":
+            "begin_payment_event":
+{ Args: { "p_event_id": string,"p_event_type": string,"p_payload": Json,"p_provider": string }; Returns: string
+                           },
+"cart_add_item":
 { Args: { "p_cart_id": string,"p_quantity": number,"p_variant_id": string }; Returns: number
                            },
 "cart_variant_details":
@@ -702,6 +705,9 @@ isOneToOne: false
               "code": string,"coupon_id": string,"discount_paise": number,"error": string,"min_cart_paise": number
             }[]
                            },
+"finish_payment_event":
+{ Args: { "p_error": string,"p_event_id": string,"p_processed": boolean,"p_provider_order_id": string }; Returns: undefined
+                           },
 "get_variant_availability":
 { Args: { "p_product_ids": (string)[] }; Returns: {
               "available": number,"product_id": string,"variant_id": string
@@ -719,6 +725,12 @@ isOneToOne: false
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mark_payment_refund":
+{ Args: { "p_provider_order_id": string,"p_refund_id": string }; Returns: undefined
+                           },
+"mark_payment_refunded":
+{ Args: { "p_refund_id": string }; Returns: undefined
+                           },
 "merge_carts":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
                            },
@@ -730,6 +742,11 @@ isOneToOne: false
                            },
 "order_transition_allowed":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"to_status": Database["public"]['Enums']["order_status"] }; Returns: boolean
+                           },
+"payments_to_reconcile":
+{ Args: { "p_limit"?: number,"p_older_than_minutes"?: number }; Returns: {
+              "order_number": string,"provider": string,"provider_order_id": string
+            }[]
                            },
 "purge_stale_guest_carts":
 { Args: { "p_days"?: number }; Returns: number

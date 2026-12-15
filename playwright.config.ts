@@ -48,6 +48,11 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Without Razorpay keys, payments use the labelled TEST/MOCK provider (never in production).
-    env: { PAYMENTS_MOCK: "true" },
+    // The webhook and cron secrets below are test-only values for the local server.
+    env: {
+      PAYMENTS_MOCK: "true",
+      RAZORPAY_WEBHOOK_SECRET: "e2e-webhook-secret-not-real",
+      CRON_SECRET: "e2e-cron-secret-not-real-0123456789",
+    },
   },
 });

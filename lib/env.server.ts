@@ -15,6 +15,8 @@ const serverSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().min(1).optional(),
   // Development/testing only: a labelled mock payment provider when Razorpay keys are absent.
   PAYMENTS_MOCK: z.enum(["true", "false"]).optional(),
+  // Shared secret Vercel Cron sends as a Bearer token to scheduled routes (P4.7).
+  CRON_SECRET: z.string().min(16).optional(),
   VERCEL_ENV: z.string().optional(),
 });
 
@@ -28,6 +30,7 @@ function serverEnv() {
       RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || undefined,
       RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || undefined,
       PAYMENTS_MOCK: process.env.PAYMENTS_MOCK || undefined,
+      CRON_SECRET: process.env.CRON_SECRET || undefined,
       VERCEL_ENV: process.env.VERCEL_ENV || undefined,
     });
     if (!parsed.success) {

@@ -14,6 +14,7 @@ import {
 } from "@/database/payments";
 import { currentCart } from "@/features/cart/session";
 import { canAccessOrder } from "@/features/orders/access";
+import { reconcileProviderOrder } from "@/features/payments/settle";
 import { allow, clientKey } from "@/lib/rate-limit";
 import { getPaymentProvider, MockPaymentProvider, type PaymentStart } from "@/services/payments";
 
@@ -75,6 +76,11 @@ export async function startPayment(input: unknown): Promise<StartPaymentResult> 
     if (order.status === "payment_failed") await reopenForPayment(order.id);
 
     let providerOrderId = (await findReusablePayment(order.id, provider.name, order.total))?.provider_order_id;
+    // Money may have been taken while the browser lost track (closed tab, dropped network):
+    // ask the provider before offering to pay again.
+    if (providerOrderId && (await reconcileProviderOrder(providerOrderId)) === "paid") {
+      return { ok: false, state: "paid", message: "This order has already been paid." };
+    }
     if (!providerOrderId) {
       ({ providerOrderId } = await provider.createOrder({
         amount: order.total,

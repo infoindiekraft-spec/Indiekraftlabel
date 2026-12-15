@@ -24,6 +24,18 @@ export class MockPaymentProvider implements PaymentProvider {
     return safeEqualHex(hmacSha256Hex(MOCK_SECRET, `${providerOrderId}|${paymentId}`), signature);
   }
 
+  // The mock keeps no state of its own: the database is the only record, so there is nothing
+  // to reconcile, captures are no-ops and refunds succeed with a labelled id.
+  async fetchOrderPayments() {
+    return [];
+  }
+
+  async capturePayment() {}
+
+  async refundPayment() {
+    return { refundId: `mock_rfnd_${randomBytes(9).toString("base64url")}` };
+  }
+
   /** The mock "gateway": what Razorpay Checkout would hand back after a successful payment. */
   pay(providerOrderId: string): { paymentId: string; signature: string } {
     const paymentId = `mock_pay_${randomBytes(9).toString("base64url")}`;

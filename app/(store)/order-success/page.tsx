@@ -22,7 +22,8 @@ async function Success({ searchParams }: { searchParams: PageProps<"/order-succe
       </p>
     );
   }
-  if (order.status === "pending_payment" || order.status === "payment_failed" || order.status === "cancelled") {
+  // Unpaid, cancelled or refunded-after-cancellation orders belong on the failed page.
+  if (["pending_payment", "payment_failed", "cancelled", "refund_initiated", "refunded"].includes(order.status)) {
     redirect(`/order-failed?order=${encodeURIComponent(order.order_number)}`);
   }
   return (

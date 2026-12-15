@@ -228,6 +228,11 @@ All `security definer`, callable only by the service role.
   `already_confirmed` or `late_payment` (order already cancelled: payment must be refunded).
 - `record_payment_failure(...)` (P4.6): marks the attempt failed and the order
   `payment_failed`, keeping the reservation for a retry; never touches a captured payment.
+- Webhooks (P4.7): `begin_payment_event` / `finish_payment_event` give each provider event id
+  one successful processing (a failed attempt is retried on redelivery; permanent errors are
+  kept in `payment_events.error`). `mark_payment_refund` / `mark_payment_refunded` move a late
+  payment's order `cancelled → refund_initiated → refunded`. `payments_to_reconcile` lists
+  unsettled payments older than a few minutes for the reconciliation job.
 - `orders.access_token_hash` (P4.6): SHA-256 of the guest's order cookie token.
 - `orders.stock_state`: `reserved` → `committed` (payment confirmed) or `released`.
 - Coupon uses are held until an order is cancelled, so a failed payment that is retried keeps

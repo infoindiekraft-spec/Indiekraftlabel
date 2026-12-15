@@ -119,7 +119,11 @@ test("an order not paid in time is cancelled and its stock released", async ({ p
     await admin!.from("orders").update({ reservation_expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("email", email);
     const main = page.getByRole("main");
     await main.getByRole("button", { name: /^Try again/ }).click();
-    await expect(main.getByText("The time to pay for this order ran out, so it was cancelled. Your cart is still saved.")).toBeVisible();
+    // Either this click releases it, or a concurrent release (any new order, the reconciliation
+    // job) already did: both are correct and say so.
+    await expect(
+      main.getByText(/^(The time to pay for this order ran out, so it was cancelled|This order was cancelled because it wasn't paid in time)\. Your cart is still saved\.$/),
+    ).toBeVisible();
     expect(await order(email)).toMatchObject({ status: "cancelled", stock_state: "released" });
     expect(await stock(product.variants.M)).toEqual({ on_hand: 2, reserved: 0 });
 

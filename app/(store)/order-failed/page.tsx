@@ -9,6 +9,15 @@ import { OrderSummary } from "@/features/orders/order-summary";
 
 export const metadata: Metadata = { title: "Payment not completed", robots: { index: false } };
 
+const UNPAID = new Set(["pending_payment", "payment_failed"]);
+// Unpaid orders that were cancelled; a late payment on one is refunded.
+const CANCELLED = new Set(["cancelled", "refund_initiated", "refunded"]);
+const REFUND_NOTE: Partial<Record<string, string>> = {
+  captured: "A payment for it arrived late. It will be refunded in full to the original payment method.",
+  refund_pending: "A payment for it arrived late. A full refund to the original payment method has been started; banks usually take 5–7 working days.",
+  refunded: "A payment for it arrived late and has been refunded in full to the original payment method.",
+};
+
 const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 async function Failed({ searchParams }: { searchParams: PageProps<"/order-failed">["searchParams"] }) {
@@ -25,21 +34,17 @@ async function Failed({ searchParams }: { searchParams: PageProps<"/order-failed
       </p>
     );
   }
-  if (order.status !== "pending_payment" && order.status !== "payment_failed" && order.status !== "cancelled") {
+  if (!UNPAID.has(order.status) && !CANCELLED.has(order.status)) {
     redirect(`/order-success?order=${encodeURIComponent(order.order_number)}`);
   }
 
-  if (order.status === "cancelled") {
+  if (CANCELLED.has(order.status)) {
     return (
       <>
         <p className="mt-4 text-lg" role="status">
           Order {order.order_number} was cancelled because it wasn&apos;t paid in time.
         </p>
-        {order.payment_status === "captured" ? (
-          <p className="mt-2 text-ink-2">A payment for it arrived late. It will be refunded in full to the original payment method.</p>
-        ) : (
-          <p className="mt-2 text-ink-2">No money was taken.</p>
-        )}
+        <p className="mt-2 text-ink-2">{REFUND_NOTE[order.payment_status] ?? "No money was taken."}</p>
         <Link href="/cart" className="mt-8 inline-block underline underline-offset-4">
           Your cart is still saved. Check out again
         </Link>
