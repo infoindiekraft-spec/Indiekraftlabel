@@ -14,6 +14,7 @@ import {
   updateProduct,
   updateVariant,
 } from "@/database/admin/products";
+import { listProductObjects, removeObjects } from "@/database/admin/media";
 import { fieldErrors, type FieldErrors } from "@/features/auth/schemas";
 import { AdminForbiddenError, assertRole } from "../guard";
 import { variantSku } from "./format";
@@ -129,7 +130,10 @@ export async function removeProduct(_prev: AdminFormState, form: FormData): Prom
   if (!id.success) return { status: "error", message: GENERIC };
   try {
     await assertRole("staff");
+    const files = await listProductObjects(id.data);
     await deleteProduct(id.data);
+    // The photo rows went with the product; their stored files go too.
+    await removeObjects(files);
   } catch (e) {
     return refused(e, "delete");
   }

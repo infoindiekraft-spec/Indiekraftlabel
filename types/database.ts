@@ -676,6 +676,12 @@ isOneToOne: false
             "admin_dashboard":
 { Args: { "p_days"?: number }; Returns: Json
                            },
+"admin_reorder_product_images":
+{ Args: { "p_image_ids": (string)[],"p_product_id": string }; Returns: undefined
+                           },
+"admin_set_primary_image":
+{ Args: { "p_image_id": string }; Returns: undefined
+                           },
 "admin_set_product_status":
 { Args: { "p_product_id": string,"p_status": Database["public"]['Enums']["product_status"] }; Returns: Database["public"]['Enums']["product_status"]
                            },

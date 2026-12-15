@@ -260,6 +260,15 @@ applied to the cart and, in P4.5, to orders.
   and `no_variants` when publishing. A deferred constraint trigger refuses
   `last_active_variant` when an on-sale product would be left with no size on sale.
 
+- Product photos (P5.4): Storage bucket `product-media` (public read, 10 MB, JPEG/PNG/WebP/AVIF).
+  Staff may upload only to `products/<product uuid>/<8-64 safe chars>.<jpg|png|webp|avif>` or
+  `campaigns/<name>.<ext>`; staff read, update and delete. The app checks the stored bytes
+  (`lib/image-sniff.ts`) before inserting a `product_images` row with its width and height.
+  `audit_product_image_change` logs `image.insert/update/delete` (path, alt, colour, main photo;
+  order changes alone are not logged). `admin_reorder_product_images(product, ids[])` needs
+  every photo of the product exactly once (`order_mismatch`); `admin_set_primary_image(id)`
+  keeps one main photo. The app keeps the main photo first.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal

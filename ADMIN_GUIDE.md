@@ -60,7 +60,7 @@ To add a product:
 2. **Sizes and stock**: choose the sizes, type the colour (and its colour code for the
    swatch), the stock per size, then **Add sizes**. Repeat for each colour. Each size gets its
    own SKU, built from the product SKU.
-3. Photos: see the image manager (added next).
+3. **Photos**: add the photos (see below).
 4. **Publish** in the Status panel. It stays disabled until there is a selling price and at
    least one size on sale; the checklist says what is missing.
 
@@ -70,6 +70,24 @@ set the selling price from the MRP. Leave a size's price empty to use the produc
 Changing stock or a price shows in the store straight away. **Unpublish** hides a product;
 **Archive** hides it for good while keeping past orders linked. Only products that have never
 been ordered can be deleted. Every change is recorded in the audit log.
+
+## Photos
+
+On a product's page, **Photos**:
+
+- Drag photos onto the box or **Choose photos**; you can pick many at once. Each file shows
+  *Added* or why it was not added. JPG, PNG, WebP or AVIF, up to 10 MB, at least 400 px on a
+  side. Portrait 4:5 fits best (for example 1600 × 2000 px); other shapes are cropped to 4:5
+  and marked so.
+- The **first photo is the main photo**: it is shown on product cards and first on the product
+  page. Drag photos to reorder them, or use **← Earlier**, **Later →** and **Make main**.
+- **Description** is read aloud to people who can't see the photo: say what it shows
+  ("Model wearing the shirt, front view"). **Colour shown** is optional.
+- **Replace** swaps the file and keeps the description and position. **Delete** asks you to
+  confirm; the file is removed from storage.
+- **Preview** shows the product page gallery at desktop and phone size.
+
+Changes show in the store straight away for published products. Up to 24 photos per product.
 
 ## Audit log
 
