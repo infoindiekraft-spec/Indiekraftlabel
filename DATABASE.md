@@ -249,6 +249,10 @@ applied to the cart and, in P4.5, to orders.
 - Roles live in `user_roles` (`staff`, `admin`); `is_staff()` / `is_admin()` back every staff
   policy. Granted with `npm run admin:grant`.
 
+- `admin_dashboard(days)` (P5.2): staff only; `days` is 7, 30 or 90 (anything else is 30).
+  Returns the overview figures as JSON. Definitions are in the migration header: a sale is a
+  captured payment on an order not cancelled, returned or refunded; days are India time.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal

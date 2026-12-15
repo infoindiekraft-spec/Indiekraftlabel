@@ -36,3 +36,17 @@ export function discountPercent(mrp: Paise, price: Paise): number {
   if (mrp === 0 || price >= mrp) return 0;
   return Math.floor(((mrp - price) / mrp) * 100);
 }
+
+const compactRupees = new Intl.NumberFormat("en-IN", {
+  notation: "compact",
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 1,
+  minimumFractionDigits: 0,
+});
+
+/** Short Indian form for axes and tiles: ₹950, ₹12K, ₹1.5L, ₹1.2Cr. */
+export function formatINRCompact(paise: Paise): string {
+  assertPaise(paise);
+  return compactRupees.format(paise / 100);
+}

@@ -673,7 +673,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "begin_payment_event":
+            "admin_dashboard":
+{ Args: { "p_days"?: number }; Returns: Json
+                           },
+"begin_payment_event":
 { Args: { "p_event_id": string,"p_event_type": string,"p_payload": Json,"p_provider": string }; Returns: string
                            },
 "cart_add_item":

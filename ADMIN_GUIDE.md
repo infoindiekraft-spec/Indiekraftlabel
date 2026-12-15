@@ -34,6 +34,20 @@ npm run admin:grant -- packer@example.com staff --revoke
 
 Role changes take effect on the next page load.
 
+## Overview (dashboard)
+
+`/admin` shows the last 30 days by default; switch to 7 or 90 days at the top right.
+
+- **Revenue**: paid orders that are not cancelled, returned or refunded, GST included. Days
+  follow India time. The note under it compares with the same number of days before.
+- **Needs attention**: orders to pack and ship, parcels on the way, unpaid orders still holding
+  stock (released automatically after 30 minutes), and sizes at or below their low-stock
+  threshold.
+- **Revenue by day**: hover or tap a column, or focus the chart and use the arrow keys, for that
+  day's revenue and order count. "Show as a table" lists every day.
+- A **TEST/MOCK** note appears when some orders were paid with the test payment provider;
+  no money moved for those.
+
 ## Audit log
 
 Sensitive admin actions (publishing, price and stock changes, order status changes,
