@@ -673,8 +673,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_dashboard":
+            "admin_arrange_collection":
+{ Args: { "p_collection_id": string,"p_product_ids": (string)[] }; Returns: undefined
+                           },
+"admin_coupon_usage":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "coupon_id": string,"discount_paise": number,"uses": number
+            }[]
+                           },
+"admin_dashboard":
 { Args: { "p_days"?: number }; Returns: Json
+                           },
+"admin_inventory":
+{ Args: { "p_filter"?: string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: {
+              "available": number,"colour": string,"is_active": boolean,"low_stock_threshold": number,"on_hand": number,"product_id": string,"product_name": string,"product_status": Database["public"]['Enums']["product_status"],"reserved": number,"size": string,"sku": string,"total": number,"variant_id": string
+            }[]
                            },
 "admin_reorder_product_images":
 { Args: { "p_image_ids": (string)[],"p_product_id": string }; Returns: undefined

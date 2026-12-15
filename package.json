@@ -16,7 +16,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
-    "db:types": "supabase gen types typescript --local > types/database.ts",
+    "db:types": "supabase gen types typescript --local > types/database.ts.tmp && test -s types/database.ts.tmp && mv types/database.ts.tmp types/database.ts || (rm -f types/database.ts.tmp; echo 'db:types failed; types/database.ts left unchanged' >&2; exit 1)",
     "db:seed:generate": "node --experimental-strip-types --no-warnings scripts/generate-seed.mts",
     "admin:grant": "node --experimental-strip-types --no-warnings scripts/grant-role.mts"
   },

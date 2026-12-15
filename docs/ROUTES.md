@@ -40,9 +40,9 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 |---|---|
 | `/admin` | P5.1 (shell), P5.2 (dashboard) |
 | `/admin/products` (list, search, filters), `/admin/products/new`, `/admin/products/[id]` (details, price, photos, sizes and stock, status) | P5.3; photos P5.4 |
-| `/admin/collections` | P5.5 |
-| `/admin/inventory` | P5.5 |
-| `/admin/coupons` | P5.5 |
+| `/admin/collections`, `/admin/collections/new`, `/admin/collections/[id]` (products and order, banner, details) | P5.5 |
+| `/admin/inventory` (stock per size; `?stock=low\|out`, `?q=`) | P5.5 |
+| `/admin/coupons` (staff read), `/admin/coupons/new`, `/admin/coupons/[id]` (admin only) | P5.5 |
 | `/admin/orders`, `/admin/orders/[id]` | P5.6 |
 | `/admin/customers` | P5.6 |
 | `/admin/content` | P5.7 |

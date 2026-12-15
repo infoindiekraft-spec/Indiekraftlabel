@@ -4,9 +4,8 @@ import Image from "next/image";
 import { type DragEvent, useId, useRef, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/button";
 import type { AdminImage } from "@/database/admin/media";
-import { IMAGE_LIMITS, IMAGE_PROBLEM_TEXT, imageProblem, sniffImage } from "@/lib/image-sniff";
-import { MEDIA_BUCKET, mediaUrl } from "@/lib/media";
-import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { mediaUrl } from "@/lib/media";
+import { IMAGE_ACCEPT as ACCEPT, uploadImage } from "../../media/upload";
 import { arrangePhotos, attachUploadedPhoto, removePhoto, replacePhoto, savePhotoDetails, type PhotoResult } from "../image-actions";
 
 /*
@@ -19,7 +18,6 @@ import { arrangePhotos, attachUploadedPhoto, removePhoto, replacePhoto, savePhot
 const MAX_PHOTOS = 24;
 const small =
   "inline-flex h-9 items-center px-2 text-micro uppercase tracking-[0.12em] underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-40";
-const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 
 type Upload = { key: string; name: string; state: "waiting" | "uploading" | "checking" | "done" | "failed"; message?: string };
 
@@ -30,20 +28,6 @@ const UPLOAD_TEXT: Record<Upload["state"], string> = {
   done: "Added",
   failed: "Not added",
 };
-
-/** Checks a file in the browser, puts it in Storage and returns its path. */
-async function uploadFile(productId: string, file: File): Promise<{ path: string } | { error: string }> {
-  if (file.size > IMAGE_LIMITS.maxBytes) return { error: IMAGE_PROBLEM_TEXT.too_large };
-  const image = sniffImage(new Uint8Array(await file.arrayBuffer()));
-  const problem = imageProblem(file.size, image);
-  if (problem || !image) return { error: IMAGE_PROBLEM_TEXT[problem ?? "not_image"] };
-  const db = getBrowserSupabase();
-  if (!db) return { error: "Photo storage isn't connected yet." };
-  const path = `products/${productId}/${crypto.randomUUID().replaceAll("-", "")}.${image.ext}`;
-  const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: image.type, cacheControl: "31536000", upsert: false });
-  if (error) return { error: "The upload didn't go through. Check your connection and try again." };
-  return { path };
-}
 
 export function PhotoManager({ productId, productName, initialImages }: { productId: string; productName: string; initialImages: AdminImage[] }) {
   const [images, setImages] = useState(initialImages);
@@ -82,7 +66,7 @@ export function PhotoManager({ productId, productName, initialImages }: { produc
     let added = 0;
     for (const { file, key } of queue.slice(0, Math.max(room, 0))) {
       patch(key, { state: "uploading" });
-      const uploaded = await uploadFile(productId, file);
+      const uploaded = await uploadImage(`products/${productId}`, file);
       if ("error" in uploaded) {
         patch(key, { state: "failed", message: uploaded.error });
         continue;
@@ -259,7 +243,7 @@ function PhotoCard({
   async function replace(file: File | undefined) {
     if (!file) return;
     setReplacing(true);
-    const uploaded = await uploadFile(productId, file);
+    const uploaded = await uploadImage(`products/${productId}`, file);
     if ("error" in uploaded) onResult({ ok: false, message: uploaded.error });
     else onResult(await replacePhoto(productId, image.id, uploaded.path));
     setReplacing(false);

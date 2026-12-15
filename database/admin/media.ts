@@ -8,7 +8,6 @@ import { getServerSupabase } from "@/lib/supabase/server";
  */
 
 export const MAX_PHOTOS_PER_PRODUCT = 24;
-export const PRODUCT_MEDIA_PATH = /^products\/([0-9a-f-]{36})\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp|avif)$/;
 
 export class MediaError extends Error {
   constructor(readonly code: "not_found" | "too_many" | "forbidden" | "order_mismatch") {

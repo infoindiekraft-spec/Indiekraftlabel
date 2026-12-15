@@ -89,6 +89,47 @@ On a product's page, **Photos**:
 
 Changes show in the store straight away for published products. Up to 24 photos per product.
 
+## Collections
+
+**Collections** lists them in store order. **New collection**: give it a name (the web
+address is made from it), a description and a position (lower numbers come first). Then:
+
+- **Products**: type a product name or SKU under *Add products* and choose **Add**. Use ↑ and ↓
+  (or drag on a computer) to set the order; this is the collection page's *Recommended* order,
+  except that sold-out products move to the end. **Remove** takes a product out of the
+  collection only. Drafts and archived products stay listed but are not shown in the store.
+- **Banner**: a landscape photo (16:10 fits best, for example 2400 × 1500 px). Replace or
+  remove it any time.
+- **Visible in the store**: untick to hide the collection and its page without losing it.
+
+Deleting a collection keeps its products.
+
+## Inventory
+
+**Inventory** shows every size of every product that is not archived:
+
+- **On hand**: what you have. Type the new count and **Save**.
+- **Held**: reserved for orders waiting for payment (released after 30 minutes if unpaid).
+  On hand can't go below it.
+- **Available**: on hand minus held: what customers can buy. 0 shows *Sold out* in the store.
+- **Alert at**: when available falls to this number or below, the size shows as *Low* here and
+  on the Overview.
+
+Use **Running low** and **Sold out** to see what needs restocking.
+
+## Coupons
+
+Everyone on the team can see **Coupons**; only admins can create or change them.
+
+**New coupon**: the code customers type (not case-sensitive), a percentage or an amount off,
+and optionally the most a percentage can take off, a minimum order, start and end (India
+time), a total number of uses and uses per customer (counted by account and by email). The form
+shows what customers get as you type. Discounts apply to the cart subtotal, before shipping.
+
+Untick **On** to stop new uses at once; orders already placed keep their discount. A coupon
+that has been used can't be deleted, only switched off. Uses count orders that weren't
+cancelled.
+
 ## Audit log
 
 Sensitive admin actions (publishing, price and stock changes, order status changes,

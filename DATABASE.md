@@ -269,6 +269,16 @@ applied to the cart and, in P4.5, to orders.
   every photo of the product exactly once (`order_mismatch`); `admin_set_primary_image(id)`
   keeps one main photo. The app keeps the main photo first.
 
+- Collections, stock and coupons (P5.5): `audit_catalogue_change` also logs `collection.*` and
+  `coupon.*`. `admin_arrange_collection(collection, product_ids[])` (invoker, staff) makes the
+  list the collection's products in that order, logging `collection.products` with `added` and
+  `removed`; refuses `not_found`, `unknown_product` (unknown or repeated ids). `search_products`
+  orders a collection's "recommended" view by stock, then `collection_products.sort_order`.
+  `admin_inventory(search, filter, limit, offset)` (invoker, staff) lists sizes of non-archived
+  products with `available = on_hand - reserved`; filters `low` (0 < available <= alert level),
+  `out` (available 0). `admin_coupon_usage()` (definer, staff) counts uses and discount per coupon
+  from orders not cancelled or failed, the same rule checkout applies.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal

@@ -140,6 +140,10 @@ function LowStock({ data }: { data: Dashboard }) {
       {data.low_stock_total > data.low_stock.length ? (
         <p className="mt-2 text-sm text-ink-2">Showing the {data.low_stock.length} lowest of {data.low_stock_total}.</p>
       ) : null}
+      <p className="mt-3 flex gap-4 text-sm">
+        <Link href="/admin/inventory?stock=low" className="underline underline-offset-4">Running low</Link>
+        <Link href="/admin/inventory?stock=out" className="underline underline-offset-4">Sold out</Link>
+      </p>
     </>
   );
 }
