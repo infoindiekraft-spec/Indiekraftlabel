@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { getContent } from "@/database/content";
 import { siteConfig } from "@/features/content/site-content";
+import { getCurrentUser } from "@/features/auth/session";
 import { OpenHelpButton } from "@/features/support/help-chat";
+import { TicketForm } from "@/features/support/ticket-form";
 import { buttonClass } from "@/components/ui/button";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { getAiProvider } from "@/services/ai";
 
 export const metadata: Metadata = { title: "Contact", description: "Get in touch with Indiekraft." };
+
+/** Reads the session, so it streams in after the static page. */
+async function SignedInTicketForm() {
+  const user = await getCurrentUser();
+  return <TicketForm email={user?.email ?? null} />;
+}
 
 export default async function ContactPage() {
   const { supportEmail, supportWhatsapp } = siteConfig;
@@ -64,6 +73,15 @@ export default async function ContactPage() {
             <OpenHelpButton className={buttonClass("primary")}>Chat with Indiekraft Help</OpenHelpButton>
           </div>
         )}
+        <div className="mt-16 border-t border-line pt-12">
+          {isSupabaseConfigured() ? (
+            <Suspense fallback={<div className="h-[36rem] animate-pulse bg-paper-2" aria-hidden />}>
+              <SignedInTicketForm />
+            </Suspense>
+          ) : (
+            <p className="text-ink-2">The message form isn&apos;t available in this preview. Please use the email or WhatsApp above once they are added.</p>
+          )}
+        </div>
       </div>
     </Container>
   );

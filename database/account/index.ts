@@ -210,3 +210,31 @@ export async function listReturns(userId: string) {
   if (error) fail("listReturns", error);
   return data;
 }
+
+/** The customer's support requests, latest activity first. */
+export async function listTickets(userId: string) {
+  const db = await client();
+  const { data, error } = await db
+    .from("support_tickets")
+    .select("id, ticket_number, subject, category, status, created_at, last_message_at, last_author, orders (order_number)")
+    .eq("user_id", userId)
+    .order("last_message_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) fail("listTickets", error);
+  return data;
+}
+
+/** One of the customer's tickets with its messages, or null (RLS: own tickets only). */
+export async function getTicket(userId: string, ticketNumber: string) {
+  const db = await client();
+  const { data, error } = await db
+    .from("support_tickets")
+    .select("id, ticket_number, subject, category, status, created_at, orders (order_number), support_messages (id, author, body, created_at)")
+    .eq("user_id", userId)
+    .eq("ticket_number", ticketNumber)
+    .maybeSingle();
+  if (error) fail("getTicket", error);
+  if (!data) return null;
+  return { ...data, support_messages: [...data.support_messages].sort((a, b) => a.created_at.localeCompare(b.created_at)) };
+}

@@ -194,6 +194,7 @@ describe.skipIf(!local)("support tools (database)", () => {
       ctx({ conversationId: c }),
     );
     expect(stranger.forModel).toMatchObject({ created: true, linked_order: null, reply_to: "e***@example.com" });
+    expect(stranger.ui?.[0]).toMatchObject({ kind: "ticket", href: null });
 
     const owner = await run(
       "create_support_ticket",
@@ -202,6 +203,7 @@ describe.skipIf(!local)("support tools (database)", () => {
     );
     const om = owner.forModel as { ticket_number: string; linked_order: string };
     expect(om.linked_order).toBe(orderNumber);
+    expect(owner.ui?.[0]).toMatchObject({ kind: "ticket", href: `/account/support/${om.ticket_number}` });
     // It says only that a ticket exists: nothing was cancelled or refunded.
     expect(JSON.stringify(owner.forModel)).not.toMatch(/refunded|cancelled/i);
     const { data: t } = await db!.from("support_tickets").select("order_id, conversation_id, created_via, support_messages(author, body)").eq("ticket_number", om.ticket_number).single();

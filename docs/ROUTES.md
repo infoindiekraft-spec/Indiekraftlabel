@@ -14,7 +14,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/checkout` | Contact, delivery address, coupon, place order, then Razorpay Checkout (TEST/MOCK window in local testing); guest or signed in; sample mode explains it cannot take orders | Dynamic | P4.5–P4.6 |
 | `/order-success`, `/order-failed` | Payment outcome; visible to the order owner or the browser that placed it; failed page retries payment or explains expiry, cancellation and refunds; success page shows delivery progress | Dynamic | P4.6–P4.8 |
 | `/track-order` | Order tracking (guest: order no. + email/phone) | Dynamic | P7.3 |
-| `/about`, `/contact`, `/faq` | Content pages | Cached | P2.6 |
+| `/about`, `/contact`, `/faq` | Content pages (contact: support request form and Help button, streamed, P6.4) | Cached | P2.6 |
 | `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms` | Policy drafts (owner/legal review) | Cached | P2.6 |
 
 ## Account (sign-in required)
@@ -29,6 +29,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/account/profile` | Profile | P3.5 |
 | `/account/wishlist` | Wishlist (saved to the account; guest list merged on sign-in) | P3.5 / P4.2 |
 | `/account/returns` | Return requests (list in P3.5; requested from the order page in P5.6, once the return window is set) | P3.5 / P5.6 |
+| `/account/support`, `/account/support/[ticketNumber]` | Own support requests, thread and replies | P6.4 |
 
 ## Admin (staff or admin role, checked on the server for every page and action, and again by RLS)
 
@@ -48,14 +49,12 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | `/admin/content`, `/admin/content/[key]` (admins: announcement, hero, brand story, editorial, Instagram, six pages) | P5.7 |
 | `/admin/settings` (admins: GST, shipping, return window, team) | P5.7 |
 | `/admin/audit` (admins; `?kind=`, `?q=`, `?page=`) | P5.7 |
-| `/admin/support` | P6.4 |
+| `/admin/support` (`?view=`, `?q=`, `?page=`), `/admin/support/[id]` | P6.4 |
 
 ## API route handlers
 | Route | Purpose | Phase |
 |---|---|---|
 | `/api/webhooks/razorpay` | Razorpay webhook (raw body, HMAC) | P4.7 |
-| `/api/ai/stylist` | Stylist chat | P6.2 |
-| `/api/ai/support` | Support chat | P6.3 |
 | `/api/webhooks/shipping` | Shipping status updates | P7.3 |
 | `/sitemap.xml`, `/robots.txt` | SEO | P8.4 |
 

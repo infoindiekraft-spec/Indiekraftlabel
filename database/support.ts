@@ -1,4 +1,5 @@
 import "server-only";
+import type { TicketCategory } from "@/features/support/format";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 
 /*
@@ -59,7 +60,6 @@ export async function isVerified(conversationId: string, orderId: string): Promi
   return (count ?? 0) > 0;
 }
 
-export type TicketCategory = "order" | "payment" | "delivery" | "return" | "exchange" | "cancellation" | "refund" | "product" | "other";
 
 export async function createTicket(input: {
   userId: string | null;
@@ -95,4 +95,20 @@ export async function createTicket(input: {
   });
   if (me) throw new Error(`ticket message: ${me.code}`);
   return { id: data.id, ticketNumber: data.ticket_number };
+}
+
+/** The order's id when it belongs to this account. */
+export async function ownedOrderId(userId: string, orderNumber: string): Promise<string | null> {
+  const { data, error } = await getAdminSupabase().from("orders").select("id").eq("order_number", orderNumber).eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(`owned order: ${error.code}`);
+  return data?.id ?? null;
+}
+
+export type CustomerReplyResult = "ok" | "not_found" | "closed" | "bad_body";
+
+/** A signed-in customer's reply on their own ticket (checked again in the database). */
+export async function customerReply(ticketId: string, userId: string, body: string): Promise<CustomerReplyResult> {
+  const { data, error } = await getAdminSupabase().rpc("ticket_customer_reply", { p_ticket_id: ticketId, p_user_id: userId, p_body: body });
+  if (error) throw new Error(`customer reply: ${error.code}`);
+  return data as CustomerReplyResult;
 }

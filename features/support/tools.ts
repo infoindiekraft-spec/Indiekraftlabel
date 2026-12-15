@@ -282,9 +282,11 @@ const ticket = defineTool({
         ticket_number: created.ticketNumber,
         reply_to: maskEmail(email),
         linked_order: order?.order_number ?? null,
-        next: "The team replies by email. Tell the customer the ticket number.",
+        next: ctx.userId
+          ? "The team replies by email. Tell the customer the ticket number; they can follow it under Account > Support."
+          : "The team replies by email. Tell the customer the ticket number.",
       },
-      ui: [{ kind: "ticket", ticketNumber: created.ticketNumber, category: input.category }],
+      ui: [{ kind: "ticket", ticketNumber: created.ticketNumber, category: input.category, href: ctx.userId ? `/account/support/${created.ticketNumber}` : null }],
     };
   },
 });

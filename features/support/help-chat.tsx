@@ -164,6 +164,15 @@ function HelpCardView({ card, onNavigate }: { card: HelpCard; onNavigate: () => 
         <Ticket size={18} strokeWidth={1.5} aria-hidden className="mt-0.5 shrink-0" />
         <p>
           Ticket <strong className="font-medium">{card.ticketNumber}</strong> is open. Our team will reply by email.
+          {card.href ? (
+            <>
+              {" "}
+              <Link href={card.href} onClick={onNavigate} className="underline underline-offset-4">
+                Follow it in your account
+              </Link>
+              .
+            </>
+          ) : null}
         </p>
       </div>
     );

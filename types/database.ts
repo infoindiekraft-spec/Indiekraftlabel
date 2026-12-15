@@ -653,14 +653,14 @@ isOneToOne: false
                   ]
                 },"support_tickets": {
                   Row: {
-                    "category": string,"conversation_id": string | null,"created_at": string,"created_via": string,"description": string,"email": string,"id": string,"order_id": string | null,"resolution_notes": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string | null,"ticket_number": string,"updated_at": string,"user_id": string | null
+                    "category": string,"conversation_id": string | null,"created_at": string,"created_via": string,"description": string,"email": string,"id": string,"last_author": string | null,"last_message_at": string | null,"order_id": string | null,"resolution_notes": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string | null,"ticket_number": string,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "category": string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"last_author"?: string | null,"last_message_at"?: string | null,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "category"?: string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description"?: string,"email"?: string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
+                    "category"?: string,"conversation_id"?: string | null,"created_at"?: string,"created_via"?: string,"description"?: string,"email"?: string,"id"?: string,"last_author"?: string | null,"last_message_at"?: string | null,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -905,6 +905,12 @@ isOneToOne: false
                            },
 "settle_order_returns":
 { Args: { "p_note"?: string,"p_order_id": string }; Returns: undefined
+                           },
+"ticket_customer_reply":
+{ Args: { "p_body": string,"p_ticket_id": string,"p_user_id": string }; Returns: string
+                           },
+"ticket_staff_reply":
+{ Args: { "p_body": string,"p_status"?: Database["public"]['Enums']["ticket_status"],"p_ticket_id": string }; Returns: string
                            },
 "transition_order_status":
 { Args: { "p_note"?: string,"p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Database["public"]['Enums']["order_status"]

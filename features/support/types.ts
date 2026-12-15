@@ -10,7 +10,7 @@ export type HelpOrderCard = {
   trackingUrl: string | null;
   testMock: boolean;
 };
-export type HelpTicketCard = { kind: "ticket"; ticketNumber: string; category: string };
+export type HelpTicketCard = { kind: "ticket"; ticketNumber: string; category: string; href: string | null };
 export type HelpContactCard = { kind: "contact"; email: string | null; whatsapp: string | null };
 export type HelpCard = HelpOrderCard | HelpTicketCard | HelpContactCard;
 

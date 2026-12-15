@@ -148,6 +148,14 @@ erDiagram
   hours, for that conversation only. Written by the server; staff may read; customers cannot.
 - `support_tickets.conversation_id` (P6.3): the Help chat that opened the ticket (set null when
   the chat is purged, so tickets outlive it).
+- `support_tickets.last_message_at`, `last_author` (P6.4): kept by a trigger on new messages,
+  for the "customer replied" queue; `resolution_notes` up to 2,000 characters (staff only).
+- `ticket_customer_reply(ticket_id, user_id, body)` (P6.4, service role): the owner's reply;
+  `not_found` for anyone else or guest tickets, `closed` for closed tickets; a reply to a
+  ticket waiting on the customer or resolved reopens it.
+- `ticket_staff_reply(ticket_id, body, status)` (P6.4, staff only, checked inside): adds the
+  team's message as the signed-in staff member and sets the status (default waiting on the
+  customer) in one step.
 - `verify_order_contact(order_number, contact)` (P6.3, service role only): returns the order id
   when the email (any letter case) or phone (last 10 digits) matches, otherwise null, with no
   hint about which part failed. Order numbers must look like `IK-2026-000123`.

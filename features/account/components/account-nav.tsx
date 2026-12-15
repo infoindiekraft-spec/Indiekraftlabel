@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/account/profile", label: "Profile" },
   { href: "/account/wishlist", label: "Wishlist" },
   { href: "/account/returns", label: "Returns" },
+  { href: "/account/support", label: "Support" },
 ];
 
 /** Highlights the current section. Reads the URL, so render it inside Suspense. */

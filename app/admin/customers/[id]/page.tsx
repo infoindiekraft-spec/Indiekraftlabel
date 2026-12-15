@@ -6,6 +6,7 @@ import { AdminHeading, AdminSkeleton } from "@/features/admin/components/ui";
 import { requireStaff } from "@/features/admin/guard";
 import { idSchema } from "@/features/admin/products/schemas";
 import { StatusPill } from "@/features/orders/status-pill";
+import { TICKET_STATUS_STAFF_LABEL } from "@/features/support/format";
 import { formatINR } from "@/lib/money";
 import { PAYMENT_STATUS_LABEL, RETURN_STATUS_LABEL } from "@/lib/order-status";
 
@@ -68,8 +69,8 @@ async function Customer({ params }: { params: PageProps<"/admin/customers/[id]">
               <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
                 {c.tickets.map((t) => (
                   <li key={t.id} className="flex flex-wrap justify-between gap-3 py-3">
-                    <span><span className="font-medium">{t.ticket_number}</span> · {t.subject || t.category}</span>
-                    <span className="text-ink-2">{day.format(new Date(t.created_at))} · {t.status.replaceAll("_", " ")}</span>
+                    <span><Link href={`/admin/support/${t.id}`} className="font-medium underline-offset-4 hover:underline">{t.ticket_number}</Link> · {t.subject || t.category}</span>
+                    <span className="text-ink-2">{day.format(new Date(t.created_at))} · {TICKET_STATUS_STAFF_LABEL[t.status]}</span>
                   </li>
                 ))}
               </ul>

@@ -153,6 +153,20 @@ Components never import `database` or `services` directly.
   (an icon above the Stylist on shopping pages) and from the contact page.
 - Rate limiting per IP and per user; message length limits; friendly fallback on failure.
 
+## Support requests (P6.4)
+
+- Contact page form (`features/support/ticket-form.tsx`, Server Action `submitTicket`):
+  validated with Zod, honeypot field, 5 an hour per person. An order is linked only if the
+  signed-in customer owns it or the number matches the email given; an unmatched number is
+  kept as text for staff and never confirmed to the sender.
+- Customers follow and reply under `/account/support` (reads under RLS; replies through
+  `ticket_customer_reply`). Guests have no online thread; the team answers by email.
+- Staff work the queue in `/admin/support` (views, search, "customer replied" marker), reply
+  through `ticket_staff_reply`, set status and internal notes (status changes are audited),
+  and see the Help chat behind assistant tickets (tool lookups by name only).
+- Customer emails for replies arrive with Resend in P7.4; until then the admin page reminds
+  staff to answer guests from their inbox.
+
 ## Rate limiting
 
 Postgres-backed fixed-window counter (no extra service needed). Can be swapped for
