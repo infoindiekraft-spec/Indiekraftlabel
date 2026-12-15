@@ -53,9 +53,10 @@ insert into public.coupon_redemptions (coupon_id, order_id, user_id, email, disc
 select is((select error from pg_temp.ev('CT-ONCE', 1000)), 'exhausted', 'total limit reached');
 
 update public.orders set status = 'payment_failed' where id = 'c5555555-0000-0000-0000-000000000002';
-select is((select error from pg_temp.ev('CT-ONCE', 1000)), null, 'a failed payment gives its use back');
+select is((select error from pg_temp.ev('CT-ONCE', 1000)), 'exhausted', 'a failed payment keeps its use while it can be retried');
+update public.orders set status = 'cancelled' where id = 'c5555555-0000-0000-0000-000000000002';
 select is((select customer_uses from public.coupon_uses((select id from public.coupons where code = 'CT-ONCE'), null, 'dev@example.com')), 0::bigint,
-  'failed order no longer counts for its customer');
+  'a cancelled order gives its use back');
 
 -- Only the server may evaluate coupons.
 set local role anon;

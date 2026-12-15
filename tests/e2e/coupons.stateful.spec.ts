@@ -1,13 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { testAdmin } from "./helpers/supabase-admin";
 import { createTestProduct } from "./helpers/test-product";
+import { asNewVisitor } from "./helpers/visitor";
 
 const admin = testAdmin();
 test.beforeEach(async ({ page }) => {
   test.skip(!admin, "Coupons need the local Supabase stack");
-  // Each test is its own visitor for rate limiting (the app keys limits on the client IP).
-  const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250) + 1).join(".")}`;
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": ip });
+  await asNewVisitor(page);
 });
 
 type CouponInput = Partial<{

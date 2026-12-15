@@ -210,7 +210,8 @@ function CouponForm({ cart }: { cart: CartView }) {
   );
 }
 
-export function CartSummary({ cart }: { cart: CartView }) {
+/** Coupon field and the money rows: subtotal, discount, shipping, GST, total. */
+export function CartTotals({ cart }: { cart: CartView }) {
   return (
     <div className="space-y-3">
       <CouponForm cart={cart} />
@@ -246,20 +247,32 @@ export function CartSummary({ cart }: { cart: CartView }) {
       {cart.freeShippingRemaining ? (
         <p className="text-xs text-ink-2">Add {formatINR(cart.freeShippingRemaining)} more for free shipping.</p>
       ) : null}
+    </div>
+  );
+}
+
+const checkoutClass =
+  "flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper";
+
+export function CartSummary({ cart }: { cart: CartView }) {
+  const noteId = `${useId()}-checkout-note`;
+  return (
+    <div className="space-y-3">
+      <CartTotals cart={cart} />
       {cart.hasIssues ? (
-        <p className="text-xs text-danger">Some items need attention before you can check out.</p>
-      ) : null}
-      <button
-        type="button"
-        disabled
-        aria-describedby="checkout-note"
-        className="h-12 w-full bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Checkout
-      </button>
-      <p id="checkout-note" className="text-xs text-ink-2">
-        Checkout is not available yet in this preview.
-      </p>
+        <>
+          <p id={noteId} className="text-xs text-danger">
+            Some items need attention before you can check out.
+          </p>
+          <button type="button" disabled aria-describedby={noteId} className={`${checkoutClass} cursor-not-allowed opacity-40`}>
+            Checkout
+          </button>
+        </>
+      ) : (
+        <Link href="/checkout" onClick={cartActions.close} className={checkoutClass}>
+          Checkout
+        </Link>
+      )}
     </div>
   );
 }

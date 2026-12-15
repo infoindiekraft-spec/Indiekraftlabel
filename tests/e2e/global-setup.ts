@@ -7,7 +7,7 @@ export default async function globalSetup() {
   if (!admin) return;
   const { error } = await admin.from("products").delete().like("slug", "e2e-test-product-%");
   if (error) throw new Error(`e2e cleanup failed: ${error.message}`);
-  const orders = await admin.from("orders").delete().eq("email", "e2e-coupon@example.com");
+  const orders = await admin.from("orders").delete().or("email.eq.e2e-coupon@example.com,email.like.e2e-checkout-%");
   if (orders.error) throw new Error(`e2e cleanup failed: ${orders.error.message}`);
   const coupons = await admin.from("coupons").delete().like("code", "E2E-%");
   if (coupons.error) throw new Error(`e2e cleanup failed: ${coupons.error.message}`);

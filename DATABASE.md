@@ -211,12 +211,25 @@ All `security definer`, callable only by the service role.
 - With `search_path = ''`, citext comparisons must be written `a operator(extensions.=) b`,
   otherwise Postgres silently compares as case-sensitive text.
 
+- `create_order(checkout_token, user_id, email, phone, shipping_address, items, amounts…,
+  coupon_code, reservation_minutes)` (P4.5): in one transaction, locks the coupon row and each
+  inventory row (in variant id order, so checkouts cannot deadlock), re-checks price, active
+  state, free stock and the coupon against the server-computed amounts, reserves the stock,
+  and inserts the `pending_payment` order, its item snapshots and the coupon redemption.
+  Refusals raise `P0001` with a short code (`empty_cart`, `unavailable`, `price_changed`,
+  `insufficient_stock`, `totals_changed`, `coupon_<error>`). The same `checkout_token` returns
+  the first order, so double submits create one order.
+- `release_order_reservation(order_id, reason)` / `release_expired_reservations(limit)` (P4.5):
+  give back reserved stock and cancel unpaid orders; expired ones are released at the start of
+  every `create_order` (a schedule is added in Phase 8).
+- `orders.stock_state`: `reserved` → `committed` (payment confirmed) or `released`.
+- Coupon uses are held until an order is cancelled, so a failed payment that is retried keeps
+  its use (`coupon_uses` counts every status except `cancelled`).
+
 Tax and shipping arithmetic lives in `features/cart/totals.ts` (pure, unit-tested) and is
 applied to the cart and, in P4.5, to orders.
 
 ## Business functions still to come (Phase 4)
 
-- `create_order_from_cart(...)`: locks variant inventory, validates, reserves, snapshots prices.
 - `confirm_order_payment(order_id, payment_id)`: idempotent; converts reservations to deductions.
-- `release_expired_reservations()`: frees stock for unpaid orders past expiry.
 - `transition_order_status(order_id, new_status, note)`: admin-facing wrapper over the trigger-enforced transitions.

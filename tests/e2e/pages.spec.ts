@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { catalogueFromDatabase } from "./helpers/catalogue-mode";
 
 const ROUTES = [
   "/",
@@ -51,7 +52,7 @@ test("cart page lists items, updates quantity and empties", async ({ page }) => 
   await expect(main.getByText("Sample Oxford Shirt")).toBeVisible();
   await main.getByRole("button", { name: "Increase quantity" }).click();
   await expect(main.getByText("₹3,780").first()).toBeVisible();
-  await expect(main.getByRole("button", { name: "Checkout" })).toBeDisabled();
+  await expect(main.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
   await main.getByRole("button", { name: /^Remove / }).click();
   await expect(main.getByText("Your cart is empty.")).toBeVisible();
 });
@@ -60,4 +61,10 @@ test("unknown URLs show the branded not-found page", async ({ page }) => {
   await page.goto("/definitely-not-a-page");
   await expect(page.getByRole("heading", { name: "This page could not be found." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Indiekraft home" })).toBeVisible();
+});
+
+test("checkout explains that the sample preview cannot take orders", async ({ page }) => {
+  test.skip(catalogueFromDatabase, "Only without a database");
+  await page.goto("/checkout");
+  await expect(page.getByRole("main").getByText(/Checkout needs the store database/)).toBeVisible();
 });

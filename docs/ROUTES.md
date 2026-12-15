@@ -11,7 +11,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/products/[slug]` | Product page | `generateStaticParams` for top items, on demand for the rest | P2.5, P3.6 |
 | `/search` | Search results | Dynamic | P2.6, P3.6 |
 | `/cart` | Full cart page (also a drawer) | Dynamic | P2.6, P4.1 |
-| `/checkout` | Address, coupon, payment | Dynamic | P4.5–P4.6 |
+| `/checkout` | Contact, delivery address, coupon, place order (payment in P4.6); guest or signed in; sample mode explains it cannot take orders | Dynamic | P4.5–P4.6 |
 | `/order-success`, `/order-failed` | Payment outcome | Dynamic | P4.8 |
 | `/track-order` | Order tracking (guest: order no. + email/phone) | Dynamic | P7.3 |
 | `/about`, `/contact`, `/faq` | Content pages | Cached | P2.6 |
