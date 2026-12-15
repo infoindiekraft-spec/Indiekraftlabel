@@ -282,13 +282,22 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Links point at the app's /auth/confirm route (token hash flow, works across devices).
+      // Copy the same templates into the hosted project's Auth > Email Templates.
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your Indiekraft account",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Indiekraft password",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new email for Indiekraft",
+          "content_path": "./supabase/templates/email_change.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

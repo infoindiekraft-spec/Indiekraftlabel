@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 3 — Database and auth
-Next task: P3.4 — Auth flows
+Next task: P3.5 — Account pages
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
@@ -36,7 +36,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P3.1 | Supabase setup, env config, clients | done | Supabase CLI 3.6 local stack in Docker; typed env validation; browser/server/admin clients via @supabase/ssr; Next 16 proxy for session refresh |
 | P3.2 | Migrations for all tables, indexes, triggers | done | 5 migrations; RLS on (deny-all) at creation; order status machine in a trigger; pgTAP schema tests; generated `types/database.ts`; `db:*` npm scripts |
 | P3.3 | RLS policies plus RLS tests | done | Policies on every table (rate_limits: service role only); customers own rows only; staff vs admin split; orders/payments/tickets written only by server; stock exposed via `get_variant_availability()`; 41 pgTAP RLS tests |
-| P3.4 | Auth flows | todo | |
+| P3.4 | Auth flows | done | Sign up (email confirmation), sign in, resend confirmation, forgot/reset password, sign out action, Google behind `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`; token-hash email templates; safe `next` redirects; no account enumeration |
 | P3.5 | Account pages | todo | |
 | P3.6 | Catalogue queries wired to storefront; dev seed data | todo | |
 | P4.1 | Persistent cart with guest merge and server-side pricing | todo | |
@@ -105,6 +105,7 @@ None.
 | 2026-12-15 | P3.1: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `curl` on built app with proxy and `.env.local` pointing at local stack | All pass: 28 unit (3 new env tests); build lists `Proxy (Middleware)`; `/` and a product page answer 200 |
 | 2026-12-15 | P3.2: `npm run db:reset`, `npm run db:lint`, `npm run db:test`, `npm run typecheck`, `npm run lint` | Migrations apply cleanly; linter: no schema errors; pgTAP 19/19 pass. `supabase test db` image pull from ghcr blob host was refused by the proxy; the CLI fell back to Docker Hub and ran |
 | 2026-12-15 | P3.3: `npm run db:reset`, `npm run db:lint`, `npm run db:test`; anon REST requests to inventory/orders/coupons/rate_limits | Lint clean; pgTAP 60/60 (19 schema + 41 RLS). First run: plan count off by one, and the staff inventory check used `lives_ok`, which would also pass on a silently filtered update; changed to assert a returned row. Anon REST returns `[]` for protected tables |
+| 2026-12-15 | P3.4: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` (local Supabase + Mailpit) | 43 unit; 54 e2e pass (12 new auth tests on desktop + mobile: signup → confirm email → sign in, unconfirmed blocked, replayed link rejected, wrong password, validation, forgot/reset, off-site `next` ignored), 2 skipped by design. First run: 6 failures from tests matching Next's route announcer (`role=alert`); selectors scoped to `main` |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -129,6 +130,7 @@ None.
 - Clients in `lib/supabase/`: browser (anon key), server (anon key + cookies, RLS applies), admin (service role, server-only), and `proxy.ts` (Next 16 proxy, formerly middleware) refreshing the session via `getClaims()`.
 - Schema details beyond the Phase 1 draft are listed in DATABASE.md ("Additions made while writing the migrations"). Order status transitions are enforced in a trigger so no writer, including the service role, can skip states.
 - RLS roles: staff manage catalogue, inventory, orders, fulfilment, returns, support; admins additionally manage roles, coupons, site content, newsletter and read audit/payment event logs. Customers never insert or update orders, payments, tickets or AI logs directly; server code does that with the service role after validation. Raw stock counts are staff-only; the storefront reads availability through `get_variant_availability()`.
+- Auth emails use token-hash links to `/auth/confirm` (custom templates in `supabase/templates/`), so confirmation works even when the link is opened on another device; PKCE code exchange is only used for Google OAuth. Sign-up, resend and forgot-password always show the same message whether or not the email has an account. Auth email links use the request host only for localhost; otherwise `NEXT_PUBLIC_SITE_URL` (Supabase also checks its redirect allow-list).
 - Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
@@ -138,6 +140,9 @@ None.
 - [ ] Policy content: shipping, returns/refunds/cancellation, privacy and terms details (pages are drafts with [To be confirmed] markers), seller legal name, address, GSTIN, grievance officer.
 - [ ] Size guide measurements per category (chest, length, shoulder; waist, hip, inseam) — size guide shows empty cells until then.
 - [ ] Brand assets: logo (SVG), colours, fonts, campaign and product photos, categories, brand story, contact details — site uses labelled placeholders until then.
+
+- [ ] For the hosted Supabase project: copy the three email templates from `supabase/templates/` into Auth > Email Templates, set Site URL and redirect URLs to the live domain, and configure custom SMTP (for example Resend) — the built-in sender is heavily rate limited.
+- [ ] Google login (optional): a Google OAuth client ID and secret, entered in Supabase Auth > Providers; then set `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true`.
 
 ## Credentials status
 | Service | Status (missing / test / live) | Adapter in use |

@@ -8,12 +8,15 @@ const publicSchema = z.object({
   siteUrl: z.url().default("http://localhost:3000"),
   supabaseUrl: z.url().optional(),
   supabaseAnonKey: z.string().min(1).optional(),
+  // Set to "true" once the Google provider is configured in Supabase Auth.
+  googleAuthEnabled: z.boolean().default(false),
 });
 
 const parsed = publicSchema.safeParse({
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || undefined,
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || undefined,
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || undefined,
+  googleAuthEnabled: process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true",
 });
 
 if (!parsed.success) {
