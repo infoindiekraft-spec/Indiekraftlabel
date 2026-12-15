@@ -1,16 +1,16 @@
 # Indiekraft build progress
 
 Last updated: 2026-12-14 by Claude Code cloud session
-Current phase: 2 — Frontend (complete; awaiting owner approval for Phase 3)
-Next task: P3.1 — Supabase setup (needs owner approval for Phase 3 and a Supabase project)
-Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. Ask again before Phase 3.
+Current phase: 3 — Database and auth
+Next task: P3.2 — Migrations for all tables, indexes, triggers
+Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
 | Phase | Status | Notes |
 |---|---|---|
 | 1 Research and design | done | Brand not inspected (Instagram blocked); interim direction in use |
 | 2 Frontend | done | Runs on labelled SAMPLE catalogue until P3.6 |
-| 3 Database and auth | todo | |
+| 3 Database and auth | in progress | Built and tested against the official local Supabase stack (Docker) until the owner's hosted project exists |
 | 4 E-commerce | todo | |
 | 5 Admin | todo | |
 | 6 AI assistants | todo | |
@@ -33,7 +33,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.4 | Collection listing and collection page with filters and sort UI | done | /collections, /collections/[slug] (+ virtual `all`). URL-driven filters validated with Zod (features/catalogue/search-params.ts); desktop sidebar (instant apply), mobile bottom sheet; removable chips; sort; pagination; empty state; quick view + quick add modal sharing PurchasePanel with the PDP |
 | P2.5 | Product page (gallery, zoom, selectors, size guide, PIN check UI) | done | /products/[slug] static via generateStaticParams. Gallery: desktop thumbnails + hover zoom, mobile swipe strip, full-screen viewer with 2x zoom. PurchasePanel (colour/size/qty, sold-out sizes disabled, clear messages, low stock, Buy now → /cart). Size guide with empty cells (no invented measurements). PIN checker validates, says estimates not available until P7.2. Accordions, related products, recently viewed (browser + fresh server data), Product JSON-LD, OG metadata |
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | done | /search, /cart, /about, /contact, /faq and 4 policy pages (DRAFT — OWNER/LEGAL REVIEW REQUIRED; every unknown commitment marked [To be confirmed by Indiekraft]); branded 404 for unmatched URLs (StoreChrome). Responsive sweep: 17 routes × 320/390/768/1024/1440, no overflow, no console errors, 28 internal links none dead |
-| P3.1 | Supabase setup, env config, clients | todo | |
+| P3.1 | Supabase setup, env config, clients | done | Supabase CLI 3.6 local stack in Docker; typed env validation; browser/server/admin clients via @supabase/ssr; Next 16 proxy for session refresh |
 | P3.2 | Migrations for all tables, indexes, triggers | todo | |
 | P3.3 | RLS policies plus RLS tests | todo | |
 | P3.4 | Auth flows | todo | |
@@ -101,6 +101,8 @@ None.
 | 2026-12-14 | P2.6 sweep script (17 routes × 5 widths + internal link check) | First run: overflow up to 75px at 320px on home and product pages (12-col grids without a mobile column; non-wrapping section heading). Fixed with grid-cols-1 + wrapping; re-run clean |
 | 2026-12-14 | Phase 2 final: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` | All pass: 25 unit, 42 e2e (desktop + Pixel 7), 2 skipped by design |
 | 2026-12-14 | WCAG contrast script on palette | First accent #9A5B3C failed AA on paper-2 (4.25:1); changed to #8A4F32 (5.8 / 5.2). All tokens now ≥ 4.5:1 |
+| 2026-12-15 | `npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,supavisor,postgres-meta` | Local stack up (Postgres 54322, API 54321, Mailpit 54324). First default start had image pulls refused by the network proxy for unused services; excluded them |
+| 2026-12-15 | P3.1: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `curl` on built app with proxy and `.env.local` pointing at local stack | All pass: 28 unit (3 new env tests); build lists `Proxy (Middleware)`; `/` and a product page answer 200 |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -120,11 +122,13 @@ None.
 - TypeScript pinned to 6.0.x: typescript-eslint 8.75 supports only <6.1 (TS 7.0.2 is latest).
 - Rate limiting backed by Postgres (no extra service); swappable later.
 - Interim visual direction (Fraunces + Inter, paper/ink/clay palette) until real brand assets arrive — Instagram unreachable.
+- Development and tests run against the official Supabase local stack (CLI 3.6, Docker) until the owner's hosted project exists. The CLI uses `supabase/config.jsonc`; edited for: email confirmation on, password min 8, redirect URLs for ports 3000/3100/3200, unused services off. The CLI suggested an experimental stack; not adopted.
+- Supabase is optional at runtime: with no keys the store still runs on the sample catalogue, and features that need Supabase say so instead of failing. Env validated with Zod in `lib/env.public.ts` and `lib/env.server.ts` (`server-only`).
+- Clients in `lib/supabase/`: browser (anon key), server (anon key + cookies, RLS applies), admin (service role, server-only), and `proxy.ts` (Next 16 proxy, formerly middleware) refreshing the session via `getClaims()`.
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
 ## Owner input needed
 
-- [ ] Approval to start Phase 3 (database and auth, P3.1–P3.6).
 - [ ] A Supabase project (free tier is fine to start): project URL, anon key and service role key, entered as environment variables (never in chat). Preferred region (Mumbai, ap-south-1, is closest to Indian customers).
 - [ ] Policy content: shipping, returns/refunds/cancellation, privacy and terms details (pages are drafts with [To be confirmed] markers), seller legal name, address, GSTIN, grievance officer.
 - [ ] Size guide measurements per category (chest, length, shoulder; waist, hip, inseam) — size guide shows empty cells until then.
@@ -133,7 +137,7 @@ None.
 ## Credentials status
 | Service | Status (missing / test / live) | Adapter in use |
 |---|---|---|
-| Supabase | missing | — |
+| Supabase | local dev stack only (hosted project missing) | local Docker stack |
 | Razorpay | missing | — |
 | AI provider | missing | — |
 | Resend | missing | — |
