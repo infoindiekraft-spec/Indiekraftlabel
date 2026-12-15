@@ -6,7 +6,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const next = safeNextPath(searchParams.get("next"), "/");
+  const next = safeNextPath(searchParams.get("next"), "/account");
 
   if (!code) return NextResponse.redirect(new URL("/login?error=google", origin));
   const supabase = await getServerSupabase();

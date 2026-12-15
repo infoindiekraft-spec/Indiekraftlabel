@@ -139,7 +139,7 @@ erDiagram
 - `handle_new_user()` creates a `profiles` row for each new `auth.users` row.
 - `create_variant_inventory()` gives every new variant an `inventory` row (zero stock).
 - `set_published_at()` stamps `products.published_at` when a product first goes active.
-- `assign_order_number()` → `IK-<year in IST>-<6 digits>`; `assign_ticket_number()` → `TK-<6 digits>`.
+- Column defaults `next_order_number()` → `IK-<year in IST>-<6 digits>` and `next_ticket_number()` → `TK-<6 digits>` (P3.5; replaced the P3.2 triggers).
 - `order_transition_allowed(from, to)` + `enforce_order_transition()` reject disallowed status
   changes for every writer, including the service role; `log_order_status()` writes
   `order_status_history`.

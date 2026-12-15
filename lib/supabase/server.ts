@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -14,6 +15,9 @@ export async function getServerSupabase(): Promise<SupabaseClient<Database> | nu
   const config = getSupabasePublicConfig();
   if (!config) return null;
   const cookieStore = await cookies();
+  // The auth client reads the clock (token expiry). Mark this as request-time IO so
+  // Cache Components never tries to prerender past this point.
+  await io();
 
   return createServerClient<Database>(config.url, config.anonKey, {
     cookies: {

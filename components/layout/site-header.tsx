@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Search, ShoppingBag } from "lucide-react";
+import { Menu, Search, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Drawer } from "@/components/ui/drawer";
@@ -62,6 +62,9 @@ export function SiteHeader({ links }: { links: NavLink[] }) {
           <div className="flex items-center justify-end gap-1 md:gap-3">
             <Link href="/search" className="p-2" aria-label="Search">
               <Search size={20} strokeWidth={1.5} />
+            </Link>
+            <Link href="/account" className="p-2" aria-label="Account">
+              <User size={20} strokeWidth={1.5} />
             </Link>
             <button
               type="button"

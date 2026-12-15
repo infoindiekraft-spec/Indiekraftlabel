@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false } }
 
 async function LoginContent({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const params = await searchParams;
-  const next = safeNextPath(params.next, "/");
+  const next = safeNextPath(params.next, "/account");
   const error = authErrorMessage(params.error);
   return (
     <>

@@ -3,10 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 const DESTINATIONS: Partial<Record<EmailOtpType, string>> = {
-  email: "/?verified=1",
-  signup: "/?verified=1",
+  email: "/account?verified=1",
+  signup: "/account?verified=1",
   recovery: "/reset-password",
-  email_change: "/?email-changed=1",
+  email_change: "/account/profile?email-changed=1",
 };
 
 /** Verifies the token hash from Supabase auth emails and starts the session. */

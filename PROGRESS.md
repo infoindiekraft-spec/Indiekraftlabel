@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 3 — Database and auth
-Next task: P3.5 — Account pages
+Next task: P3.6 — Catalogue queries wired to storefront; dev seed data
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
@@ -37,7 +37,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P3.2 | Migrations for all tables, indexes, triggers | done | 5 migrations; RLS on (deny-all) at creation; order status machine in a trigger; pgTAP schema tests; generated `types/database.ts`; `db:*` npm scripts |
 | P3.3 | RLS policies plus RLS tests | done | Policies on every table (rate_limits: service role only); customers own rows only; staff vs admin split; orders/payments/tickets written only by server; stock exposed via `get_variant_availability()`; 41 pgTAP RLS tests |
 | P3.4 | Auth flows | done | Sign up (email confirmation), sign in, resend confirmation, forgot/reset password, sign out action, Google behind `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`; token-hash email templates; safe `next` redirects; no account enumeration |
-| P3.5 | Account pages | todo | |
+| P3.5 | Account pages | done | /account overview, orders list + detail (status history, payment, shipments with mock marker), addresses CRUD with default handling, profile + change password, wishlist (device-saved until P4.2), returns list; proxy redirects; header account link |
 | P3.6 | Catalogue queries wired to storefront; dev seed data | todo | |
 | P4.1 | Persistent cart with guest merge and server-side pricing | todo | |
 | P4.2 | Wishlist and recently viewed | todo | |
@@ -106,6 +106,7 @@ None.
 | 2026-12-15 | P3.2: `npm run db:reset`, `npm run db:lint`, `npm run db:test`, `npm run typecheck`, `npm run lint` | Migrations apply cleanly; linter: no schema errors; pgTAP 19/19 pass. `supabase test db` image pull from ghcr blob host was refused by the proxy; the CLI fell back to Docker Hub and ran |
 | 2026-12-15 | P3.3: `npm run db:reset`, `npm run db:lint`, `npm run db:test`; anon REST requests to inventory/orders/coupons/rate_limits | Lint clean; pgTAP 60/60 (19 schema + 41 RLS). First run: plan count off by one, and the staff inventory check used `lives_ok`, which would also pass on a silently filtered update; changed to assert a returned row. Anon REST returns `[]` for protected tables |
 | 2026-12-15 | P3.4: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` (local Supabase + Mailpit) | 43 unit; 54 e2e pass (12 new auth tests on desktop + mobile: signup → confirm email → sign in, unconfirmed blocked, replayed link rejected, wrong password, validation, forgot/reset, off-site `next` ignored), 2 skipped by design. First run: 6 failures from tests matching Next's route announcer (`role=alert`); selectors scoped to `main` |
+| 2026-12-15 | P3.5: `npm run db:reset`, `npm run db:test`, `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `npm run test:e2e` | pgTAP 60/60; 56 unit; e2e 70 pass, 2 skipped by design (new: account guard + return path, profile, addresses CRUD/default, orders list/detail + other customer's order hidden, empty states, change password + sign out, no sideways scroll). Errors found and fixed on the way: generated types required `order_number` (trigger-filled) → moved to column defaults (migration 0700); account nav read the URL outside Suspense (build error); Supabase auth read `Date.now()` during prerender → `await io()` in the server client; Zod union hid the phone message; duplicate input ids across forms Next keeps mounted (hidden) → `useId` |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -131,6 +132,7 @@ None.
 - Schema details beyond the Phase 1 draft are listed in DATABASE.md ("Additions made while writing the migrations"). Order status transitions are enforced in a trigger so no writer, including the service role, can skip states.
 - RLS roles: staff manage catalogue, inventory, orders, fulfilment, returns, support; admins additionally manage roles, coupons, site content, newsletter and read audit/payment event logs. Customers never insert or update orders, payments, tickets or AI logs directly; server code does that with the service role after validation. Raw stock counts are staff-only; the storefront reads availability through `get_variant_availability()`.
 - Auth emails use token-hash links to `/auth/confirm` (custom templates in `supabase/templates/`), so confirmation works even when the link is opened on another device; PKCE code exchange is only used for Google OAuth. Sign-up, resend and forgot-password always show the same message whether or not the email has an account. Auth email links use the request host only for localhost; otherwise `NEXT_PUBLIC_SITE_URL` (Supabase also checks its redirect allow-list).
+- Account pages: a static shell with the session read inside Suspense (Cache Components). `proxy.ts` makes optimistic redirects (signed out → `/login?next=…`; signed in away from `/login` and `/signup`); every page still calls `requireUser()` and RLS limits rows. After sign-in the default destination is `/account`.
 - Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 
@@ -160,7 +162,7 @@ None.
 - [ ] JSON-LD/OG URLs are relative until `metadataBase` / site URL is set (P8.4).
 - [ ] Cart is browser-only and checkout is disabled until P4.1/P4.5.
 - [ ] Newsletter sign-ups are not stored until P3 (form says so). Form is on the homepage only; footer links to Instagram.
-- [ ] Header has no account or wishlist link until P3.5/P4.2 (avoids linking to missing pages).
+- [ ] Wishlist is saved per device until P4.2 (account page says so). Returns are listed but requested via Contact until P5.6.
 - [ ] Repo https://github.com/infoindiekraft-spec/Indiekraftlabel is public: owner may want to make it private.
 
 ## Phase reports

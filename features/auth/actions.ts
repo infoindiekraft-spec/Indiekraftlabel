@@ -64,7 +64,7 @@ export async function signIn(_prev: AuthFormState, form: FormData): Promise<Auth
     console.error("[auth] sign in failed", error.code, error.status);
     return { status: "error", email: parsed.data.email, message: GENERIC_FAILURE };
   }
-  redirect(safeNextPath(parsed.data.next, "/"));
+  redirect(safeNextPath(parsed.data.next, "/account"));
 }
 
 export async function signUp(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
@@ -174,13 +174,13 @@ export async function updatePassword(_prev: AuthFormState, form: FormData): Prom
     console.error("[auth] update password failed", error.code, error.status);
     return { status: "error", message: GENERIC_FAILURE };
   }
-  redirect("/");
+  redirect("/account?password=updated");
 }
 
 export async function signInWithGoogle(form: FormData): Promise<void> {
   const supabase = await getServerSupabase();
   if (!supabase) redirect("/login?error=unavailable");
-  const next = safeNextPath(form.get("next"), "/");
+  const next = safeNextPath(form.get("next"), "/account");
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${await authOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 
 export function Field({
@@ -11,7 +11,9 @@ export function Field({
   hint,
   ...input
 }: { label: string; name: string; error?: string; hint?: string } & ComponentProps<"input">) {
-  const id = `field-${name}`;
+  // Unique per instance: Next keeps recently visited pages mounted (hidden), so
+  // name-based ids would collide across forms.
+  const id = `${useId()}-${name}`;
   const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ");
   return (
     <div>

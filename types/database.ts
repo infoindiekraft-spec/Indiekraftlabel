@@ -317,7 +317,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"gst_rate_bp": number,"id"?: string,"notes"?: string | null,"order_number": string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at"?: string | null,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise"?: number,"total_paise": number,"updated_at"?: string,"user_id"?: string | null
+                    "billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"gst_rate_bp": number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"reservation_expires_at"?: string | null,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"subtotal_paise": number,"tax_inclusive": boolean,"tax_paise"?: number,"total_paise": number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
                     "billing_address"?: Json | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"coupon_code"?: string | null,"coupon_id"?: string | null,"created_at"?: string,"discount_paise"?: number,"email"?: string,"gst_rate_bp"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_status"?: Database["public"]['Enums']["payment_status"],"phone"?: string,"reservation_expires_at"?: string | null,"shipping_address"?: NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"subtotal_paise"?: number,"tax_inclusive"?: boolean,"tax_paise"?: number,"total_paise"?: number,"updated_at"?: string,"user_id"?: string | null
@@ -585,7 +585,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number": string,"updated_at"?: string,"user_id"?: string | null
+                    "category": string,"created_at"?: string,"created_via"?: string,"description": string,"email": string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
                     "category"?: string,"created_at"?: string,"created_via"?: string,"description"?: string,"email"?: string,"id"?: string,"order_id"?: string | null,"resolution_notes"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string | null,"ticket_number"?: string,"updated_at"?: string,"user_id"?: string | null
@@ -675,6 +675,12 @@ isOneToOne: false
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"next_order_number":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"next_ticket_number":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "order_transition_allowed":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"to_status": Database["public"]['Enums']["order_status"] }; Returns: boolean

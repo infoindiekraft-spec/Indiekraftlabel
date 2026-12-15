@@ -20,7 +20,7 @@ export default function SignupPage() {
         </>
       }
     >
-      <GoogleSignIn next="/" />
+      <GoogleSignIn next="/account" />
       <SignupForm />
     </AuthShell>
   );

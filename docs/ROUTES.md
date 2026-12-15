@@ -25,10 +25,10 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/auth/callback` | Route handler: Google OAuth code exchange | P3.4 |
 | `/account` | Dashboard | P3.5 |
 | `/account/orders`, `/account/orders/[orderNumber]` | Order history and detail | P3.5 |
-| `/account/addresses` | Saved addresses | P3.5 |
+| `/account/addresses`, `/account/addresses/new`, `/account/addresses/[id]` | Saved addresses | P3.5 |
 | `/account/profile` | Profile | P3.5 |
-| `/account/wishlist` | Wishlist | P4.2 |
-| `/account/returns` | Return requests | P5.6 |
+| `/account/wishlist` | Wishlist (device-saved list in P3.5; synced to account in P4.2) | P3.5 / P4.2 |
+| `/account/returns` | Return requests (list in P3.5; requests in P5.6) | P3.5 / P5.6 |
 
 ## Admin (admin role, checked on server + RLS)
 | Route | Phase |
