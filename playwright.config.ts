@@ -19,7 +19,7 @@ export default defineConfig({
   },
   // Tests that change shared database state (stock, prices, test products) run after the
   // rest, so counts and prices seen by read-only tests never change under them. Tests that
-  // change store-wide settings (tax, shipping) run last, alone.
+  // change store-wide settings (tax, shipping, content, team) run last, alone, one width at a time.
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /\.(stateful|settings)\.spec\.ts$/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /\.(stateful|settings)\.spec\.ts$/ },
@@ -40,6 +40,13 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testMatch: /\.settings\.spec\.ts$/,
       dependencies: ["stateful-desktop", "stateful-mobile"],
+    },
+    {
+      // Same store-wide tests at desktop width, after the phone run so the two never overlap.
+      name: "settings-desktop",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /\.settings\.spec\.ts$/,
+      dependencies: ["settings"],
     },
   ],
   webServer: {

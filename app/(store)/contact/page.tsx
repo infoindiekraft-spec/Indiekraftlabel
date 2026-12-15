@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
+import { getContent } from "@/database/content";
 import { siteConfig } from "@/features/content/site-content";
 
 export const metadata: Metadata = { title: "Contact", description: "Get in touch with Indiekraft." };
 
-export default function ContactPage() {
-  const { supportEmail, supportWhatsapp, instagramUrl, instagramHandle } = siteConfig;
+export default async function ContactPage() {
+  const { supportEmail, supportWhatsapp } = siteConfig;
+  const { instagramUrl, instagramHandle } = await getContent("social");
   return (
     <Container className="py-12 md:py-20">
       <div className="mx-auto max-w-3xl">

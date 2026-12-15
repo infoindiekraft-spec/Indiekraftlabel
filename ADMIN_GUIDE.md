@@ -26,7 +26,8 @@ A signed-in account without a role sees the shop's "page not found" at `/admin`.
 
 3. Sign in and open `/admin`, or use **Open admin** under your account menu.
 
-Add staff the same way with `staff` in place of `admin`. To remove a role:
+After that, an admin can add and remove staff and admins in **Settings > Team** (below). The
+script also works for staff (with `staff` in place of `admin`) and to remove a role:
 
 ```bash
 npm run admin:grant -- packer@example.com staff --revoke
@@ -183,10 +184,44 @@ refunds), when they joined and last ordered. Search by name, email or phone. A c
 page shows their orders, returns, support requests, contact details and saved addresses.
 Guests have no account; find their orders by email on the Orders page.
 
-## Audit log
+## Content (admins)
 
-Sensitive admin actions (publishing, price and stock changes, order status changes,
-refunds, coupon and content changes, role changes) are recorded with who did them, when,
-and what changed. Only admins can read the log.
+**Content** holds the words and photos of the store. Each block starts as a labelled
+placeholder; open it, write your own, upload photos and **Save and publish**: the store shows
+it at once.
 
-Sections are added to this guide as they are built (Phase 5).
+- **Announcement bar**: a short line above the header, with an optional link. Untick to hide it.
+- **Hero**: small heading, headline (one to three lines), text, a main and an optional second
+  button, and two photos: landscape for computers, portrait for phones.
+- **Brand story** and **Editorial campaign**: text, an optional button and their photos.
+- **Instagram**: your profile link and handle (footer, contact page) and up to six square photos
+  for the homepage grid (none hides the grid).
+- **Pages**: About, FAQ, shipping, return, privacy and terms. Edit sections (add, remove,
+  reorder); leave an empty line between paragraphs. Each page shows a *Draft* notice until you
+  tick **Reviewed**: for policies, only once you and a legal reviewer have approved the wording.
+
+Links are pages on this site starting with `/` (for example `/collections/all`) or full
+`https://` addresses. Every photo needs a short description for people who can't see it.
+**Go back to the placeholder** removes your version of a block.
+
+## Settings (admins)
+
+- **GST**: whether listed prices include GST, the lower and higher rates and the per-piece price
+  up to which the lower rate applies. Confirm these with your accountant.
+- **Shipping**: the fee and the order total from which shipping is free.
+- **Returns**: the return window in days after delivery. Empty keeps online returns off. Keep
+  it the same as your return policy page.
+
+Changes apply to new carts and orders; orders already placed keep their amounts.
+
+**Team**: everyone with a role. Add someone by the email of their account (they sign up
+first) as **Staff** or **Admin**; **Remove** takes a role away at once. You can't remove your
+own admin role, so the store always has an admin.
+
+## Audit log (admins)
+
+Every recorded change, newest first: products, sizes, stock, photos, collections, coupons,
+orders, returns, refunds, content, settings and the team, with who made it, when and what
+changed (old → new). Narrow it by **Kind**, search an action, id, email or detail, and
+**Open** the thing that changed. Changes made by scripts such as `npm run admin:grant` show
+as *Script or system*. No one can change or delete entries from the store or the admin.

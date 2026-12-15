@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { ContentPageView } from "@/components/layout/content-page";
-import { pages } from "@/features/content/pages";
+import { getContent } from "@/database/content";
+import { PAGE_BLOCKS } from "@/features/content/schema";
 
-const page = pages.privacy;
+const KEY = "page_privacy";
 
-export const metadata: Metadata = { title: page.title, description: page.description };
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getContent(KEY);
+  return { title: page.title, description: page.description };
+}
 
-export default function Page() {
-  return <ContentPageView page={page} />;
+export default async function Page() {
+  return <ContentPageView page={await getContent(KEY)} policy={PAGE_BLOCKS[KEY].policy} />;
 }

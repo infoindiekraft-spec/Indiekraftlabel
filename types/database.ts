@@ -708,6 +708,11 @@ isOneToOne: false
             "admin_arrange_collection":
 { Args: { "p_collection_id": string,"p_product_ids": (string)[] }; Returns: undefined
                            },
+"admin_audit_log":
+{ Args: { "p_entity"?: string,"p_limit"?: number,"p_offset"?: number,"p_search"?: string }; Returns: {
+              "action": string,"actor_email": string,"actor_id": string,"created_at": string,"diff": Json,"entity": string,"entity_id": string,"id": number,"total": number
+            }[]
+                           },
 "admin_coupon_usage":
 { Args: Record<PropertyKey, never>; Returns: {
               "coupon_id": string,"discount_paise": number,"uses": number
@@ -745,6 +750,14 @@ isOneToOne: false
                            },
 "admin_set_product_status":
 { Args: { "p_product_id": string,"p_status": Database["public"]['Enums']["product_status"] }; Returns: Database["public"]['Enums']["product_status"]
+                           },
+"admin_set_role":
+{ Args: { "p_email": string,"p_grant": boolean,"p_role": Database["public"]['Enums']["app_role"] }; Returns: string
+                           },
+"admin_team":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"full_name": string,"last_sign_in_at": string,"roles": (string)[],"user_id": string
+            }[]
                            },
 "begin_payment_event":
 { Args: { "p_event_id": string,"p_event_type": string,"p_payload": Json,"p_provider": string }; Returns: string

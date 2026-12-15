@@ -45,7 +45,9 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | `/admin/coupons` (staff read), `/admin/coupons/new`, `/admin/coupons/[id]` (admin only) | P5.5 |
 | `/admin/orders` (`?view=to_fulfil\|in_transit\|delivered\|returns\|refunds\|unpaid`, `?q=`), `/admin/orders/[id]` (next step, cancel, tracking, returns, refunds for admins) | P5.6 |
 | `/admin/customers` (`?q=`), `/admin/customers/[id]` | P5.6 |
-| `/admin/content` | P5.7 |
+| `/admin/content`, `/admin/content/[key]` (admins: announcement, hero, brand story, editorial, Instagram, six pages) | P5.7 |
+| `/admin/settings` (admins: GST, shipping, return window, team) | P5.7 |
+| `/admin/audit` (admins; `?kind=`, `?q=`, `?page=`) | P5.7 |
 | `/admin/support` | P6.4 |
 
 ## API route handlers

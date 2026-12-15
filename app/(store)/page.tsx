@@ -10,21 +10,19 @@ import {
   SocialGallery,
 } from "@/components/home/sections";
 import { listCategories, listCollections, listProducts } from "@/database/catalogue";
-import {
-  brandStory,
-  editorial,
-  hero,
-  siteConfig,
-  socialGallery,
-} from "@/features/content/site-content";
+import { getContent } from "@/database/content";
 
 export default async function HomePage() {
-  const [collections, categories, newArrivals, bestSellers, featured] = await Promise.all([
+  const [collections, categories, newArrivals, bestSellers, featured, hero, brandStory, editorial, social] = await Promise.all([
     listCollections(),
     listCategories(),
     listProducts({ flag: "new", sort: "newest", pageSize: 8 }),
     listProducts({ flag: "best", sort: "best-selling", pageSize: 4 }),
     listProducts({ flag: "featured", sort: "recommended", pageSize: 4 }),
+    getContent("hero"),
+    getContent("brand_story"),
+    getContent("editorial"),
+    getContent("social"),
   ]);
   const featuredCollection = collections[0];
 
@@ -54,7 +52,7 @@ export default async function HomePage() {
         href="/collections/all"
         products={featured.items}
       />
-      <SocialGallery images={socialGallery} handle={siteConfig.instagramHandle} url={siteConfig.instagramUrl} />
+      {social.images.length ? <SocialGallery images={social.images} handle={social.instagramHandle} url={social.instagramUrl} /> : null}
       <NewsletterSection />
     </>
   );

@@ -4,17 +4,19 @@ import Link from "next/link";
 import { SplitReveal } from "@/components/motion/split-reveal";
 import { FadeIn } from "@/components/motion/fade-in";
 import { buttonClass } from "@/components/ui/button";
-import type { hero as HeroContent } from "@/features/content/site-content";
+import type { ContentOf } from "@/features/content/schema";
+import { mediaUrl } from "@/lib/media";
 import { HeroMedia } from "./hero-media";
 
-export function Hero({ content }: { content: typeof HeroContent }) {
-  const common = { alt: content.image.alt, sizes: "100vw", preload: true };
+export function Hero({ content }: { content: ContentOf<"hero"> }) {
+  const common = { sizes: "100vw", preload: true };
+  const source = (i: ContentOf<"hero">["desktop"]) => ({ src: mediaUrl(i.path), width: i.width, height: i.height, alt: i.alt });
   const {
     props: { srcSet: desktop },
-  } = getImageProps({ ...common, ...content.image.desktop });
+  } = getImageProps({ ...common, ...source(content.desktop) });
   const {
     props: { srcSet: mobile, ...rest },
-  } = getImageProps({ ...common, ...content.image.mobile });
+  } = getImageProps({ ...common, ...source(content.mobile) });
 
   return (
     <section
@@ -26,7 +28,7 @@ export function Hero({ content }: { content: typeof HeroContent }) {
           <source media="(min-width: 768px)" srcSet={desktop} />
           <source srcSet={mobile} />
           {/* Plain <img> on purpose: art direction via getImageProps (Next docs). */}
-          <img {...rest} alt={content.image.alt} className="h-full w-full object-cover" />
+          <img {...rest} alt={content.mobile.alt} className="h-full w-full object-cover" />
         </picture>
       </HeroMedia>
       {/* Scrims keep light text readable on any photograph. */}
@@ -52,12 +54,11 @@ export function Hero({ content }: { content: typeof HeroContent }) {
               <Link href={content.primaryCta.href} className={buttonClass("inverse")}>
                 {content.primaryCta.label}
               </Link>
-              <Link
-                href={content.secondaryCta.href}
-                className={buttonClass("inverse-outline")}
-              >
-                {content.secondaryCta.label}
-              </Link>
+              {content.secondaryCta ? (
+                <Link href={content.secondaryCta.href} className={buttonClass("inverse-outline")}>
+                  {content.secondaryCta.label}
+                </Link>
+              ) : null}
             </div>
           </FadeIn>
         </div>

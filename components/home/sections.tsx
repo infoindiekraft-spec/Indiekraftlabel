@@ -6,11 +6,8 @@ import { ProductCard } from "@/components/product/product-card";
 import { buttonClass } from "@/components/ui/button";
 import { Container, Eyebrow, SampleBadge } from "@/components/ui/container";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
-import type {
-  brandStory as BrandStoryContent,
-  editorial as EditorialContent,
-  socialGallery as SocialContent,
-} from "@/features/content/site-content";
+import type { ContentOf } from "@/features/content/schema";
+import { mediaUrl } from "@/lib/media";
 import { NewsletterForm } from "@/features/newsletter/newsletter-form";
 import type { Category, Collection, Product } from "@/types/catalogue";
 
@@ -150,13 +147,13 @@ export function ProductGrid({
   );
 }
 
-export function BrandStory({ content }: { content: typeof BrandStoryContent }) {
+export function BrandStory({ content }: { content: ContentOf<"brand_story"> }) {
   return (
     <ScrollReveal as="section" className="bg-paper-2 py-24 md:py-40">
       <Container className="grid grid-cols-1 gap-12 md:grid-cols-12 md:items-center">
         <div className="relative aspect-[4/5] overflow-hidden md:col-span-5" data-reveal>
           <div data-parallax="12" className="absolute -inset-y-[8%] inset-x-0">
-            <Image src={content.image.src} alt={content.image.alt} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
+            <Image src={mediaUrl(content.image.path)} alt={content.image.alt} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
           </div>
         </div>
         <div className="md:col-span-6 md:col-start-7">
@@ -164,31 +161,33 @@ export function BrandStory({ content }: { content: typeof BrandStoryContent }) {
             <Eyebrow>{content.eyebrow}</Eyebrow>
             <h2 className="mt-4 font-display text-display-l">{content.title}</h2>
           </div>
-          {content.body.map((para) => (
-            <p key={para} data-reveal className="mt-6 max-w-lg text-lg text-ink-2">
+          {content.body.map((para, i) => (
+            <p key={i} data-reveal className="mt-6 max-w-lg text-lg text-ink-2">
               {para}
             </p>
           ))}
-          <div data-reveal className="mt-10">
-            <Link href={content.cta.href} className={buttonClass("ghost")}>
-              {content.cta.label} <ArrowRight size={14} aria-hidden />
-            </Link>
-          </div>
+          {content.cta ? (
+            <div data-reveal className="mt-10">
+              <Link href={content.cta.href} className={buttonClass("ghost")}>
+                {content.cta.label} <ArrowRight size={14} aria-hidden />
+              </Link>
+            </div>
+          ) : null}
         </div>
       </Container>
     </ScrollReveal>
   );
 }
 
-export function EditorialCampaign({ content }: { content: typeof EditorialContent }) {
-  const [tall, wide] = content.images;
+export function EditorialCampaign({ content }: { content: ContentOf<"editorial"> }) {
+  const { tall, wide } = content;
   return (
     <ScrollReveal as="section" className="py-24 md:py-40">
       <Container className="grid grid-cols-1 gap-6 md:grid-cols-12">
         <div className="md:col-span-5 md:row-span-2">
           <div data-reveal className="relative aspect-[4/5] overflow-hidden bg-paper-2">
             <div data-parallax="14" className="absolute -inset-y-[8%] inset-x-0">
-              <Image src={tall.src} alt={tall.alt} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
+              <Image src={mediaUrl(tall.path)} alt={tall.alt} fill sizes="(min-width: 768px) 42vw, 100vw" className="object-cover" />
             </div>
           </div>
         </div>
@@ -200,16 +199,18 @@ export function EditorialCampaign({ content }: { content: typeof EditorialConten
           <p data-reveal className="mt-6 max-w-md text-ink-2">
             {content.body}
           </p>
-          <div data-reveal className="mt-8">
-            <Link href={content.cta.href} className={buttonClass("primary")}>
-              {content.cta.label}
-            </Link>
-          </div>
+          {content.cta ? (
+            <div data-reveal className="mt-8">
+              <Link href={content.cta.href} className={buttonClass("primary")}>
+                {content.cta.label}
+              </Link>
+            </div>
+          ) : null}
         </div>
         <div className="md:col-span-6 md:col-start-7 md:self-end">
           <div data-reveal className="relative aspect-[16/11] overflow-hidden bg-paper-2">
             <div data-parallax="8" className="absolute -inset-y-[6%] inset-x-0">
-              <Image src={wide.src} alt={wide.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Image src={mediaUrl(wide.path)} alt={wide.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
             </div>
           </div>
         </div>
@@ -257,7 +258,7 @@ export function SocialGallery({
   handle,
   url,
 }: {
-  images: typeof SocialContent;
+  images: ContentOf<"social">["images"];
   handle: string;
   url: string;
 }) {
@@ -267,7 +268,7 @@ export function SocialGallery({
         <SectionHeading eyebrow="Follow along" title={handle} href={url} linkLabel="Instagram" />
         <ul className="grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3">
           {images.map((img) => (
-            <li key={img.src} data-reveal>
+            <li key={img.path} data-reveal>
               <a
                 href={url}
                 target="_blank"
@@ -275,7 +276,7 @@ export function SocialGallery({
                 className="group relative block aspect-square overflow-hidden bg-paper-2"
                 aria-label={`${img.alt}, opens Instagram`}
               >
-                <Image src={img.src} alt="" fill sizes="(min-width: 768px) 16vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                <Image src={mediaUrl(img.path)} alt="" fill sizes="(min-width: 768px) 16vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 flex items-center justify-center bg-ink/0 text-paper opacity-0 transition-all duration-300 group-hover:bg-ink/30 group-hover:opacity-100">
                   <InstagramIcon size={22} />
                 </span>

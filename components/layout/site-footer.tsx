@@ -1,8 +1,8 @@
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import Link from "next/link";
-import { footerLinks, siteConfig } from "@/features/content/site-content";
+import { footerLinks } from "@/features/content/site-content";
 
-export function SiteFooter() {
+export function SiteFooter({ instagram }: { instagram: { url: string; handle: string } }) {
   return (
     <footer className="mt-auto border-t border-line bg-paper">
       <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
@@ -12,8 +12,8 @@ export function SiteFooter() {
           </p>
           <p className="mt-6 max-w-sm text-sm text-ink-2">
             Follow{" "}
-            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
-              {siteConfig.instagramHandle}
+            <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
+              {instagram.handle}
             </a>{" "}
             for new collections and editorials.
           </p>
@@ -38,13 +38,13 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 border-t border-line px-gutter py-6 text-xs text-ink-2 sm:flex-row sm:items-center sm:justify-between">
         <p>© Indiekraft</p>
         <a
-          href={siteConfig.instagramUrl}
+          href={instagram.url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 hover:text-ink"
         >
           <InstagramIcon size={16} />
-          {siteConfig.instagramHandle}
+          {instagram.handle}
         </a>
       </div>
     </footer>

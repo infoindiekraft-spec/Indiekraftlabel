@@ -1,6 +1,5 @@
-import { StoreChrome } from "@/components/layout/store-chrome";
-import { catalogueHasSamples } from "@/database/catalogue";
+import { StoreFrame } from "@/components/layout/store-frame";
 
-export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  return <StoreChrome sampleNotice={await catalogueHasSamples()}>{children}</StoreChrome>;
+export default function StoreLayout({ children }: LayoutProps<"/">) {
+  return <StoreFrame>{children}</StoreFrame>;
 }

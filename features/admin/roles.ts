@@ -21,6 +21,9 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: "/admin/collections", label: "Collections", role: "staff" },
   { href: "/admin/inventory", label: "Inventory", role: "staff" },
   { href: "/admin/coupons", label: "Coupons", role: "staff" },
+  { href: "/admin/content", label: "Content", role: "admin" },
+  { href: "/admin/settings", label: "Settings", role: "admin" },
+  { href: "/admin/audit", label: "Audit log", role: "admin" },
 ];
 
 /** admin can do everything staff can. */

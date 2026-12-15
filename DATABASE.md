@@ -308,6 +308,17 @@ applied to the cart and, in P4.5, to orders.
   `admin_customers(search, user_id, limit, offset)` (definer, staff) lists accounts with role,
   order count, spend (paid orders less processed refunds) and last order.
 
+- Content, settings and roles (P5.7): `site_content` rows (one per block key, `data` checked by
+  `features/content/schema.ts` on save and read, at most 100 kB) are logged by
+  `audit_site_content` (`content.create/update/delete`, entity `content`, id = key, changed
+  top-level fields as `[old, new]`). `audit_store_settings` logs `settings.update` (changed
+  columns). `audit_user_role` logs `role.grant` / `role.revoke` (entity `user`, with role and
+  email), whoever makes the change. `admin_team()` (definer, admins) lists everyone with a role.
+  `admin_set_role(email, role, grant)` (definer, admins) refuses `not_found`, `own_admin`,
+  `last_admin`. `admin_audit_log(entity, search, limit, offset)` (definer, admins) returns
+  entries newest first with the actor's email; search covers action, entity id, actor email and
+  details.
+
 ## Order status machine (P4.8)
 
 - `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal
