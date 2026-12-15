@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-14 by Claude Code cloud session
 Current phase: 3 — Database and auth
-Next task: P3.3 — RLS policies plus RLS tests
+Next task: P3.4 — Auth flows
 Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo setup, commits, push. Repo: https://github.com/infoindiekraft-spec/Indiekraftlabel (connected and pushed 2026-12-14). 2026-12-14: owner approved Phase 2 batch (P2.1 to P2.6) with commits and pushes to `main`. Owner instruction: work in the GitHub repo checkout, not a separate local copy; push after every task. 2026-12-15: owner approved Phase 3 batch (P3.1 to P3.6) with commits and pushes to `main`. Ask again before Phase 4.
 
 ## Phase status
@@ -35,7 +35,7 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P2.6 | Search, static/policy pages, cart drawer UI, responsive pass | done | /search, /cart, /about, /contact, /faq and 4 policy pages (DRAFT — OWNER/LEGAL REVIEW REQUIRED; every unknown commitment marked [To be confirmed by Indiekraft]); branded 404 for unmatched URLs (StoreChrome). Responsive sweep: 17 routes × 320/390/768/1024/1440, no overflow, no console errors, 28 internal links none dead |
 | P3.1 | Supabase setup, env config, clients | done | Supabase CLI 3.6 local stack in Docker; typed env validation; browser/server/admin clients via @supabase/ssr; Next 16 proxy for session refresh |
 | P3.2 | Migrations for all tables, indexes, triggers | done | 5 migrations; RLS on (deny-all) at creation; order status machine in a trigger; pgTAP schema tests; generated `types/database.ts`; `db:*` npm scripts |
-| P3.3 | RLS policies plus RLS tests | todo | |
+| P3.3 | RLS policies plus RLS tests | done | Policies on every table (rate_limits: service role only); customers own rows only; staff vs admin split; orders/payments/tickets written only by server; stock exposed via `get_variant_availability()`; 41 pgTAP RLS tests |
 | P3.4 | Auth flows | todo | |
 | P3.5 | Account pages | todo | |
 | P3.6 | Catalogue queries wired to storefront; dev seed data | todo | |
@@ -104,6 +104,7 @@ None.
 | 2026-12-15 | `npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,supavisor,postgres-meta` | Local stack up (Postgres 54322, API 54321, Mailpit 54324). First default start had image pulls refused by the network proxy for unused services; excluded them |
 | 2026-12-15 | P3.1: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, `curl` on built app with proxy and `.env.local` pointing at local stack | All pass: 28 unit (3 new env tests); build lists `Proxy (Middleware)`; `/` and a product page answer 200 |
 | 2026-12-15 | P3.2: `npm run db:reset`, `npm run db:lint`, `npm run db:test`, `npm run typecheck`, `npm run lint` | Migrations apply cleanly; linter: no schema errors; pgTAP 19/19 pass. `supabase test db` image pull from ghcr blob host was refused by the proxy; the CLI fell back to Docker Hub and ran |
+| 2026-12-15 | P3.3: `npm run db:reset`, `npm run db:lint`, `npm run db:test`; anon REST requests to inventory/orders/coupons/rate_limits | Lint clean; pgTAP 60/60 (19 schema + 41 RLS). First run: plan count off by one, and the staff inventory check used `lives_ok`, which would also pass on a silently filtered update; changed to assert a returned row. Anon REST returns `[]` for protected tables |
 
 ## Decisions (defaults chosen)
 - Next.js 16.5.1 with the scaffold defaults `cacheComponents` and `partialPrefetching` on; caching via `"use cache"` + `cacheTag` (Next docs bundled in node_modules/next/dist/docs).
@@ -127,6 +128,7 @@ None.
 - Supabase is optional at runtime: with no keys the store still runs on the sample catalogue, and features that need Supabase say so instead of failing. Env validated with Zod in `lib/env.public.ts` and `lib/env.server.ts` (`server-only`).
 - Clients in `lib/supabase/`: browser (anon key), server (anon key + cookies, RLS applies), admin (service role, server-only), and `proxy.ts` (Next 16 proxy, formerly middleware) refreshing the session via `getClaims()`.
 - Schema details beyond the Phase 1 draft are listed in DATABASE.md ("Additions made while writing the migrations"). Order status transitions are enforced in a trigger so no writer, including the service role, can skip states.
+- RLS roles: staff manage catalogue, inventory, orders, fulfilment, returns, support; admins additionally manage roles, coupons, site content, newsletter and read audit/payment event logs. Customers never insert or update orders, payments, tickets or AI logs directly; server code does that with the service role after validation. Raw stock counts are staff-only; the storefront reads availability through `get_variant_availability()`.
 - Database tests use pgTAP via `supabase test db` (official Supabase tooling).
 - Started as a local git repo, then moved to the owner's GitHub repo infoindiekraft-spec/Indiekraftlabel once access worked; history kept, branch `main`.
 

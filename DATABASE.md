@@ -144,7 +144,7 @@ erDiagram
   changes for every writer, including the service role; `log_order_status()` writes
   `order_status_history`.
 - `rate_limit_hit(key, window_seconds, max)`: atomic fixed-window counter (service role only).
-- View `variant_availability` (security invoker): `greatest(on_hand - reserved, 0)` per variant.
+- `get_variant_availability(product_ids)` (P3.3, security definer): `greatest(on_hand - reserved, 0)` per active variant of active products; raw stock counts stay staff-only.
 
 ### Order status transitions
 

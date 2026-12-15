@@ -109,12 +109,6 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "product_variants"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cart_items_variant_id_fkey"
-      columns: ["variant_id"]
-isOneToOne: false
-      referencedRelation: "variant_availability"
-      referencedColumns: ["variant_id"]
     }
                   ]
                 },"carts": {
@@ -249,12 +243,6 @@ isOneToOne: true
 isOneToOne: true
       referencedRelation: "product_variants"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "inventory_variant_id_fkey"
-      columns: ["variant_id"]
-isOneToOne: true
-      referencedRelation: "variant_availability"
-      referencedColumns: ["variant_id"]
     }
                   ]
                 },"newsletter_subscribers": {
@@ -301,12 +289,6 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "product_variants"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "order_items_variant_id_fkey"
-      columns: ["variant_id"]
-isOneToOne: false
-      referencedRelation: "variant_availability"
-      referencedColumns: ["variant_id"]
     }
                   ]
                 },"order_status_history": {
@@ -674,24 +656,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "variant_availability": {
-                  Row: {
-                    "available": number | null,"product_id": string,"variant_id": string
-                  }
-                  ComputedFields: never
-                  Relationships: [
-                    {
-      foreignKeyName: "product_variants_product_id_fkey"
-      columns: ["product_id"]
-isOneToOne: false
-      referencedRelation: "products"
-      referencedColumns: ["id"]
-    }
-                  ]
-                }
+            [_ in never]: never
           }
           Functions: {
-            "has_role":
+            "get_variant_availability":
+{ Args: { "p_product_ids": (string)[] }; Returns: {
+              "available": number,"product_id": string,"variant_id": string
+            }[]
+                           },
+"has_role":
 { Args: { "check_role": Database["public"]['Enums']["app_role"] }; Returns: boolean
                            },
 "immutable_array_to_string":
