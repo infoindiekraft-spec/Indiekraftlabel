@@ -3,7 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
+import { RESERVATION_EXPIRED_REASON } from "@/database/orders";
 import { loadAccessibleOrder } from "@/features/orders/load";
+import { OrderProgress } from "@/features/orders/order-progress";
+import { orderOutcome } from "@/features/orders/outcome";
 import { OrderSummary } from "@/features/orders/order-summary";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
@@ -22,8 +25,8 @@ async function Success({ searchParams }: { searchParams: PageProps<"/order-succe
       </p>
     );
   }
-  // Unpaid, cancelled or refunded-after-cancellation orders belong on the failed page.
-  if (["pending_payment", "payment_failed", "cancelled", "refund_initiated", "refunded"].includes(order.status)) {
+  // Unpaid and cancelled orders belong on the failed page.
+  if (orderOutcome(order, RESERVATION_EXPIRED_REASON).kind !== "paid") {
     redirect(`/order-failed?order=${encodeURIComponent(order.order_number)}`);
   }
   return (
@@ -32,6 +35,15 @@ async function Success({ searchParams }: { searchParams: PageProps<"/order-succe
         Thank you. Order <span className="font-medium">{order.order_number}</span> is confirmed and paid.
       </p>
       <p className="mt-2 text-ink-2">Contact email: {order.email}</p>
+      <div className="mt-8 max-w-xl">
+        <OrderProgress status={order.status} />
+      </div>
+      {order.user_id ? null : (
+        <p className="mt-6 max-w-xl text-sm text-ink-2">
+          You checked out as a guest, so this page opens only in this browser. Keep your order number,{" "}
+          {order.order_number}, and quote it if you contact us.
+        </p>
+      )}
       <div className="mt-10">
         <OrderSummary order={order} />
       </div>
@@ -43,6 +55,9 @@ async function Success({ searchParams }: { searchParams: PageProps<"/order-succe
         ) : null}
         <Link href="/collections/all" className="underline underline-offset-4">
           Continue shopping
+        </Link>
+        <Link href="/contact" className="underline underline-offset-4">
+          Questions about this order?
         </Link>
       </div>
     </>

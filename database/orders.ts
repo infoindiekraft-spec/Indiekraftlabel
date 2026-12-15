@@ -1,5 +1,7 @@
 import "server-only";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { getServerSupabase } from "@/lib/supabase/server";
+import type { OrderStatus } from "@/lib/order-status";
 import type { Json } from "@/types/database";
 
 /*
@@ -67,6 +69,9 @@ const REFUSALS = /^(empty_cart|unavailable|price_changed|insufficient_stock|tota
 
 export const RESERVATION_MINUTES = 30;
 
+/** cancellation_reason written by release_expired_reservations (supabase/migrations/…_checkout.sql). */
+export const RESERVATION_EXPIRED_REASON = "Payment not completed in time";
+
 export async function createOrder(order: NewOrder): Promise<{ orderId: string; orderNumber: string; created: boolean }> {
   const { data, error } = await getAdminSupabase()
     .rpc("create_order", {
@@ -109,7 +114,7 @@ export async function getOrderView(orderNumber: string) {
   const { data, error } = await getAdminSupabase()
     .from("orders")
     .select(
-      "id, order_number, user_id, email, status, payment_status, access_token_hash, reservation_expires_at, created_at, shipping_address, subtotal_paise, discount_paise, shipping_paise, tax_paise, total_paise, tax_inclusive, coupon_code, order_items (id, product_name, product_slug, size, colour, quantity, line_total_paise)",
+      "id, order_number, user_id, email, status, payment_status, access_token_hash, reservation_expires_at, created_at, shipping_address, subtotal_paise, discount_paise, shipping_paise, tax_paise, total_paise, tax_inclusive, coupon_code, cancellation_reason, order_items (id, product_name, product_slug, size, colour, quantity, line_total_paise), order_status_history (to_status)",
     )
     .eq("order_number", orderNumber)
     .maybeSingle();
@@ -118,3 +123,36 @@ export async function getOrderView(orderNumber: string) {
 }
 
 export type OrderView = NonNullable<Awaited<ReturnType<typeof getOrderView>>>;
+
+export type TransitionErrorCode = "forbidden" | "not_found" | "payment_managed" | "transition_not_allowed" | "reason_required";
+
+/** A refusal from transition_order_status. */
+export class TransitionRefusedError extends Error {
+  constructor(readonly code: TransitionErrorCode) {
+    super(code);
+  }
+}
+
+const TRANSITION_REFUSALS = /^(forbidden|not_found|payment_managed|transition_not_allowed|reason_required)$/;
+
+/**
+ * Moves an order to a fulfilment, return or cancellation status as the signed-in staff
+ * member, so the history records who did it. Payment states are refused (they belong to
+ * the payment functions); cancelling needs a reason and puts the stock back.
+ */
+export async function transitionOrderStatus(orderId: string, status: OrderStatus, note?: string): Promise<OrderStatus> {
+  const db = await getServerSupabase();
+  if (!db) throw new Error("Supabase is not configured");
+  const { data, error } = await db.rpc("transition_order_status", {
+    p_order_id: orderId,
+    p_status: status,
+    ...(note ? { p_note: note } : {}),
+  });
+  if (error) {
+    if (error.code === "P0001" && TRANSITION_REFUSALS.test(error.message)) {
+      throw new TransitionRefusedError(error.message as TransitionErrorCode);
+    }
+    throw new Error(`transition order: ${error.code ?? ""} ${error.message}`.trim());
+  }
+  return data;
+}

@@ -772,6 +772,9 @@ isOneToOne: false
 { Args: { "p_categories"?: (string)[],"p_collection"?: string,"p_colours"?: (string)[],"p_flag"?: string,"p_in_stock_only"?: boolean,"p_limit"?: number,"p_max_price"?: number,"p_min_price"?: number,"p_offset"?: number,"p_search"?: string,"p_sizes"?: (string)[],"p_sort"?: string }; Returns: {
               "id": string,"total": number
             }[]
+                           },
+"transition_order_status":
+{ Args: { "p_note"?: string,"p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Database["public"]['Enums']["order_status"]
                            }
           }
           Enums: {

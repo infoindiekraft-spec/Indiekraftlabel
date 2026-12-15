@@ -241,6 +241,18 @@ All `security definer`, callable only by the service role.
 Tax and shipping arithmetic lives in `features/cart/totals.ts` (pure, unit-tested) and is
 applied to the cart and, in P4.5, to orders.
 
-## Business functions still to come (Phase 4)
+## Order status machine (P4.8)
 
-- `transition_order_status(order_id, new_status, note)`: admin-facing wrapper over the trigger-enforced transitions.
+- `order_transition_allowed(from, to)` and the `orders_status_transition` trigger reject illegal
+  moves from anyone. `lib/order-status.ts` (`ORDER_TRANSITIONS`) mirrors them; a parity test
+  compares every pair.
+- `transition_order_status(order_id, status, note)`: staff (or the service role) only. Moves an
+  order through fulfilment (`processing`, `packed`, `shipped`, `out_for_delivery`, `delivered`),
+  returns (`return_requested`, `returned`) and `cancelled`. Payment states (`pending_payment`,
+  `payment_failed`, `confirmed`, `refund_initiated`, `refunded`) are refused with
+  `payment_managed`. Cancelling needs a reason; it releases a reservation, or puts committed
+  stock back on the shelf and takes it off `sales_count`. Other refusals: `forbidden`,
+  `not_found`, `transition_not_allowed`, `reason_required`. Repeating the current status is a
+  no-op.
+- `order_status_history.note` holds the reason passed for that move (via the transaction
+  setting `indiekraft.status_note`); `changed_by` is the signed-in staff member.

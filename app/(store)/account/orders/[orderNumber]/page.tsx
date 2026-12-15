@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { getOrderByNumber } from "@/database/account";
 import { requireUser } from "@/features/auth/session";
+import { OrderProgress } from "@/features/orders/order-progress";
 import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
 import { AccountHeading, dateFormat, Skeleton, StatusPill } from "../../ui";
@@ -32,6 +33,9 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
       />
       <div className="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="items-heading">
+          <div className="mb-8 max-w-xl">
+            <OrderProgress status={order.status} />
+          </div>
           <h2 id="items-heading" className="sr-only">Items</h2>
           <ul className="divide-y divide-line border-y border-line">
             {order.order_items.map((item) => (

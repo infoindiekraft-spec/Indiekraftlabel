@@ -1,22 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Container } from "@/components/ui/container";
+import { RESERVATION_EXPIRED_REASON } from "@/database/orders";
 import { RetryPayment } from "@/features/checkout/retry-payment";
 import { loadAccessibleOrder } from "@/features/orders/load";
+import { orderOutcome } from "@/features/orders/outcome";
 import { OrderSummary } from "@/features/orders/order-summary";
 
-export const metadata: Metadata = { title: "Payment not completed", robots: { index: false } };
+export const metadata: Metadata = { title: "Order not completed", robots: { index: false } };
 
-const UNPAID = new Set(["pending_payment", "payment_failed"]);
-// Unpaid orders that were cancelled; a late payment on one is refunded.
-const CANCELLED = new Set(["cancelled", "refund_initiated", "refunded"]);
-const REFUND_NOTE: Partial<Record<string, string>> = {
-  captured: "A payment for it arrived late. It will be refunded in full to the original payment method.",
-  refund_pending: "A payment for it arrived late. A full refund to the original payment method has been started; banks usually take 5–7 working days.",
-  refunded: "A payment for it arrived late and has been refunded in full to the original payment method.",
-};
+function Heading({ children }: { children: ReactNode }) {
+  return <h1 className="font-display text-display-l">{children}</h1>;
+}
 
 const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
@@ -25,29 +22,45 @@ async function Failed({ searchParams }: { searchParams: PageProps<"/order-failed
   const order = await loadAccessibleOrder(number);
   if (!order) {
     return (
-      <p className="mt-6 max-w-xl text-ink-2">
-        We couldn&apos;t find that order in this browser.{" "}
-        <Link href="/cart" className="text-ink underline underline-offset-4">
-          Go to your cart
-        </Link>
-        .
-      </p>
+      <>
+        <Heading>Payment not completed</Heading>
+        <p className="mt-6 max-w-xl text-ink-2">
+          We couldn&apos;t find that order in this browser.{" "}
+          <Link href="/cart" className="text-ink underline underline-offset-4">
+            Go to your cart
+          </Link>
+          .
+        </p>
+      </>
     );
   }
-  if (!UNPAID.has(order.status) && !CANCELLED.has(order.status)) {
+  const outcome = orderOutcome(order, RESERVATION_EXPIRED_REASON);
+  if (outcome.kind === "paid") {
     redirect(`/order-success?order=${encodeURIComponent(order.order_number)}`);
   }
-
-  if (CANCELLED.has(order.status)) {
+  if (outcome.kind !== "unpaid") {
+    const sentence =
+      outcome.kind === "expired"
+        ? `Order ${order.order_number} was cancelled because it wasn't paid in time.`
+        : outcome.kind === "cancelled_unpaid"
+          ? `Order ${order.order_number} was cancelled before it was paid.`
+          : `Order ${order.order_number} has been cancelled.`;
     return (
       <>
+        <Heading>{outcome.kind === "expired" ? "Payment not completed" : "Order cancelled"}</Heading>
         <p className="mt-4 text-lg" role="status">
-          Order {order.order_number} was cancelled because it wasn&apos;t paid in time.
+          {sentence}
         </p>
-        <p className="mt-2 text-ink-2">{REFUND_NOTE[order.payment_status] ?? "No money was taken."}</p>
-        <Link href="/cart" className="mt-8 inline-block underline underline-offset-4">
-          Your cart is still saved. Check out again
-        </Link>
+        <p className="mt-2 text-ink-2">{outcome.money}</p>
+        {outcome.kind === "cancelled_paid" ? (
+          <p className="mt-2 text-ink-2">
+            Questions? <Link href="/contact" className="text-ink underline underline-offset-4">Contact us</Link> and mention {order.order_number}.
+          </p>
+        ) : (
+          <Link href="/cart" className="mt-8 inline-block underline underline-offset-4">
+            Your cart is still saved. Check out again
+          </Link>
+        )}
       </>
     );
   }
@@ -55,6 +68,7 @@ async function Failed({ searchParams }: { searchParams: PageProps<"/order-failed
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div>
+        <Heading>Payment not completed</Heading>
         <p className="mt-4 text-lg" role="status">
           Payment for order {order.order_number} was not completed.
         </p>
@@ -81,8 +95,7 @@ async function Failed({ searchParams }: { searchParams: PageProps<"/order-failed
 export default function OrderFailedPage({ searchParams }: PageProps<"/order-failed">) {
   return (
     <Container className="py-10 md:py-16">
-      <h1 className="font-display text-display-l">Payment not completed</h1>
-      <Suspense fallback={<div className="mt-8 h-64 animate-pulse bg-paper-2" aria-busy="true" />}>
+      <Suspense fallback={<div className="h-80 animate-pulse bg-paper-2" aria-busy="true" />}>
         <Failed searchParams={searchParams} />
       </Suspense>
     </Container>
