@@ -22,8 +22,12 @@ import type { Product } from "@/types/catalogue";
  */
 export const instant = false;
 
+/** Next.js needs at least one entry; before the first product exists this one shows not found. */
+const NO_PRODUCTS_YET = "no-products-yet";
+
 export async function generateStaticParams() {
-  return (await listProductSlugs()).map((slug) => ({ slug }));
+  const slugs = await listProductSlugs();
+  return (slugs.length ? slugs : [NO_PRODUCTS_YET]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
