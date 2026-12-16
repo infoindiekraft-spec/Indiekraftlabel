@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { Drawer } from "@/components/ui/drawer";
-import { ChatComposer, ChatIntro, ChatNotice, ChatText, UserBubble, useChat, useScrollToEnd, type ChatMessage } from "@/features/ai/chat-ui";
+import { ChatComposer, ChatIntro, ChatNotice, ChatPending, ChatText, UserBubble, useChat, useScrollToEnd, type ChatMessage } from "@/features/ai/chat-ui";
 import { stylistPage } from "@/features/stylist/stylist-chat";
 import { formatINR } from "@/lib/money";
 import { askHelp } from "./actions";
@@ -83,13 +83,9 @@ export function HelpChat({ withStylist }: { withStylist: boolean }) {
             pending={chat.pending}
           />
           {chat.messages.map((m) => (
-            <HelpMessage key={m.id} message={m} onNavigate={close} />
+            <HelpMessage key={m.id} message={m} onNavigate={close} onRetry={m.role === "notice" && m.retry ? () => chat.retry(m.id) : undefined} pending={chat.pending} />
           ))}
-          {chat.pending && (
-            <p className="text-sm text-ink-2" role="status">
-              <span className="animate-pulse">Checking…</span>
-            </p>
-          )}
+          {chat.pending && <ChatPending label="Checking…" slow={chat.slow} />}
           <div ref={end} />
         </div>
       </Drawer>
@@ -97,11 +93,11 @@ export function HelpChat({ withStylist }: { withStylist: boolean }) {
   );
 }
 
-function HelpMessage({ message, onNavigate }: { message: ChatMessage<HelpCard>; onNavigate: () => void }) {
+function HelpMessage({ message, onNavigate, onRetry, pending }: { onRetry?: () => void; pending: boolean; message: ChatMessage<HelpCard>; onNavigate: () => void }) {
   if (message.role === "user") return <UserBubble text={message.text} />;
   if (message.role === "notice") {
     return (
-      <ChatNotice text={message.text} fallback={message.fallback}>
+      <ChatNotice text={message.text} fallback={message.fallback} onRetry={onRetry} pending={pending}>
         You can reach the team on the{" "}
         <Link href="/contact" onClick={onNavigate} className="underline underline-offset-4">
           contact page

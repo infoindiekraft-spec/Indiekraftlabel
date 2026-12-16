@@ -16,4 +16,4 @@ export type HelpCard = HelpOrderCard | HelpTicketCard | HelpContactCard;
 
 export type HelpReply =
   | { ok: true; conversationId: string; reply: string; cards: HelpCard[]; mock: boolean }
-  | { ok: false; message: string; fallback: boolean };
+  | { ok: false; message: string; fallback: boolean; retry?: boolean };

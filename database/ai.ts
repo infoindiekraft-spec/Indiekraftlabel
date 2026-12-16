@@ -1,6 +1,6 @@
 import "server-only";
+import { tidyHistory, type TextTurn } from "@/features/ai/history";
 import { getAdminSupabase } from "@/lib/supabase/admin";
-import type { AiTurn } from "@/services/ai/types";
 
 /*
  * AI conversation storage. Service role only, after the server has worked out who the
@@ -33,7 +33,7 @@ export async function ensureConversation(kind: AiKind, owner: AiOwner, conversat
 }
 
 /** The last `limit` customer and assistant messages, oldest first, as plain text turns. */
-export async function loadHistory(conversationId: string, limit: number): Promise<AiTurn[]> {
+export async function loadHistory(conversationId: string, limit: number): Promise<TextTurn[]> {
   const { data, error } = await getAdminSupabase()
     .from("ai_messages")
     .select("role, content")
@@ -42,12 +42,9 @@ export async function loadHistory(conversationId: string, limit: number): Promis
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
-  const turns: AiTurn[] = data
-    .reverse()
-    .map((m) => (m.role === "user" ? { role: "user", text: m.content } : { role: "assistant", text: m.content, toolCalls: [] }));
-  // The provider expects the conversation to start with the customer.
-  while (turns.length && turns[0].role !== "user") turns.shift();
-  return turns;
+  return tidyHistory(
+    data.reverse().map((m) => (m.role === "user" ? { role: "user" as const, text: m.content } : { role: "assistant" as const, text: m.content, toolCalls: [] })),
+  );
 }
 
 export type AiMessageRow =

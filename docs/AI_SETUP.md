@@ -41,3 +41,41 @@ tools, and show a friendly fallback whenever the AI service is not configured or
 `AI_PROVIDER=mock` gives labelled `[TEST/MOCK]` replies that still use the real tools and
 data (ignored on a Vercel production deployment). Build and start with it set, e.g.
 `AI_PROVIDER=mock npm run build && npm run start`. Playwright sets it for its server.
+
+To see the fallbacks, put a test command in a message to the mock: `[mock:fail]` (the
+service is down), `[mock:timeout]`, `[mock:refuse]` (the model declines), `[mock:cutoff]`
+(the answer is cut off) or `[mock:slow]` (12 seconds, to see "Still working on it").
+
+## When something goes wrong
+
+| What happens | What the customer sees |
+|---|---|
+| No provider or no database | No assistant buttons at all |
+| Provider down, timeout, bad key, network | "The stylist / Help chat isn't available right now", other ways forward (browse and search; contact page and My orders) and **Try again** |
+| The browser loses the connection | "We couldn't reach the assistant…" and **Try again** (the question is not retyped or shown twice) |
+| No answer after 10 seconds | "Still working on it. This can take up to a minute." (the server gives up after 90 seconds) |
+| The model declines | A short reply saying what the assistant can help with |
+| The answer is cut off | A request to ask again in fewer words |
+| 8 messages in a minute | A request to wait a minute (no Try again) |
+| 150 messages in a day per person, or the store-wide daily limit | Today's limit reached, with the other ways forward |
+
+Provider messages, error details and customer text are never shown or logged; the server log
+records only which assistant failed and a reason such as `overloaded`. A question whose
+answer failed is joined to the next one, so the model sees each question once.
+
+## What the tests cover
+
+- Provider adapter (unit): request shape, tools, safety fallbacks, effort, stop reasons,
+  errors reduced to reasons without the provider's text, provider choice from env.
+- Tool loop (unit): input checks, unknown tools, safe and hidden tool errors, step limit,
+  refusals, cut-off answers, large results, mock labels and test commands, history tidying.
+- Chat flow (integration, local database): storage without tool data, history, ownership of
+  conversations, message checks, per-minute, daily and store-wide limits, outages, timeouts,
+  refusals and cut-offs, the question after a failure.
+- Stylist and Help tools (integration): real prices and stock, input checks, proposals only
+  for the cart; order access (owner, browser, proof in the chat), the same answer for
+  everyone else, guess limits, return eligibility, tickets.
+- Browser (both widths): stylist cards and add to cart, Help order checks and tickets, and
+  every fallback above for both assistants.
+- Not covered: answers from the real model. Run a short manual check after setting
+  `AI_API_KEY` (a product question, an order question as a guest, and a ticket).

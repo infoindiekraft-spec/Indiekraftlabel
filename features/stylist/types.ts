@@ -32,4 +32,4 @@ export type StylistPage = { type: "product" | "collection" | "search" | "other";
 
 export type StylistReply =
   | { ok: true; conversationId: string; reply: string; cards: StylistCard[]; mock: boolean }
-  | { ok: false; message: string; fallback: boolean };
+  | { ok: false; message: string; fallback: boolean; retry?: boolean };

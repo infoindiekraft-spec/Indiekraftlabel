@@ -2,6 +2,7 @@ import "server-only";
 import { appendMessages, ensureConversation, loadHistory, type AiKind, type AiMessageRow, type AiOwner } from "@/database/ai";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { getAiProvider, AiUnavailableError, type MockPlanner } from "@/services/ai";
+import { tidyHistory } from "./history";
 import { AI_LIMITS, allowAiMessage, checkMessage } from "./limits";
 import { runAssistant } from "./runner";
 import type { AiTool } from "./tools";
@@ -53,7 +54,7 @@ export async function chat<Ctx, Ui>(options: {
     const result = await runAssistant({
       provider,
       system: options.system,
-      history: [...history, { role: "user", text: message.text }],
+      history: tidyHistory([...history, { role: "user", text: message.text }]),
       tools: options.tools,
       ctx: typeof options.ctx === "function" ? (options.ctx as (id: string) => Ctx)(conversationId) : options.ctx,
       maxSteps: AI_LIMITS.maxSteps,

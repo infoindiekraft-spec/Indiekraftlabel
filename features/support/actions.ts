@@ -15,12 +15,12 @@ const input = z.object({
   conversationId: z.string().uuid().nullable().optional(),
 });
 
-const FAILURES: Record<ChatFailure, { message: string; fallback: boolean }> = {
+const FAILURES: Record<ChatFailure, { message: string; fallback: boolean; retry?: boolean }> = {
   empty: { message: "Type a question first.", fallback: false },
   too_long: { message: "Please keep your message under 1,000 characters.", fallback: false },
   slow_down: { message: "You're sending messages quickly. Please wait a minute and try again.", fallback: false },
   daily_limit: { message: "You've reached today's limit for the Help chat.", fallback: true },
-  unavailable: { message: "The Help chat isn't available right now.", fallback: true },
+  unavailable: { message: "The Help chat isn't available right now.", fallback: true, retry: true },
 };
 
 /** Each order and ticket once (latest wins); one contact card. */

@@ -21,12 +21,12 @@ const input = z.object({
     .optional(),
 });
 
-const FAILURES: Record<ChatFailure, { message: string; fallback: boolean }> = {
+const FAILURES: Record<ChatFailure, { message: string; fallback: boolean; retry?: boolean }> = {
   empty: { message: "Type a question first.", fallback: false },
   too_long: { message: "Please keep your message under 1,000 characters.", fallback: false },
   slow_down: { message: "You're sending messages quickly. Please wait a minute and try again.", fallback: false },
   daily_limit: { message: "You've reached today's limit for the stylist.", fallback: true },
-  unavailable: { message: "The stylist isn't available right now.", fallback: true },
+  unavailable: { message: "The stylist isn't available right now.", fallback: true, retry: true },
 };
 
 /** One message to the stylist. Server Actions check the request's origin (CSRF). */

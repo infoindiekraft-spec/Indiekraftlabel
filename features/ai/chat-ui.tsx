@@ -13,12 +13,16 @@ export const MAX_CHARS = 1000;
 
 export type ChatReply<Card> =
   | { ok: true; conversationId: string; reply: string; cards: Card[]; mock: boolean }
-  | { ok: false; message: string; fallback: boolean };
+  | { ok: false; message: string; fallback: boolean; retry?: boolean };
 
 export type ChatMessage<Card> =
   | { id: string; role: "user"; text: string }
   | { id: string; role: "assistant"; text: string; cards: Card[]; mock: boolean }
-  | { id: string; role: "notice"; text: string; fallback: boolean };
+  /** `retry` holds the question to send again when the problem may pass (outage, lost connection). */
+  | { id: string; role: "notice"; text: string; fallback: boolean; retry?: string };
+
+/** After this long without an answer the chat says it is still working. */
+export const SLOW_AFTER_MS = 10_000;
 
 type Saved<Card> = { conversationId: string | null; messages: ChatMessage<Card>[] };
 
@@ -28,7 +32,17 @@ const newId = () => Math.random().toString(36).slice(2);
 export function useChat<Card>(storageKey: string, ask: (input: { message: string; conversationId: string | null }) => Promise<ChatReply<Card>>) {
   const [saved, setSaved] = useState<Saved<Card>>({ conversationId: null, messages: [] });
   const [pending, startTransition] = useTransition();
+  const [slow, setSlow] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [pending]);
 
   useEffect(() => {
     try {
@@ -43,31 +57,45 @@ export function useChat<Card>(storageKey: string, ask: (input: { message: string
     } catch {}
   }, [saved, storageKey]);
 
-  function send(text: string) {
-    const message = text.trim();
-    if (!message || pending || message.length > MAX_CHARS) return false;
-    setSaved((s) => ({ ...s, messages: [...s.messages, { id: newId(), role: "user", text: message }] }));
+  function request(message: string) {
     startTransition(async () => {
       let reply: ChatReply<Card>;
       try {
         reply = await ask({ message, conversationId: saved.conversationId });
       } catch {
-        reply = { ok: false, message: "We couldn't reach the assistant. Check your connection and try again.", fallback: false };
+        reply = { ok: false, message: "We couldn't reach the assistant. Check your connection and try again.", fallback: false, retry: true };
       }
       setSaved((s) =>
         reply.ok
           ? { conversationId: reply.conversationId, messages: [...s.messages, { id: newId(), role: "assistant", text: reply.reply, cards: reply.cards, mock: reply.mock }] }
-          : { ...s, messages: [...s.messages, { id: newId(), role: "notice", text: reply.message, fallback: reply.fallback }] },
+          : { ...s, messages: [...s.messages, { id: newId(), role: "notice", text: reply.message, fallback: reply.fallback, ...(reply.retry ? { retry: message } : {}) }] },
       );
       input.current?.focus();
     });
+  }
+
+  function send(text: string) {
+    const message = text.trim();
+    if (!message || pending || message.length > MAX_CHARS) return false;
+    setSaved((s) => ({ ...s, messages: [...s.messages, { id: newId(), role: "user", text: message }] }));
+    request(message);
     return true;
+  }
+
+  /** Sends the question behind a notice again, replacing the notice (no second copy of the question). */
+  function retry(noticeId: string) {
+    const notice = saved.messages.find((m) => m.id === noticeId);
+    if (pending || !notice || notice.role !== "notice" || !notice.retry) return;
+    setSaved((s) => ({ ...s, messages: s.messages.filter((m) => m.id !== noticeId) }));
+    request(notice.retry);
   }
 
   return {
     messages: saved.messages,
     pending,
+    slow,
     send,
+    retry,
     reset: () => setSaved({ conversationId: null, messages: [] }),
     input,
     mock: saved.messages.some((m) => m.role === "assistant" && m.mock),
@@ -205,12 +233,27 @@ export function UserBubble({ text }: { text: string }) {
 }
 
 /** A problem notice; `fallback` adds the other ways to get what the customer wanted. */
-export function ChatNotice({ text, fallback, children }: { text: string; fallback: boolean; children: ReactNode }) {
+export function ChatNotice({ text, fallback, children, onRetry, pending }: { text: string; fallback: boolean; children: ReactNode; onRetry?: () => void; pending?: boolean }) {
   return (
     <div className="border border-line p-4 text-sm" role="alert">
       <p>{text}</p>
       {fallback && <p className="mt-2 text-ink-2">{children}</p>}
+      {onRetry && (
+        <button type="button" onClick={onRetry} disabled={pending} className="mt-3 inline-flex items-center gap-1 text-sm underline underline-offset-4 disabled:opacity-40">
+          <RotateCcw size={14} aria-hidden /> Try again
+        </button>
+      )}
     </div>
+  );
+}
+
+/** "Looking…" while waiting, and a reassurance once it takes a while. */
+export function ChatPending({ label, slow }: { label: string; slow: boolean }) {
+  return (
+    <p className="text-sm text-ink-2" role="status">
+      <span className="animate-pulse">{label}</span>
+      {slow && <span className="mt-1 block">Still working on it. This can take up to a minute.</span>}
+    </p>
   );
 }
 

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Price } from "@/components/product/price";
 import { SampleBadge } from "@/components/ui/container";
 import { Drawer } from "@/components/ui/drawer";
-import { ChatComposer, ChatIntro, ChatNotice, ChatText, UserBubble, useChat, useScrollToEnd, type ChatMessage } from "@/features/ai/chat-ui";
+import { ChatComposer, ChatIntro, ChatNotice, ChatPending, ChatText, UserBubble, useChat, useScrollToEnd, type ChatMessage } from "@/features/ai/chat-ui";
 import { cartActions } from "@/features/cart/cart-store";
 import { formatINR } from "@/lib/money";
 import { askStylist } from "./actions";
@@ -77,13 +77,9 @@ export function StylistChat() {
             pending={chat.pending}
           />
           {chat.messages.map((m) => (
-            <StylistMessage key={m.id} message={m} onNavigate={close} />
+            <StylistMessage key={m.id} message={m} onNavigate={close} onRetry={m.role === "notice" && m.retry ? () => chat.retry(m.id) : undefined} pending={chat.pending} />
           ))}
-          {chat.pending && (
-            <p className="text-sm text-ink-2" role="status">
-              <span className="animate-pulse">The stylist is looking…</span>
-            </p>
-          )}
+          {chat.pending && <ChatPending label="The stylist is looking…" slow={chat.slow} />}
           <div ref={end} />
         </div>
       </Drawer>
@@ -91,11 +87,11 @@ export function StylistChat() {
   );
 }
 
-function StylistMessage({ message, onNavigate }: { message: ChatMessage<StylistCard>; onNavigate: () => void }) {
+function StylistMessage({ message, onNavigate, onRetry, pending }: { onRetry?: () => void; pending: boolean; message: ChatMessage<StylistCard>; onNavigate: () => void }) {
   if (message.role === "user") return <UserBubble text={message.text} />;
   if (message.role === "notice") {
     return (
-      <ChatNotice text={message.text} fallback={message.fallback}>
+      <ChatNotice text={message.text} fallback={message.fallback} onRetry={onRetry} pending={pending}>
         You can still{" "}
         <Link href="/collections/all" onClick={onNavigate} className="underline underline-offset-4">
           browse everything

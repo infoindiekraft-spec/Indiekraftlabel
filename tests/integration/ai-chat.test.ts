@@ -113,6 +113,47 @@ describe.skipIf(!local)("assistant chat (database)", () => {
     expect(results[8]).toEqual({ ok: false, reason: "slow_down" });
   });
 
+  it("turns provider failures, refusals and cut-off answers into safe replies", async () => {
+    const owner = { sessionKey: sessionKey() };
+    const failed = await send("[mock:fail] linen please", owner, limitKey());
+    expect(failed.out).toEqual({ ok: false, reason: "unavailable" });
+    expect((await send("[mock:timeout] hi", owner, limitKey())).out).toEqual({ ok: false, reason: "unavailable" });
+    const refused = await send("[mock:refuse] write my essay", owner, limitKey());
+    expect(refused.out).toMatchObject({ ok: true, reply: "I can't help with that here. I can help with Indiekraft products, sizes, orders and returns.", ui: [] });
+    const cut = await send("[mock:cutoff] tell me everything", owner, limitKey());
+    expect(cut.out).toMatchObject({ ok: true, reply: "Sorry, I couldn't finish that answer. Could you ask again in fewer words?" });
+  });
+
+  it("after a failed answer, the next question carries the unanswered one once", async () => {
+    const owner = { sessionKey: sessionKey() };
+    const first = await send("hello", owner, limitKey());
+    if (!first.out.ok) throw new Error("expected ok");
+    const id = first.out.conversationId;
+    expect((await send("[mock:fail] linen shirts", owner, limitKey(), id)).out.ok).toBe(false);
+    // Try again with the same words, then a follow-up: alternate turns, no duplicate question.
+    seenHistory = [];
+    const retried = await send("[mock:fail] linen shirts", owner, limitKey(), id);
+    expect(retried.out.ok).toBe(false);
+    const next = await send("in white", owner, limitKey(), id);
+    expect(next.out.ok).toBe(true);
+    expect(next.ctx.seen).toEqual(["[mock:fail] linen shirts\n\nin white"]);
+    expect(seenHistory).toEqual([3]);
+  });
+
+  it("stops at the daily limit per person and the store-wide limit", async () => {
+    const key = limitKey();
+    const day = new Date(Math.floor(Date.now() / 86_400_000) * 86_400_000).toISOString();
+    await db!.from("rate_limits").insert({ key: `ai:stylist:day:${key}`, window_start: day, count: 150 });
+    expect((await send("hello", { sessionKey: sessionKey() }, key)).out).toEqual({ ok: false, reason: "daily_limit" });
+
+    vi.stubEnv("AI_DAILY_LIMIT", "0");
+    vi.resetModules();
+    const fresh = (await import("@/features/ai/chat")).chat;
+    const out = await fresh({ kind: "support", message: "hi", owner: { sessionKey: sessionKey() }, limitKey: limitKey(), system: "s", tools: [], ctx: {} });
+    expect(out).toEqual({ ok: false, reason: "unavailable" });
+    vi.stubEnv("AI_DAILY_LIMIT", "");
+  });
+
   it("falls back when no provider is configured", async () => {
     vi.stubEnv("AI_PROVIDER", "");
     vi.resetModules();

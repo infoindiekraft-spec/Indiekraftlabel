@@ -151,7 +151,9 @@ Components never import `database` or `services` directly.
   read and open tickets; it cannot cancel, refund, return or change anything. The shared chat
   UI is `features/ai/chat-ui.tsx`; the Help button shows on every store page except checkout
   (an icon above the Stylist on shopping pages) and from the contact page.
-- Rate limiting per IP and per user; message length limits; friendly fallback on failure.
+- Rate limiting per IP and per user; message length limits; friendly fallback on failure
+  (P6.5: Try again for outages and lost connections, a "still working" note after 10 seconds,
+  a question whose answer failed is joined to the next one; see docs/AI_SETUP.md).
 
 ## Support requests (P6.4)
 
