@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/features/auth/session";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
 import { TICKET_CATEGORIES, type TicketCategory } from "./format";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /*
  * Support requests from the contact page, and customers' replies on their own tickets.
@@ -77,6 +78,7 @@ export async function submitTicket(_prev: TicketFormState, form: FormData): Prom
       createdVia: "form",
     });
     if (user) revalidatePath("/account/support");
+    sendQueuedEmailsSoon();
     return { status: "sent", ticketNumber: created.ticketNumber, signedIn: !!user };
   } catch (e) {
     console.error("[support] ticket form failed", e);

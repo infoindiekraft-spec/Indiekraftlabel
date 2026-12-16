@@ -55,7 +55,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Without Razorpay keys, payments use the labelled TEST/MOCK provider (never in production),
-    // shipping uses the labelled TEST/MOCK adapter (no Shiprocket values),
+    // shipping uses the labelled TEST/MOCK adapter (no Shiprocket values), emails go to the
+    // local test inbox (Mailpit) with [TEST/MOCK] subjects (no Resend key),
     // and the assistants use the labelled mock model (build with AI_PROVIDER=mock too, so the
     // stylist button is in the prerendered pages).
     // The webhook and cron secrets below are test-only values for the local server.
@@ -63,6 +64,7 @@ export default defineConfig({
       PAYMENTS_MOCK: "true",
       AI_PROVIDER: "mock",
       SHIPPING_PROVIDER: "mock",
+      EMAIL_PROVIDER: "mock",
       RAZORPAY_WEBHOOK_SECRET: "e2e-webhook-secret-not-real",
       CRON_SECRET: "e2e-cron-secret-not-real-0123456789",
       SHIPROCKET_WEBHOOK_TOKEN: "e2e-courier-token-not-real",

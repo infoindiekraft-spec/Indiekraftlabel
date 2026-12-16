@@ -3,6 +3,7 @@ import { shipmentsToSync } from "@/database/shipping";
 import { syncShipment } from "@/features/shipping/fulfil";
 import { optionalServerEnv } from "@/lib/env.server";
 import { getShipping } from "@/services/shipping";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /**
  * Scheduled tracking sync, in case webhooks are missed. Vercel Cron sends
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
         if (e instanceof Error && e.name === "ShippingError" && (e as { reason?: string }).reason === "rate_limited") break;
       }
     }
+    sendQueuedEmailsSoon();
     return Response.json({ synced, skipped, failed });
   } catch (e) {
     console.error("[shipping] sync run failed", e instanceof Error ? e.message : "unknown error");

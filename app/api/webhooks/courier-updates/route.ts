@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { applyTracking, findCourierShipmentByAwb } from "@/database/shipping";
 import { parseShiprocketWebhook } from "@/features/shipping/shiprocket-webhook";
 import { optionalServerEnv } from "@/lib/env.server";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /**
  * Shiprocket tracking webhook. Shiprocket sends the token set in its webhook settings in the
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     const shipment = await findCourierShipmentByAwb(update.awb);
     if (!shipment) return Response.json({ ok: true, ignored: "unknown awb" });
     const status = await applyTracking(shipment.id, update.tracking);
+    sendQueuedEmailsSoon();
     return Response.json({ ok: true, status });
   } catch (e) {
     console.error("[shipping] webhook failed", e instanceof Error ? e.message : "unknown error");

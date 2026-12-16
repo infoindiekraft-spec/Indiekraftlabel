@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { reconcilePayments } from "@/features/payments/reconcile";
 import { optionalServerEnv } from "@/lib/env.server";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /** Scheduled payment reconciliation. Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
 export async function GET(request: Request) {
@@ -12,7 +13,9 @@ export async function GET(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    return Response.json(await reconcilePayments());
+    const result = await reconcilePayments();
+    sendQueuedEmailsSoon();
+    return Response.json(result);
   } catch (e) {
     console.error("[reconcile] run failed", e);
     return Response.json({ error: "Reconciliation failed" }, { status: 500 });

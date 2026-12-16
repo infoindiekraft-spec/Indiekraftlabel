@@ -37,6 +37,16 @@ const serverSchema = z.object({
   // Token Shiprocket sends with tracking webhooks (x-api-key header). P7.3.
   SHIPROCKET_WEBHOOK_TOKEN: z.string().min(16, "use at least 16 characters").max(200).optional(),
   SHIPPING_PARCEL_CM: z.string().regex(/^\d{1,3}(\.\d)?x\d{1,3}(\.\d)?x\d{1,3}(\.\d)?$/, "must look like 30x25x5").optional(),
+  // Email (P7.4). Resend is used when its API key and a sender on a verified domain are set.
+  // "mock" sends to the local test inbox (Mailpit), ignored in production.
+  EMAIL_PROVIDER: z.enum(["resend", "mock"]).optional(),
+  RESEND_API_KEY: z.string().regex(/^re_[A-Za-z0-9_]+$/, "must look like re_…").optional(),
+  EMAIL_FROM: z
+    .string()
+    .regex(/^(?:[^<>@\r\n]{1,80} <[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>|[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+)$/, 'must look like "Indiekraft <orders@yourdomain.in>"')
+    .optional(),
+  SUPPORT_EMAIL: z.email().optional(),
+  MAILPIT_URL: z.url().optional(),
 });
 
 let cached: z.infer<typeof serverSchema> | undefined;
@@ -64,6 +74,11 @@ function serverEnv() {
       SHIPPING_ITEM_WEIGHT_GRAMS: process.env.SHIPPING_ITEM_WEIGHT_GRAMS || undefined,
       SHIPPING_PARCEL_CM: process.env.SHIPPING_PARCEL_CM || undefined,
       SHIPROCKET_WEBHOOK_TOKEN: process.env.SHIPROCKET_WEBHOOK_TOKEN || undefined,
+      EMAIL_PROVIDER: process.env.EMAIL_PROVIDER || undefined,
+      RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+      EMAIL_FROM: process.env.EMAIL_FROM || undefined,
+      SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || undefined,
+      MAILPIT_URL: process.env.MAILPIT_URL || undefined,
     });
     if (!parsed.success) {
       throw new Error(

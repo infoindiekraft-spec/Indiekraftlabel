@@ -8,6 +8,7 @@ import { ShippingError } from "@/services/shipping";
 import { AdminForbiddenError, assertRole } from "../guard";
 import type { AdminFormState } from "../products/actions";
 import { idSchema } from "../products/schemas";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 const GENERIC = "That didn't work. Please try again.";
 
@@ -26,6 +27,7 @@ function refused(e: unknown, context: string): AdminFormState {
 function changed(orderId: string) {
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
+  sendQueuedEmailsSoon();
 }
 
 /** Books a courier for the order, or carries on where an earlier attempt stopped. */

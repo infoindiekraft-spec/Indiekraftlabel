@@ -17,6 +17,7 @@ import { canAccessOrder } from "@/features/orders/access";
 import { reconcileProviderOrder } from "@/features/payments/settle";
 import { allow, clientKey } from "@/lib/rate-limit";
 import { getPaymentProvider, MockPaymentProvider, type PaymentStart } from "@/services/payments";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /*
  * Payment steps after an order is placed. Every action re-reads the order and checks the
@@ -133,6 +134,7 @@ export async function verifyPayment(input: unknown): Promise<VerifyPaymentResult
       };
     }
     const outcome = await confirmPayment({ providerOrderId, paymentId, amount: payment.amount_paise });
+    sendQueuedEmailsSoon();
     if (outcome === "late_payment") {
       return {
         ok: false,

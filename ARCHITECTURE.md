@@ -210,3 +210,27 @@ Upstash or Vercel KV later through `lib/rate-limit.ts`.
   `x-api-key`), the daily `/api/cron/sync-shipments`, and staff "Refresh tracking". Customers see
   `TrackingView` on `/track` (order number + email/phone via `verify_order_contact`) and
   `/track/[orderNumber]` (owner or ordering browser).
+
+## Email (P7.4)
+
+- `services/email`: `EmailProvider` with `ResendProvider` (POST `/emails`, Bearer key,
+  `Idempotency-Key`; checked against the official `resend` SDK 6.45) and `MockEmailProvider`
+  (labelled TEST/MOCK: subjects start `[TEST/MOCK]`, delivered to the local Mailpit through its
+  send API, otherwise only logged without the body). Failures are reasons (`EmailError`:
+  not_configured, auth, rejected, rate_limited, unavailable), never the provider's text.
+- Outbox: triggers queue rows in `email_outbox` in the same transaction as the change (order
+  confirmed, shipped, out for delivery, delivered; ticket opened; staff reply; newsletter
+  sign-up). `features/email/outbox.ts` `drainOutbox()` claims a batch (`claim_emails`, SKIP
+  LOCKED), loads what each email is about, renders `features/email/templates.ts` (escaped HTML
+  plus text) and records the result (`finish_email`: sent, retry with backoff, failed, skipped).
+  `sendQueuedEmailsSoon()` runs it with `after()` from every action, webhook and cron that can
+  queue email; `/api/cron/send-emails` is the daily backstop.
+- Links: account holders get their order or request page; guests get `/track` (order number
+  plus email or phone). Reply-To is `SUPPORT_EMAIL` when set.
+- Newsletter: double opt-in. The confirmation email carries fresh confirm and unsubscribe
+  links (32 random bytes; only SHA-256 hashes stored). Both open a page with a button
+  (`/newsletter/confirm`, `/newsletter/unsubscribe`) so mail scanners cannot act; mail apps'
+  one-click unsubscribe POSTs to `/api/newsletter/unsubscribe` (RFC 8058 headers).
+- Account emails (sign-up, password reset, email change, password changed) are Supabase Auth's,
+  with the templates in `supabase/templates/`; production uses Resend's SMTP (docs/EMAIL_SETUP.md).
+

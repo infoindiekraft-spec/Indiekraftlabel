@@ -299,14 +299,14 @@
         }
       },
 
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
+      // Security notice after a password change (P7.4). Copy it to the hosted project too.
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "Your Indiekraft password was changed",
+          "content_path": "./supabase/templates/password_changed_notification.html"
+        }
+      },
     },
 
     "sms": {

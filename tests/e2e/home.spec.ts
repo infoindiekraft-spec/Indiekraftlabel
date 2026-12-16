@@ -46,7 +46,7 @@ test("newsletter validates, then stores the sign-up (or says plainly that it did
     await expect(form.getByRole("status")).toContainText("was not saved");
     return;
   }
-  await expect(form.getByRole("status")).toHaveText("Thanks, you're signed up.");
-  const { data } = await admin.from("newsletter_subscribers").select("email, source").eq("email", email);
-  expect(data).toEqual([{ email, source: "homepage" }]);
+  await expect(form.getByRole("status")).toHaveText("Almost done: check your inbox for a link to confirm your sign-up.");
+  const { data } = await admin.from("newsletter_subscribers").select("email, source, confirmed_at").eq("email", email);
+  expect(data).toEqual([{ email, source: "homepage", confirmed_at: null }]);
 });

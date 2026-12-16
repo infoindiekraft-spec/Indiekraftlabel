@@ -19,6 +19,7 @@ import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, RETURN_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
 import { deliveredAt, returnDeadline, returnedQuantities, returnWindowOpen } from "@/lib/returns";
 import type { HelpCard } from "./types";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /*
  * The Help assistant's tools. Who the customer is comes only from the server: the signed-in
@@ -276,6 +277,7 @@ const ticket = defineTool({
       createdVia: "assistant",
       conversationId: ctx.conversationId,
     });
+    sendQueuedEmailsSoon();
     return {
       forModel: {
         created: true,

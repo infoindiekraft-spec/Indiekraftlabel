@@ -3,6 +3,7 @@ import { beginPaymentEvent, finishPaymentEvent, isPermanentPaymentError } from "
 import { handleRazorpayEvent, minimalPayload, providerOrderIdOf, type RazorpayEvent } from "@/features/payments/razorpay-webhook";
 import { optionalServerEnv } from "@/lib/env.server";
 import { verifyWebhookSignature } from "@/services/payments/razorpay";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 /**
  * Razorpay webhook. The signature is checked over the raw body with the webhook secret
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await handleRazorpayEvent(event);
+    sendQueuedEmailsSoon();
     await finishPaymentEvent(eventId, providerOrderId, null, true);
     return Response.json({ status: "ok", result });
   } catch (e) {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SampleBadge } from "@/components/ui/container";
 import { getAdminOrder, OrderAdminError, refundCheck } from "@/database/admin/orders";
+import { emailsForOrder } from "@/database/email";
 import { getReturnWindowDays } from "@/database/settings";
 import { AdminHeading, AdminSkeleton } from "@/features/admin/components/ui";
 import { requireStaff } from "@/features/admin/guard";
@@ -16,6 +17,7 @@ import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
 import { SHIPPABLE } from "@/features/shipping/fulfil";
 import { getPaymentProvider } from "@/services/payments";
+import { getEmailProvider } from "@/services/email";
 import { getShipping } from "@/services/shipping";
 
 export const metadata = { title: "Order" };
@@ -25,6 +27,19 @@ const when = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", 
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const heading = "text-micro uppercase tracking-[0.12em]";
 const REFUND_STATES = ["cancelled", "returned", "refund_initiated", "refunded"];
+
+const EMAIL_LABEL: Record<string, string> = {
+  order_confirmed: "Order confirmed",
+  order_shipped: "Shipped",
+  order_out_for_delivery: "Out for delivery",
+  order_delivered: "Delivered",
+};
+const EMAIL_STATUS: Record<string, string> = {
+  queued: "waiting to send",
+  sending: "sending",
+  failed: "not sent",
+  skipped: "not sent",
+};
 
 async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["params"] }) {
   const { id } = await params;
@@ -38,6 +53,8 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
   const itemLabel = new Map(order.order_items.map((i) => [i.id, `${i.product_name} · ${i.colour} · ${i.size}`]));
   const manual = order.shipments.find((s) => s.provider === "manual") ?? null;
   const mock = order.payments.some((p) => p.provider === "mock");
+  const emails = await emailsForOrder(order.id).catch(() => null);
+  const emailProvider = getEmailProvider();
   const live = order.shipments.find((s) => s.provider !== "manual" && s.status !== "cancelled") ?? null;
   const courier = live
     ? { ...live, events: [...live.shipment_events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)) }
@@ -143,6 +160,30 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section aria-labelledby="order-emails">
+            <h2 id="order-emails" className={heading}>Emails to the customer</h2>
+            {emails === null ? (
+              <p className="mt-3 text-sm text-danger">Couldn&apos;t load the emails just now.</p>
+            ) : emails.length ? (
+              <ul className="mt-3 space-y-2 text-sm">
+                {emails.map((e) => (
+                  <li key={e.kind}>
+                    {EMAIL_LABEL[e.kind] ?? e.kind}
+                    <span className="text-ink-2">
+                      {" · "}
+                      {e.status === "sent" && e.sent_at ? `sent ${when.format(new Date(e.sent_at))}` : EMAIL_STATUS[e.status] ?? e.status}
+                      {e.status !== "sent" && e.last_error ? ` (${e.last_error})` : ""}
+                    </span>
+                    {e.is_mock ? <>{" "}<SampleBadge label="TEST/MOCK" /></> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-ink-2">None yet. The customer is emailed when the order is confirmed, ships, is out for delivery and is delivered.</p>
+            )}
+            {!emailProvider ? <p className="mt-2 text-sm text-ink-2">No email service is connected, so emails wait in the queue (and are dropped after two days).</p> : null}
           </section>
         </div>
 

@@ -251,6 +251,20 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"email_outbox": {
+                  Row: {
+                    "attempts": number,"created_at": string,"id": string,"is_mock": boolean,"kind": string,"last_error": string | null,"next_attempt_at": string,"provider_id": string | null,"recipient": string,"ref_id": string,"sent_at": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"is_mock"?: boolean,"kind": string,"last_error"?: string | null,"next_attempt_at"?: string,"provider_id"?: string | null,"recipient": string,"ref_id": string,"sent_at"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"is_mock"?: boolean,"kind"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"provider_id"?: string | null,"recipient"?: string,"ref_id"?: string,"sent_at"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"inventory": {
                   Row: {
                     "low_stock_threshold": number,"on_hand": number,"reserved": number,"updated_at": string,"variant_id": string
@@ -273,14 +287,14 @@ isOneToOne: true
                   ]
                 },"newsletter_subscribers": {
                   Row: {
-                    "confirmed_at": string | null,"created_at": string,"email": string,"id": string,"source": string | null,"unsubscribed_at": string | null
+                    "confirm_token_hash": string | null,"confirmed_at": string | null,"created_at": string,"email": string,"id": string,"source": string | null,"tokens_issued_at": string | null,"unsubscribe_token_hash": string | null,"unsubscribed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"source"?: string | null,"unsubscribed_at"?: string | null
+                    "confirm_token_hash"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"email": string,"id"?: string,"source"?: string | null,"tokens_issued_at"?: string | null,"unsubscribe_token_hash"?: string | null,"unsubscribed_at"?: string | null
                   }
                   Update: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"source"?: string | null,"unsubscribed_at"?: string | null
+                    "confirm_token_hash"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"source"?: string | null,"tokens_issued_at"?: string | null,"unsubscribe_token_hash"?: string | null,"unsubscribed_at"?: string | null
                   }
                   Relationships: [
                     
@@ -808,6 +822,28 @@ isOneToOne: false
 "catalogue_facets":
 { Args: { "p_collection"?: string }; Returns: Json
                            },
+"claim_emails":
+{ Args: { "p_limit"?: number }; Returns: {
+              "attempts": number,
+"created_at": string,
+"id": string,
+"is_mock": boolean,
+"kind": string,
+"last_error": string | null,
+"next_attempt_at": string,
+"provider_id": string | null,
+"recipient": string,
+"ref_id": string,
+"sent_at": string | null,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "email_outbox"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "confirm_order_payment":
 { Args: { "p_amount_paise": number,"p_method"?: string,"p_provider_order_id": string,"p_provider_payment_id": string }; Returns: string
                            },
@@ -821,10 +857,16 @@ isOneToOne: false
               "created": boolean,"order_id": string,"order_number": string
             }[]
                            },
+"enqueue_email":
+{ Args: { "p_kind": string,"p_recipient": string,"p_ref_id": string,"p_resend_after"?: string }; Returns: boolean
+                           },
 "evaluate_coupon":
 { Args: { "p_code": string,"p_email"?: string,"p_subtotal_paise": number,"p_user_id"?: string }; Returns: {
               "code": string,"coupon_id": string,"discount_paise": number,"error": string,"min_cart_paise": number
             }[]
+                           },
+"finish_email":
+{ Args: { "p_error"?: string,"p_id": string,"p_is_mock"?: boolean,"p_provider_id"?: string,"p_result": string }; Returns: undefined
                            },
 "finish_payment_event":
 { Args: { "p_error": string,"p_event_id": string,"p_processed": boolean,"p_provider_order_id": string }; Returns: undefined
@@ -857,6 +899,15 @@ isOneToOne: false
                            },
 "merge_carts":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
+                           },
+"newsletter_confirm":
+{ Args: { "p_token_hash": string }; Returns: string
+                           },
+"newsletter_signup":
+{ Args: { "p_email": string,"p_source": string }; Returns: string
+                           },
+"newsletter_unsubscribe":
+{ Args: { "p_token_hash": string }; Returns: string
                            },
 "next_order_number":
 { Args: Record<PropertyKey, never>; Returns: string

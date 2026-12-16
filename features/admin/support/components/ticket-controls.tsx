@@ -7,7 +7,7 @@ import { replyAsStaff, saveTicketStatus } from "../actions";
 
 const heading = "text-micro uppercase tracking-[0.12em]";
 
-export function StaffReplyForm({ ticketId, guestEmail }: { ticketId: string; guestEmail: string | null }) {
+export function StaffReplyForm({ ticketId, guestEmail, email }: { ticketId: string; guestEmail: string | null; email: "live" | "mock" | "off" }) {
   const { state, pending, onSubmit } = useAdminForm(replyAsStaff);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -17,11 +17,14 @@ export function StaffReplyForm({ ticketId, guestEmail }: { ticketId: string; gue
     <section aria-labelledby="ticket-reply" className="space-y-3">
       <h2 id="ticket-reply" className={heading}>Reply</h2>
       <p className="text-sm text-ink-2">
-        Emails to customers arrive with the email service (Phase 7).{" "}
-        {guestEmail ? (
-          <>Until then this customer has no account to read replies, so also send it from your inbox to <a href={`mailto:${guestEmail}`} className="underline underline-offset-4">{guestEmail}</a>.</>
+        {email === "live" ? (
+          guestEmail ? "Your reply is emailed to the customer." : "Your reply is emailed to the customer and shown under Account › Support."
+        ) : email === "mock" ? (
+          "TEST/MOCK email: your reply goes to the local test inbox, not to the customer."
+        ) : guestEmail ? (
+          <>No email service is connected, and this customer has no account to read replies, so also send it from your inbox to <a href={`mailto:${guestEmail}`} className="underline underline-offset-4">{guestEmail}</a>.</>
         ) : (
-          "Until then the customer sees replies under Account › Support."
+          "No email service is connected, so the customer sees replies only under Account › Support."
         )}
       </p>
       <form ref={form} onSubmit={onSubmit} noValidate className="space-y-3">

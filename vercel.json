@@ -8,6 +8,10 @@
     {
       "path": "/api/cron/sync-shipments",
       "schedule": "43 4 * * *"
+    },
+    {
+      "path": "/api/cron/send-emails",
+      "schedule": "29 5 * * *"
     }
   ]
 }

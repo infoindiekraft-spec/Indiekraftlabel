@@ -9,6 +9,7 @@ import { StaffReplyForm, TicketStatusForm } from "@/features/admin/support/compo
 import { StatusPill } from "@/features/orders/status-pill";
 import { CATEGORY_LABEL, TICKET_STATUS_STAFF_LABEL, type TicketCategory } from "@/features/support/format";
 import { TicketThread } from "@/features/support/ticket-thread";
+import { getEmailProvider } from "@/services/email";
 
 export const metadata = { title: "Support request" };
 
@@ -71,7 +72,7 @@ async function Ticket({ params }: { params: PageProps<"/admin/support/[id]">["pa
           {t.status === "closed" ? (
             <p className="text-sm text-ink-2">This request is closed. Reopen it under Status to reply.</p>
           ) : (
-            <StaffReplyForm ticketId={t.id} guestEmail={t.user_id ? null : t.email} />
+            <StaffReplyForm ticketId={t.id} guestEmail={t.user_id ? null : t.email} email={emailMode()} />
           )}
           {t.conversation_id || t.created_via === "assistant" ? <HelpChat chat={t.chat} /> : null}
         </div>
@@ -103,4 +104,9 @@ export default function TicketPage({ params }: PageProps<"/admin/support/[id]">)
       <Ticket params={params} />
     </Suspense>
   );
+}
+
+function emailMode(): "live" | "mock" | "off" {
+  const provider = getEmailProvider();
+  return provider ? (provider.isMock ? "mock" : "live") : "off";
 }

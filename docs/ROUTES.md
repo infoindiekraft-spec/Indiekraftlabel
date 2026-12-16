@@ -15,7 +15,7 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/order-success`, `/order-failed` | Payment outcome; visible to the order owner or the browser that placed it; failed page retries payment or explains expiry, cancellation and refunds; success page shows delivery progress | Dynamic | P4.6–P4.8 |
 | `/track` | Tracking lookup by order number plus email or phone (10 an hour) | Static shell, server action | P7.3 |
 | `/track/[orderNumber]` | Tracking for the order owner or the browser that placed it; others get not found | Dynamic | P7.3 |
-| `/track-order` | Order tracking (guest: order no. + email/phone) | Dynamic | P7.3 |
+| `/newsletter/confirm`, `/newsletter/unsubscribe` | Newsletter links from the confirmation email (`?token=`); a button confirms or unsubscribes (noindex) | Dynamic | P7.4 |
 | `/about`, `/contact`, `/faq` | Content pages (contact: support request form and Help button, streamed, P6.4) | Cached | P2.6 |
 | `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms` | Policy drafts (owner/legal review) | Cached | P2.6 |
 
@@ -59,6 +59,8 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | `/api/webhooks/razorpay` | Razorpay webhook (raw body, HMAC) | P4.7 |
 | `/api/webhooks/courier-updates` | Shiprocket tracking webhook (token in `x-api-key`; path avoids "shiprocket") | P7.3 |
 | `/api/cron/sync-shipments` | Daily tracking sync for live shipments (`CRON_SECRET`) | P7.3 |
+| `/api/cron/send-emails` | Daily backstop: sends queued customer emails (`CRON_SECRET`) | P7.4 |
+| `/api/newsletter/unsubscribe` | One-click unsubscribe (POST, `?token=`, RFC 8058) | P7.4 |
 | `/sitemap.xml`, `/robots.txt` | SEO | P8.4 |
 
 Mutations other than webhooks use server actions with Zod validation.

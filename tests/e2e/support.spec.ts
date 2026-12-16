@@ -102,7 +102,7 @@ test("a customer and staff talk through a request until it is closed", async ({ 
   const row = page.getByRole("list", { name: "Support requests" }).getByRole("listitem").filter({ hasText: number });
   await expect(row.getByText("Customer replied")).toBeVisible();
   await row.getByRole("link", { name: "Swap to size L" }).click();
-  await expect(page.getByText("Until then the customer sees replies under Account › Support.")).toBeVisible();
+  await expect(page.getByText("TEST/MOCK email: your reply goes to the local test inbox, not to the customer.")).toBeVisible();
   await page.getByRole("textbox", { name: "Message to the customer" }).fill("Yes. Please send the M back unworn with tags.");
   await page.getByRole("button", { name: "Add reply" }).click();
   await expect(page.getByText("Reply added to the request.")).toBeVisible();
@@ -170,9 +170,9 @@ test("staff see the Help chat behind an assistant ticket", async ({ page }) => {
   const chat = page.getByRole("region", { name: "Help chat before this request" });
   await expect(chat.getByText(`I want to talk to a human, reply to ${reply}`)).toBeVisible();
   await expect(chat.getByText("Opened this request · done")).toBeVisible();
-  // A guest: the team is reminded to answer from their inbox too.
+  // A guest: replies reach them by email (here the local test inbox).
   await expect(page.getByRole("link", { name: reply }).first()).toBeVisible();
-  await expect(page.getByText(/no account to read replies/)).toBeVisible();
+  await expect(page.getByText("TEST/MOCK email: your reply goes to the local test inbox, not to the customer.")).toBeVisible();
 });
 
 test("sample mode: the message form explains it is unavailable", async ({ page }) => {

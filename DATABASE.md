@@ -156,6 +156,21 @@ erDiagram
 - `ticket_staff_reply(ticket_id, body, status)` (P6.4, staff only, checked inside): adds the
   team's message as the signed-in staff member and sets the status (default waiting on the
   customer) in one step.
+- **email_outbox** (P7.4): kind (`order_confirmed`, `order_shipped`, `order_out_for_delivery`,
+  `order_delivered`, `ticket_received`, `ticket_reply`, `newsletter_confirm`), ref_id (order,
+  ticket, message or subscriber), recipient, status (`queued`, `sending`, `sent`, `failed`,
+  `skipped`), attempts, next_attempt_at, provider_id, is_mock, last_error (a short reason),
+  sent_at. Unique (kind, ref_id): each email once. Staff read; written by triggers and the
+  service role. Triggers: `orders_status_email` (a later shipping email drops an unsent earlier
+  one), `support_tickets_created_email`, `support_messages_reply_email` (agent messages only).
+  Functions (service role): `enqueue_email`, `claim_emails(limit)` (due rows plus ones stuck in
+  sending for 15 minutes; drops rows older than two days), `finish_email(id, result, …)`
+  (retry waits 5·attempts² minutes, fails after five).
+- `newsletter_subscribers.confirm_token_hash`, `unsubscribe_token_hash`, `tokens_issued_at`
+  (P7.4): SHA-256 of the links in the latest confirmation email. `newsletter_signup(email,
+  source)` returns `queued`, `recent` (sent in the last 10 minutes) or `subscribed`; coming back
+  after unsubscribing needs confirming again. `newsletter_confirm(hash)` (7 days) and
+  `newsletter_unsubscribe(hash)`. Service role only.
 - `verify_order_contact(order_number, contact)` (P6.3, service role only): returns the order id
   when the email (any letter case) or phone (last 10 digits) matches, otherwise null, with no
   hint about which part failed. Order numbers must look like `IK-2026-000123`.

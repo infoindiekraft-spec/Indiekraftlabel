@@ -7,6 +7,7 @@ import { staffReply, updateTicket } from "@/database/admin/support";
 import { TICKET_STATUSES, type TicketStatus } from "@/features/support/format";
 import { AdminForbiddenError, assertRole } from "../guard";
 import type { AdminFormState } from "../products/actions";
+import { sendQueuedEmailsSoon } from "@/features/email/outbox";
 
 const GENERIC = "That didn't save. Please try again.";
 const FORBIDDEN = "Your account can't do this. Sign in again or ask an admin.";
@@ -45,6 +46,7 @@ export async function replyAsStaff(_prev: AdminFormState, form: FormData): Promi
     return refused(e, "reply");
   }
   changed(id.data);
+  sendQueuedEmailsSoon();
   return { status: "saved", message: "Reply added to the request." };
 }
 
