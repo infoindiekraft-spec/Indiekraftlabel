@@ -25,6 +25,16 @@ const serverSchema = z.object({
   AI_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
   // Most AI messages the whole store may send per day (cost guard). Default 2000.
   AI_DAILY_LIMIT: z.coerce.number().int().min(0).max(1_000_000).optional(),
+  // Shipping (P7.1). Shiprocket is used when its API user, pickup and parcel values are all set.
+  // "mock" is a labelled development stand-in, ignored in production.
+  SHIPPING_PROVIDER: z.enum(["shiprocket", "mock"]).optional(),
+  SHIPROCKET_EMAIL: z.email().optional(),
+  SHIPROCKET_PASSWORD: z.string().min(1).optional(),
+  SHIPROCKET_PICKUP_LOCATION: z.string().min(1).max(100).optional(),
+  SHIPPING_PICKUP_PINCODE: z.string().regex(/^[1-9][0-9]{5}$/, "must be a 6-digit PIN code").optional(),
+  // Packed weight of one item (grams) and the box size (cm, LxBxH, e.g. 30x25x5).
+  SHIPPING_ITEM_WEIGHT_GRAMS: z.coerce.number().int().min(1).max(30_000).optional(),
+  SHIPPING_PARCEL_CM: z.string().regex(/^\d{1,3}(\.\d)?x\d{1,3}(\.\d)?x\d{1,3}(\.\d)?$/, "must look like 30x25x5").optional(),
 });
 
 let cached: z.infer<typeof serverSchema> | undefined;
@@ -44,6 +54,13 @@ function serverEnv() {
       AI_API_KEY: process.env.AI_API_KEY || undefined,
       AI_EFFORT: process.env.AI_EFFORT || undefined,
       AI_DAILY_LIMIT: process.env.AI_DAILY_LIMIT || undefined,
+      SHIPPING_PROVIDER: process.env.SHIPPING_PROVIDER || undefined,
+      SHIPROCKET_EMAIL: process.env.SHIPROCKET_EMAIL || undefined,
+      SHIPROCKET_PASSWORD: process.env.SHIPROCKET_PASSWORD || undefined,
+      SHIPROCKET_PICKUP_LOCATION: process.env.SHIPROCKET_PICKUP_LOCATION || undefined,
+      SHIPPING_PICKUP_PINCODE: process.env.SHIPPING_PICKUP_PINCODE || undefined,
+      SHIPPING_ITEM_WEIGHT_GRAMS: process.env.SHIPPING_ITEM_WEIGHT_GRAMS || undefined,
+      SHIPPING_PARCEL_CM: process.env.SHIPPING_PARCEL_CM || undefined,
     });
     if (!parsed.success) {
       throw new Error(

@@ -179,3 +179,20 @@ Upstash or Vercel KV later through `lib/rate-limit.ts`.
 - Local: `.env.local`, Supabase local or a dev project, Razorpay test keys, mock shipping.
 - Production: Vercel env vars, Supabase production project, Razorpay live keys only after
   test payments and webhooks pass.
+
+## Shipping
+
+- `services/shipping` (P7.1): provider-neutral types and `ShippingProvider` (PIN serviceability
+  with courier options, create shipment, assign AWB, request pickup, track, cancel), errors as
+  reasons (`ShippingError`: not_configured, auth, rate_limited, rejected, not_found,
+  unavailable) with the provider's text kept out, because it can echo addresses and phones.
+- `ShiprocketProvider`: Shiprocket API v1 over `fetch` (injectable for tests). Logs in with an
+  API user, reuses the token per server instance for up to a day and logs in again once on 401;
+  one login at a time. Reads retry once on 5xx or network errors; writes never retry (no
+  idempotency key). Status labels map to our `shipment_status` in `shiprocket-status.ts`;
+  unknown labels map to null so the stored status is kept.
+- `MockShippingProvider`: labelled TEST/MOCK, quotes no prices, PIN 999999 unserviceable, AWBs
+  carry their issue time so tracking walks a fixed journey without stored state.
+- `getShipping()` returns Shiprocket when all its env values are set, otherwise the mock only
+  with `SHIPPING_PROVIDER=mock` outside production, otherwise null; with `parcelFor(units)` from
+  `SHIPPING_ITEM_WEIGHT_GRAMS` and `SHIPPING_PARCEL_CM`. Setup: docs/SHIPPING_SETUP.md.
