@@ -127,7 +127,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               </div>
 
               <div className="mt-6">
-                <PincodeChecker />
+                <PincodeChecker price={product.price} />
               </div>
 
               <div className="mt-8 divide-y divide-line border-y border-line">

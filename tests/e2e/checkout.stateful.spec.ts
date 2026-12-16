@@ -138,3 +138,38 @@ test("an item that sells out during checkout is caught before an order is made",
     await product.remove();
   }
 });
+
+test("checkout shows the delivery estimate and refuses a PIN code the courier cannot reach", async ({ page }) => {
+  const product = await createTestProduct(admin!, { price: 100000, stock: { M: 2 } });
+  const email = uniqueEmail("e2e-checkout-pin");
+  try {
+    await addToCart(page, product.slug, 1);
+    await page.goto("/checkout");
+    const main = page.getByRole("main");
+    await main.getByRole("textbox", { name: "Email" }).fill(email);
+    await fillAddress(page);
+    await expect(main.getByText(/Estimated delivery by \w{3}, \d{1,2} \w{3}/)).toBeVisible();
+    await expect(main.getByText("TEST/MOCK estimate")).toBeVisible();
+
+    await main.getByRole("textbox", { name: "PIN code" }).fill("999999");
+    await expect(main.getByText("Sorry, we can't deliver to 999999 yet. Please use another address.")).toBeVisible();
+    const place = main.getByRole("button", { name: /^Place order/ });
+    await expect(place).toBeDisabled();
+
+    // The server refuses it too, even if the button is forced.
+    await place.evaluate((b) => b.removeAttribute("disabled"));
+    await place.click();
+    await expect(main.getByText("We can't deliver to this PIN code yet.")).toBeVisible();
+    expect(await orderFor(email)).toEqual([]);
+
+    await main.getByRole("textbox", { name: "PIN code" }).fill("411001");
+    await expect(main.getByText(/Estimated delivery by/)).toBeVisible();
+    await expect(place).toBeEnabled();
+    await place.click();
+    await expect(main.getByRole("status")).toContainText(/Order IK-\d{4}-\d{6} is placed\./);
+    expect(await orderFor(email)).toHaveLength(1);
+  } finally {
+    await deleteTestOrders(admin!, email);
+    await product.remove();
+  }
+});

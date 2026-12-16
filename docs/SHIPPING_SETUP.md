@@ -58,3 +58,19 @@ with the Shiprocket panel.
 Status mapping goes by Shiprocket's status labels (for example "IN TRANSIT", "RTO DELIVERED"),
 since the numeric status list was not available. Labels with no clear match (such as "Delayed")
 leave the stored status unchanged.
+
+## What customers see (P7.2)
+
+- **Product page › Check delivery:** "Delivers to 560001. Estimated delivery by Tue, 22 Dec."
+  plus your shipping charge from Admin › Settings, or "Sorry, we can't deliver to … yet." The
+  last PIN code checked is remembered on the device.
+- **Checkout:** the estimate appears under the delivery address (saved or typed) and updates as
+  the PIN code changes. A PIN code no courier serves blocks the order, in the browser and again on
+  the server.
+- **Which date:** Shiprocket's recommended courier (the one a shipment gets when staff don't pick
+  one); if none is recommended, the slowest quote, so the date is not optimistic.
+- **Prices:** customers pay your shipping fee from Admin › Settings, not Shiprocket's rate.
+- **When Shiprocket can't be reached:** customers see "We couldn't check delivery just now" on the
+  product page; checkout shows nothing and still takes the order. Answers are kept for 30 minutes
+  per PIN code, and each visitor can check 30 times in 10 minutes.
+- Answers from the TEST/MOCK adapter carry a TEST/MOCK badge.

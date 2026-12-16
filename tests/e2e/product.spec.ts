@@ -30,7 +30,8 @@ test.describe("product page", () => {
     await expect(page.getByText("No products match these filters.")).toBeVisible();
   });
 
-  test("PIN checker validates and does not invent delivery estimates", async ({ page }) => {
+  test("PIN checker validates, then shows the labelled test estimate and the store's shipping charge", async ({ page }) => {
+    // The e2e server runs the TEST/MOCK shipping adapter (no Shiprocket values).
     await page.goto("/products/sample-oxford-shirt");
     const form = page.locator("form", { hasText: "Check delivery" });
     await form.getByPlaceholder("PIN code").fill("01234");
@@ -38,7 +39,20 @@ test.describe("product page", () => {
     await expect(form.getByRole("status")).toHaveText("Enter a valid 6-digit PIN code.");
     await form.getByPlaceholder("PIN code").fill("560001");
     await form.getByRole("button", { name: "Check" }).click();
-    await expect(form.getByRole("status")).toContainText("aren't available yet");
+    const status = form.getByRole("status");
+    await expect(status).toContainText(/Delivers to 560001\. Estimated delivery by \w{3}, \d{1,2} \w{3}\./);
+    await expect(status).toContainText("TEST/MOCK");
+    await expect(status).toContainText("Test estimate, not from a courier.");
+    await expect(status).toContainText(/Free shipping\.|Shipping ₹/);
+
+    await form.getByPlaceholder("PIN code").fill("999999");
+    await form.getByRole("button", { name: "Check" }).click();
+    await expect(status).toContainText("Sorry, we can't deliver to 999999 yet.");
+    await expect(status).not.toContainText("TEST/MOCK");
+
+    // The last PIN code checked is remembered on this device.
+    await page.reload();
+    await expect(page.locator("form", { hasText: "Check delivery" }).getByPlaceholder("PIN code")).toHaveValue("999999");
   });
 
   test("size guide shows no invented measurements", async ({ page }) => {

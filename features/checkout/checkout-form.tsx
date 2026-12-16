@@ -8,6 +8,7 @@ import { CartTotals } from "@/features/cart/cart-lines";
 import { cartActions, useCart } from "@/features/cart/cart-store";
 import { formatINR } from "@/lib/money";
 import { placeOrder, type PlaceOrderResult } from "./actions";
+import { DeliveryEstimate } from "./delivery-estimate";
 import { MockGateway } from "./mock-gateway";
 import { usePayment } from "./use-payment";
 
@@ -36,6 +37,9 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
   const [choice, setChoice] = useState<string>(() => (addresses.find((a) => a.isDefault) ?? addresses[0])?.id ?? NEW);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<PlaceOrderResult | null>(null);
+  const [typedPincode, setTypedPincode] = useState("");
+  // The PIN code the courier cannot reach, while it is the one chosen.
+  const [blockedPincode, setBlockedPincode] = useState<string | null>(null);
   // One token per checkout attempt: a double submit or retry returns the same order.
   const token = useRef<string | null>(null);
   const id = useId();
@@ -68,6 +72,9 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
   }
 
   const fields = result && !result.ok ? (result.fields ?? {}) : {};
+  const pincode = choice === NEW ? typedPincode : (addresses.find((a) => a.id === choice)?.pincode ?? "");
+  const units = cart.lines.reduce((n, l) => n + l.quantity, 0);
+  const blocked = blockedPincode !== null && blockedPincode === pincode;
   const err = (k: string) => fields[k];
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -111,7 +118,13 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
 
   return (
     <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-      <form onSubmit={submit} noValidate className="space-y-10 lg:col-span-7" aria-describedby={`${id}-status`}>
+      <form
+        onSubmit={submit}
+        onChange={(e) => {
+          const t = e.target;
+          if (t instanceof HTMLInputElement && t.name === "pincode") setTypedPincode(t.value.trim());
+        }}
+        noValidate className="space-y-10 lg:col-span-7" aria-describedby={`${id}-status`}>
         <div id={`${id}-status`}>{result && !result.ok ? <FormMessage tone="error">{result.message}</FormMessage> : null}</div>
 
         <section aria-labelledby={`${id}-contact`} className="space-y-4">
@@ -174,6 +187,7 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
               <p className="text-xs text-ink-2">We deliver within India only.</p>
             </div>
           ) : null}
+          <DeliveryEstimate pincode={pincode} units={units} onUnserviceable={setBlockedPincode} />
         </section>
 
         <section aria-labelledby={`${id}-pay`} className="space-y-4">
@@ -185,7 +199,7 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
           </p>
           <button
             type="submit"
-            disabled={submitting || cartPending || cart.hasIssues}
+            disabled={submitting || cartPending || cart.hasIssues || blocked}
             className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? "Placing order…" : `Place order · ${formatINR(cart.total)}`}

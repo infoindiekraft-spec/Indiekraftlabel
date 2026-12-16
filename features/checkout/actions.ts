@@ -12,6 +12,7 @@ import { priceCart } from "@/features/cart/pricing";
 import { currentCart } from "@/features/cart/session";
 import { computeTotals } from "@/features/cart/totals";
 import { issueOrderAccess } from "@/features/orders/access";
+import { checkDelivery } from "@/features/shipping/delivery";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
 import type { CouponError } from "@/types/cart";
@@ -87,6 +88,16 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     const priced = priceCart(items, details);
     if (priced.hasIssues) {
       return refused("Some items in your cart need attention. Please review your cart.", { cartChanged: true });
+    }
+
+    // A PIN code the courier cannot reach is refused before stock is held. When shipping is not
+    // connected or the provider cannot be asked, the order goes ahead (staff arrange delivery).
+    const units = priced.lines.reduce((n, l) => n + l.quantity, 0);
+    const delivery = await checkDelivery({ pincode: address.pincode, units, value: priced.subtotal });
+    if (delivery.status === "unserviceable") {
+      return refused(`Sorry, we can't deliver to ${address.pincode} yet. Please use another address.`, {
+        fields: typedAddress ? { pincode: "We can't deliver to this PIN code yet." } : undefined,
+      });
     }
 
     const [settings, code] = await Promise.all([getTaxSettings(), cart.coupon()]);

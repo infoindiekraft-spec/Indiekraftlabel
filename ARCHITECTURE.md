@@ -196,3 +196,8 @@ Upstash or Vercel KV later through `lib/rate-limit.ts`.
 - `getShipping()` returns Shiprocket when all its env values are set, otherwise the mock only
   with `SHIPPING_PROVIDER=mock` outside production, otherwise null; with `parcelFor(units)` from
   `SHIPPING_ITEM_WEIGHT_GRAMS` and `SHIPPING_PARCEL_CM`. Setup: docs/SHIPPING_SETUP.md.
+- Delivery estimates (P7.2): `features/shipping/delivery.ts` `checkDelivery()` turns a provider
+  answer into off / unknown / unserviceable / serviceable with one date (recommended courier,
+  else the slowest quote), cached 30 minutes per PIN, parcel and value band. Used by the
+  product page action (`checkPincode`), the checkout estimate (`checkCartDelivery`) and
+  `placeOrder`, which refuses unserviceable PIN codes but never blocks on provider outages.
