@@ -34,6 +34,8 @@ const serverSchema = z.object({
   SHIPPING_PICKUP_PINCODE: z.string().regex(/^[1-9][0-9]{5}$/, "must be a 6-digit PIN code").optional(),
   // Packed weight of one item (grams) and the box size (cm, LxBxH, e.g. 30x25x5).
   SHIPPING_ITEM_WEIGHT_GRAMS: z.coerce.number().int().min(1).max(30_000).optional(),
+  // Token Shiprocket sends with tracking webhooks (x-api-key header). P7.3.
+  SHIPROCKET_WEBHOOK_TOKEN: z.string().min(16, "use at least 16 characters").max(200).optional(),
   SHIPPING_PARCEL_CM: z.string().regex(/^\d{1,3}(\.\d)?x\d{1,3}(\.\d)?x\d{1,3}(\.\d)?$/, "must look like 30x25x5").optional(),
 });
 
@@ -61,6 +63,7 @@ function serverEnv() {
       SHIPPING_PICKUP_PINCODE: process.env.SHIPPING_PICKUP_PINCODE || undefined,
       SHIPPING_ITEM_WEIGHT_GRAMS: process.env.SHIPPING_ITEM_WEIGHT_GRAMS || undefined,
       SHIPPING_PARCEL_CM: process.env.SHIPPING_PARCEL_CM || undefined,
+      SHIPROCKET_WEBHOOK_TOKEN: process.env.SHIPROCKET_WEBHOOK_TOKEN || undefined,
     });
     if (!parsed.success) {
       throw new Error(

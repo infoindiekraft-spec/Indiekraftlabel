@@ -78,7 +78,7 @@ export async function getAdminOrder(id: string) {
     .select(
       `*, order_items (*), order_status_history (id, from_status, to_status, changed_by, note, created_at),
        payments (id, provider, provider_payment_id, amount_paise, status, method, error_description, verified_at, refund_id, created_at),
-       shipments (id, provider, courier, awb, tracking_url, status, estimated_delivery, is_mock, shipped_at, delivered_at),
+       shipments (id, provider, provider_shipment_id, courier, awb, tracking_url, status, estimated_delivery, pickup_date, attention, last_synced_at, is_mock, shipped_at, delivered_at, shipment_events (status, description, location, occurred_at)),
        returns (id, order_item_id, quantity, reason, status, refund_amount_paise, notes, restocked, received_at, refund_id, created_at),
        refunds (id, provider, provider_refund_id, amount_paise, reason, status, is_mock, recorded_only, created_at, processed_at)`,
     )

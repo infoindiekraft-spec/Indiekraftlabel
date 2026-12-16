@@ -31,6 +31,7 @@ export const footerLinks = [
   {
     title: "Help",
     links: [
+      { label: "Track your order", href: "/track" },
       { label: "Contact", href: "/contact" },
       { label: "FAQ", href: "/faq" },
       { label: "Shipping policy", href: "/shipping-policy" },

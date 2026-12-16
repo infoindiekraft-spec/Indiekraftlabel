@@ -202,6 +202,7 @@ export class ShiprocketProvider implements ShippingProvider {
       })),
       payment_method: input.paymentMethod === "cod" ? "COD" : "Prepaid",
       sub_total: rupees(input.subTotal),
+      ...(input.discount > 0 ? { total_discount: rupees(input.discount) } : {}),
       shipping_charges: rupees(input.shippingCharged),
       weight: Number(kg(input.parcel.weightGrams)),
       length: input.parcel.lengthCm,

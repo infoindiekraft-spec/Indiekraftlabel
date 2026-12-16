@@ -585,14 +585,14 @@ isOneToOne: false
                   ]
                 },"shipments": {
                   Row: {
-                    "awb": string | null,"courier": string | null,"created_at": string,"delivered_at": string | null,"estimated_delivery": string | null,"id": string,"is_mock": boolean,"order_id": string,"provider": string,"provider_shipment_id": string | null,"shipped_at": string | null,"status": Database["public"]['Enums']["shipment_status"],"tracking_url": string | null,"updated_at": string
+                    "attention": string | null,"awb": string | null,"courier": string | null,"created_at": string,"delivered_at": string | null,"estimated_delivery": string | null,"id": string,"is_mock": boolean,"last_synced_at": string | null,"order_id": string,"pickup_date": string | null,"provider": string,"provider_shipment_id": string | null,"shipped_at": string | null,"status": Database["public"]['Enums']["shipment_status"],"tracking_url": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "awb"?: string | null,"courier"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"estimated_delivery"?: string | null,"id"?: string,"is_mock"?: boolean,"order_id": string,"provider": string,"provider_shipment_id"?: string | null,"shipped_at"?: string | null,"status"?: Database["public"]['Enums']["shipment_status"],"tracking_url"?: string | null,"updated_at"?: string
+                    "attention"?: string | null,"awb"?: string | null,"courier"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"estimated_delivery"?: string | null,"id"?: string,"is_mock"?: boolean,"last_synced_at"?: string | null,"order_id": string,"pickup_date"?: string | null,"provider": string,"provider_shipment_id"?: string | null,"shipped_at"?: string | null,"status"?: Database["public"]['Enums']["shipment_status"],"tracking_url"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "awb"?: string | null,"courier"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"estimated_delivery"?: string | null,"id"?: string,"is_mock"?: boolean,"order_id"?: string,"provider"?: string,"provider_shipment_id"?: string | null,"shipped_at"?: string | null,"status"?: Database["public"]['Enums']["shipment_status"],"tracking_url"?: string | null,"updated_at"?: string
+                    "attention"?: string | null,"awb"?: string | null,"courier"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"estimated_delivery"?: string | null,"id"?: string,"is_mock"?: boolean,"last_synced_at"?: string | null,"order_id"?: string,"pickup_date"?: string | null,"provider"?: string,"provider_shipment_id"?: string | null,"shipped_at"?: string | null,"status"?: Database["public"]['Enums']["shipment_status"],"tracking_url"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -791,6 +791,9 @@ isOneToOne: false
               "email": string,"full_name": string,"last_sign_in_at": string,"roles": (string)[],"user_id": string
             }[]
                            },
+"apply_shipment_tracking":
+{ Args: { "p_courier"?: string,"p_delivered_at"?: string,"p_estimated_delivery"?: string,"p_events"?: Json,"p_shipment_id": string,"p_status"?: Database["public"]['Enums']["shipment_status"],"p_tracking_url"?: string }; Returns: Database["public"]['Enums']["shipment_status"]
+                           },
 "begin_payment_event":
 { Args: { "p_event_id": string,"p_event_type": string,"p_payload": Json,"p_provider": string }; Returns: string
                            },
@@ -905,6 +908,9 @@ isOneToOne: false
                            },
 "settle_order_returns":
 { Args: { "p_note"?: string,"p_order_id": string }; Returns: undefined
+                           },
+"shipment_status_rank":
+{ Args: { "s": Database["public"]['Enums']["shipment_status"] }; Returns: number
                            },
 "ticket_customer_reply":
 { Args: { "p_body": string,"p_ticket_id": string,"p_user_id": string }; Returns: string

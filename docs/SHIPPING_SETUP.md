@@ -74,3 +74,39 @@ leave the stored status unchanged.
   product page; checkout shows nothing and still takes the order. Answers are kept for 30 minutes
   per PIN code, and each visitor can check 30 times in 10 minutes.
 - Answers from the TEST/MOCK adapter carry a TEST/MOCK badge.
+
+## Shipments, tracking and status updates (P7.3)
+
+**Booking (Admin › Orders › an order › Courier):** "Book courier" creates the Shiprocket order
+(with our order number), assigns Shiprocket's recommended courier and AWB, and requests pickup.
+Each step is saved before the next. If one fails (wallet empty, address refused, Shiprocket down),
+the panel says which step stopped and why, and **Continue booking** carries on from there; steps
+already done are never repeated. **Cancel shipment…** works until the parcel is picked up and
+leaves the order unchanged, so you can book again. Manual tracking (courier, AWB, link) is still
+there for parcels sent outside Shiprocket, and steps aside while a courier shipment is live.
+
+**Status updates:** the order follows the parcel. Picked up / in transit → Shipped, out for
+delivery → Out for delivery, delivered → Delivered, each noted "Courier update" in the order
+history. Updates never move a shipment backwards. Failed delivery attempts and returns to origin
+(RTO) are flagged on the order for staff; nothing is cancelled or refunded automatically.
+
+**Webhook (set this up in Shiprocket):**
+1. Choose a random token of 16+ characters and set it in Vercel as `SHIPROCKET_WEBHOOK_TOKEN`.
+2. In Shiprocket › Settings › API › Webhooks, add the URL
+   `https://<your domain>/api/webhooks/courier-updates` with the same token, and enable it.
+   The path avoids the word "shiprocket", which Shiprocket is reported to refuse in webhook URLs.
+3. Shiprocket sends the token in the `x-api-key` header; anything else is refused (401).
+
+The webhook format and header are taken from Shiprocket's published webhook type and common
+practice, not checked against a live account: confirm the first real update arrives (the order's
+Courier panel shows "Updated" times and courier scans).
+
+**Daily sync:** `/api/cron/sync-shipments` (Vercel Cron, daily at 04:43 UTC, `CRON_SECRET`) reads
+tracking for up to 40 live shipments in case a webhook was missed. Staff can also press
+**Refresh tracking** on an order at any time.
+
+**Customers:** `/track` (footer "Track your order"): order number plus the email or mobile number
+used at checkout; 10 lookups an hour per person; every mismatch gets the same answer. The browser
+that placed the order and the signed-in owner can open `/track/<order number>` directly (linked
+from Account › Orders). The page shows the status, expected date, a progress bar, courier scans and
+the courier's own tracking link. Test shipments carry a TEST/MOCK badge and never link to a courier.

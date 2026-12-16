@@ -201,3 +201,12 @@ Upstash or Vercel KV later through `lib/rate-limit.ts`.
   else the slowest quote), cached 30 minutes per PIN, parcel and value band. Used by the
   product page action (`checkPincode`), the checkout estimate (`checkCartDelivery`) and
   `placeOrder`, which refuses unserviceable PIN codes but never blocks on provider outages.
+- Shipments (P7.3): `features/shipping/fulfil.ts` books step by step (claim row → provider order →
+  AWB → pickup → first tracking read), saving each step so a retry resumes and never books twice;
+  one live courier shipment per order (partial unique index). All tracking goes through
+  `apply_shipment_tracking` (service role): no backwards moves, scans stored once, the order walks
+  forward through allowed statuses with a "Courier update" note, never cancelled or returned
+  automatically. Sources: the courier webhook `/api/webhooks/courier-updates` (token in
+  `x-api-key`), the daily `/api/cron/sync-shipments`, and staff "Refresh tracking". Customers see
+  `TrackingView` on `/track` (order number + email/phone via `verify_order_contact`) and
+  `/track/[orderNumber]` (owner or ordering browser).

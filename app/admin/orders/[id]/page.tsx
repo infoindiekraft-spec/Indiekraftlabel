@@ -6,6 +6,7 @@ import { getAdminOrder, OrderAdminError, refundCheck } from "@/database/admin/or
 import { getReturnWindowDays } from "@/database/settings";
 import { AdminHeading, AdminSkeleton } from "@/features/admin/components/ui";
 import { requireStaff } from "@/features/admin/guard";
+import { CourierPanel } from "@/features/admin/orders/components/courier-panel";
 import { OpenReturnForm, RefundPanel, ReturnItem, StatusControl, TrackingForm, type ReturnRow } from "@/features/admin/orders/components/order-controls";
 import { manualNextStatuses, RETURNABLE, returnedQuantities, suggestedRefund, TRACKABLE, unrefundedReturns } from "@/features/admin/orders/format";
 import { idSchema } from "@/features/admin/products/schemas";
@@ -13,7 +14,9 @@ import { roleAllows } from "@/features/admin/roles";
 import { StatusPill } from "@/features/orders/status-pill";
 import { formatINR } from "@/lib/money";
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, SHIPMENT_STATUS_LABEL } from "@/lib/order-status";
+import { SHIPPABLE } from "@/features/shipping/fulfil";
 import { getPaymentProvider } from "@/services/payments";
+import { getShipping } from "@/services/shipping";
 
 export const metadata = { title: "Order" };
 
@@ -35,6 +38,11 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
   const itemLabel = new Map(order.order_items.map((i) => [i.id, `${i.product_name} · ${i.colour} · ${i.size}`]));
   const manual = order.shipments.find((s) => s.provider === "manual") ?? null;
   const mock = order.payments.some((p) => p.provider === "mock");
+  const live = order.shipments.find((s) => s.provider !== "manual" && s.status !== "cancelled") ?? null;
+  const courier = live
+    ? { ...live, events: [...live.shipment_events].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)) }
+    : null;
+  const shipping = getShipping();
 
   const taken = returnedQuantities(order.returns);
   const returnable = RETURNABLE.includes(order.status)
@@ -174,13 +182,12 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
               </ul>
             ) : <p className="mt-3 text-ink-2">No payment attempt.</p>}
           </section>
-          {order.shipments.filter((s) => s.provider !== "manual").map((s) => (
-            <section key={s.id} aria-label="Courier shipment">
-              <h2 className={heading}>Shipment</h2>
-              {s.is_mock ? <SampleBadge label="Test / mock shipment" /> : null}
-              <p className="mt-2">{SHIPMENT_STATUS_LABEL[s.status]}{s.courier ? ` · ${s.courier}` : ""}{s.awb ? ` · AWB ${s.awb}` : ""}</p>
-            </section>
-          ))}
+          <CourierPanel
+            orderId={order.id}
+            shipment={courier}
+            provider={shipping ? { name: shipping.provider.name, isMock: shipping.provider.isMock } : null}
+            canBook={SHIPPABLE.includes(order.status) && !manual?.awb}
+          />
           {manual ? (
             <p className="text-ink-2">
               Shipment: {SHIPMENT_STATUS_LABEL[manual.status]}
@@ -188,7 +195,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
               {manual.delivered_at ? ` · delivered ${day.format(new Date(manual.delivered_at))}` : ""}
             </p>
           ) : null}
-          {TRACKABLE.includes(order.status) ? <TrackingForm orderId={order.id} shipment={manual} /> : null}
+          {TRACKABLE.includes(order.status) && !courier ? <TrackingForm orderId={order.id} shipment={manual} /> : null}
         </aside>
       </div>
     </>

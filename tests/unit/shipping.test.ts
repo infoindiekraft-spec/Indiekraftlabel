@@ -466,7 +466,50 @@ function newShipment(): NewShipment {
     items: [{ sku: "LS-M-BLU", name: "Linen Shirt", units: 2, unitPrice: 149_950 }],
     paymentMethod: "prepaid",
     subTotal: 299_900,
+    discount: 0,
     shippingCharged: 0,
     parcel,
   };
 }
+
+describe("Shiprocket webhook", () => {
+  it("reads the AWB, status, dates and scans", async () => {
+    const { parseShiprocketWebhook } = await import("@/features/shipping/shiprocket-webhook");
+    expect(
+      parseShiprocketWebhook({
+        awb: 19041211125783,
+        courier_name: "Courier A",
+        current_status: "IN TRANSIT",
+        shipment_status: "OUT FOR DELIVERY",
+        current_timestamp: "23 05 2026 11:43:52",
+        etd: "2026-12-19 18:00:00",
+        delivered_date: "",
+        scans: [
+          { date: "2026-12-19 09:00:00", activity: "Out for delivery", location: "Pune", "sr-status-label": "OUT FOR DELIVERY" },
+          { date: "", activity: "No date" },
+          "junk",
+        ],
+        extra_field: { ignored: true },
+      }),
+    ).toEqual({
+      awb: "19041211125783",
+      tracking: {
+        status: "out_for_delivery",
+        courierName: "Courier A",
+        estimatedDelivery: "2026-12-19",
+        deliveredAt: null,
+        events: [{ at: "2026-12-19T03:30:00.000Z", status: "out_for_delivery", activity: "Out for delivery", location: "Pune" }],
+      },
+    });
+  });
+
+  it("falls back to the order status label, and ignores bodies without a usable AWB", async () => {
+    const { parseShiprocketWebhook } = await import("@/features/shipping/shiprocket-webhook");
+    expect(parseShiprocketWebhook({ awb: "AWB123", current_status: "DELIVERED", scans: null })?.tracking.status).toBe("delivered");
+    expect(parseShiprocketWebhook({ awb: "AWB123", shipment_status: "Delayed" })?.tracking.status).toBeNull();
+    expect(parseShiprocketWebhook({ awb: "../../etc" })).toBeNull();
+    expect(parseShiprocketWebhook({})).toBeNull();
+    expect(parseShiprocketWebhook(null)).toBeNull();
+    expect(parseShiprocketWebhook("text")).toBeNull();
+  });
+});

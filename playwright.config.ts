@@ -65,6 +65,7 @@ export default defineConfig({
       SHIPPING_PROVIDER: "mock",
       RAZORPAY_WEBHOOK_SECRET: "e2e-webhook-secret-not-real",
       CRON_SECRET: "e2e-cron-secret-not-real-0123456789",
+      SHIPROCKET_WEBHOOK_TOKEN: "e2e-courier-token-not-real",
     },
   },
 });

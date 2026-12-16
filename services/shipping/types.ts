@@ -73,6 +73,8 @@ export type NewShipment = {
   paymentMethod: "prepaid" | "cod";
   /** Goods value after discounts, in paise. */
   subTotal: number;
+  /** Order discount already taken off `subTotal`, in paise. */
+  discount: number;
   /** Shipping charged to the customer, in paise. */
   shippingCharged: number;
   parcel: Parcel;

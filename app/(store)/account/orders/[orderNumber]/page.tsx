@@ -128,9 +128,9 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
           </section>
           <section>
             <h2 className="text-micro uppercase tracking-[0.12em]">Shipment</h2>
-            {order.shipments.length ? (
+            {order.shipments.some((s) => s.status !== "cancelled") ? (
               <ul className="mt-3 space-y-4">
-                {order.shipments.map((s) => (
+                {order.shipments.filter((s) => s.status !== "cancelled").map((s) => (
                   <li key={s.id}>
                     {s.is_mock ? <SampleBadge label="Test / mock shipment" /> : null}
                     <p className="mt-1">{SHIPMENT_STATUS_LABEL[s.status]}</p>
@@ -140,6 +140,9 @@ async function Order({ params }: { params: PageProps<"/account/orders/[orderNumb
                     ) : null}
                   </li>
                 ))}
+                <li>
+                  <Link href={`/track/${order.order_number}`} className="underline underline-offset-4">Tracking details</Link>
+                </li>
               </ul>
             ) : (
               <p className="mt-3 text-ink-2">Not shipped yet.</p>

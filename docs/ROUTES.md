@@ -13,6 +13,8 @@ Status: planned in P1.6. Each route is built in the phase listed.
 | `/cart` | Full cart page (also a drawer) | Dynamic | P2.6, P4.1 |
 | `/checkout` | Contact, delivery address, coupon, place order, then Razorpay Checkout (TEST/MOCK window in local testing); guest or signed in; sample mode explains it cannot take orders | Dynamic | P4.5–P4.6 |
 | `/order-success`, `/order-failed` | Payment outcome; visible to the order owner or the browser that placed it; failed page retries payment or explains expiry, cancellation and refunds; success page shows delivery progress | Dynamic | P4.6–P4.8 |
+| `/track` | Tracking lookup by order number plus email or phone (10 an hour) | Static shell, server action | P7.3 |
+| `/track/[orderNumber]` | Tracking for the order owner or the browser that placed it; others get not found | Dynamic | P7.3 |
 | `/track-order` | Order tracking (guest: order no. + email/phone) | Dynamic | P7.3 |
 | `/about`, `/contact`, `/faq` | Content pages (contact: support request form and Help button, streamed, P6.4) | Cached | P2.6 |
 | `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms` | Policy drafts (owner/legal review) | Cached | P2.6 |
@@ -55,7 +57,8 @@ settings, roles, audit log. Admin pages are `noindex`. Layout and guard: P5.1.
 | Route | Purpose | Phase |
 |---|---|---|
 | `/api/webhooks/razorpay` | Razorpay webhook (raw body, HMAC) | P4.7 |
-| `/api/webhooks/shipping` | Shipping status updates | P7.3 |
+| `/api/webhooks/courier-updates` | Shiprocket tracking webhook (token in `x-api-key`; path avoids "shiprocket") | P7.3 |
+| `/api/cron/sync-shipments` | Daily tracking sync for live shipments (`CRON_SECRET`) | P7.3 |
 | `/sitemap.xml`, `/robots.txt` | SEO | P8.4 |
 
 Mutations other than webhooks use server actions with Zod validation.
