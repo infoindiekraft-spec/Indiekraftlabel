@@ -55,7 +55,7 @@ insert into public.support_messages (id, ticket_id, author, body) values
   ('fe300000-0000-0000-0000-000000000001', 'fe200000-0000-0000-0000-000000000001', 'customer', 'Which size?'),
   ('fe300000-0000-0000-0000-000000000002', 'fe200000-0000-0000-0000-000000000001', 'assistant', 'Let me check'),
   ('fe300000-0000-0000-0000-000000000003', 'fe200000-0000-0000-0000-000000000001', 'agent', 'Go one size up.');
-select is((select count(*)::int from public.email_outbox where kind = 'ticket_reply'), 1, 'only staff replies are emailed');
+select is((select count(*)::int from public.email_outbox where kind = 'ticket_reply' and ref_id in ('fe300000-0000-0000-0000-000000000001', 'fe300000-0000-0000-0000-000000000002', 'fe300000-0000-0000-0000-000000000003')), 1, 'only staff replies are emailed');
 select is((select recipient::text from public.email_outbox where kind = 'ticket_reply' and ref_id = 'fe300000-0000-0000-0000-000000000003'), 'helpme@example.com', 'the reply goes to the ticket email');
 
 -- Newsletter ---------------------------------------------------------------------------------
