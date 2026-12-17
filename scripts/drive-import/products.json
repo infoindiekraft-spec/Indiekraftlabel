@@ -1,0 +1,821 @@
+[
+  {
+    "slug": "yellow-floral-motif-kids-3-piece-kurta-set",
+    "name": "Yellow Floral Motif Kids' 3-Piece Kurta Set",
+    "sku": "IK-KIDS-K3-01",
+    "description": "Three-piece kids' set: printed kurta, sleeveless printed jacket and white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "jacket",
+      "ethnic",
+      "3-piece"
+    ],
+    "mrpRupees": 2499,
+    "size": "24",
+    "colour": "Yellow",
+    "photos": [
+      {
+        "file": "yellow-floral-motif-kids-3-piece-kurta-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Yellow Floral Motif Kids' 3-Piece Kurta Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "mustard-garden-floral-kids-3-piece-kurta-set",
+    "name": "Mustard Garden Floral Kids' 3-Piece Kurta Set",
+    "sku": "IK-KIDS-K3-02",
+    "description": "Three-piece kids' set: printed kurta, sleeveless printed jacket and white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "jacket",
+      "ethnic",
+      "3-piece"
+    ],
+    "mrpRupees": 2499,
+    "size": "24",
+    "colour": "Mustard",
+    "photos": [
+      {
+        "file": "mustard-garden-floral-kids-3-piece-kurta-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Mustard Garden Floral Kids' 3-Piece Kurta Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "teal-leaf-kids-kurta-pyjama-set",
+    "name": "Teal Leaf Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-01",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Teal",
+    "photos": [
+      {
+        "file": "teal-leaf-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Teal Leaf Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "red-and-grey-ogee-kids-kurta-pyjama-set",
+    "name": "Red and Grey Ogee Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-02",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "red-and-grey-ogee-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Red and Grey Ogee Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "mustard-elephant-and-palace-kids-kurta-pyjama-set",
+    "name": "Mustard Elephant and Palace Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-03",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Mustard",
+    "photos": [
+      {
+        "file": "mustard-elephant-and-palace-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Mustard Elephant and Palace Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-leaf-motif-kids-kurta-pyjama-set",
+    "name": "Maroon Leaf Motif Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-04",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-leaf-motif-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon Leaf Motif Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "hello-summer-kids-kurta-pyjama-set",
+    "name": "Hello Summer Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-05",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Off-white",
+    "photos": [
+      {
+        "file": "hello-summer-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Hello Summer Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "royal-elephant-parade-kids-kurta-pyjama-set",
+    "name": "Royal Elephant Parade Kids' Kurta Pyjama Set",
+    "sku": "IK-KIDS-KP-06",
+    "description": "Printed kids' kurta with a band collar and button placket, paired with a white pyjama. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "kurta",
+      "kurta-pyjama",
+      "ethnic"
+    ],
+    "mrpRupees": 1999,
+    "size": "24",
+    "colour": "Off-white",
+    "photos": [
+      {
+        "file": "royal-elephant-parade-kids-kurta-pyjama-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Royal Elephant Parade Kids' Kurta Pyjama Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-tiger-and-fern-kids-co-ord-set",
+    "name": "Maroon Tiger and Fern Kids' Co-ord Set",
+    "sku": "IK-KIDS-CO-01",
+    "description": "Kids' co-ord set: half-sleeve printed shirt with matching elastic-waist shorts. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "co-ord",
+      "shirt-and-shorts"
+    ],
+    "mrpRupees": null,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-tiger-and-fern-kids-co-ord-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon Tiger and Fern Kids' Co-ord Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "blue-beach-elephants-kids-co-ord-set",
+    "name": "Blue Beach Elephants Kids' Co-ord Set",
+    "sku": "IK-KIDS-CO-02",
+    "description": "Kids' co-ord set: half-sleeve printed shirt with matching elastic-waist shorts. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "co-ord",
+      "shirt-and-shorts"
+    ],
+    "mrpRupees": null,
+    "size": "24",
+    "colour": "Blue",
+    "photos": [
+      {
+        "file": "blue-beach-elephants-kids-co-ord-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Blue Beach Elephants Kids' Co-ord Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "pastel-elephants-kids-co-ord-set",
+    "name": "Pastel Elephants Kids' Co-ord Set",
+    "sku": "IK-KIDS-CO-03",
+    "description": "Kids' co-ord set: half-sleeve printed shirt with matching elastic-waist shorts. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "co-ord",
+      "shirt-and-shorts"
+    ],
+    "mrpRupees": null,
+    "size": "24",
+    "colour": "Off-white",
+    "photos": [
+      {
+        "file": "pastel-elephants-kids-co-ord-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Pastel Elephants Kids' Co-ord Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "grey-beach-elephants-kids-co-ord-set",
+    "name": "Grey Beach Elephants Kids' Co-ord Set",
+    "sku": "IK-KIDS-CO-04",
+    "description": "Kids' co-ord set: half-sleeve printed shirt with matching elastic-waist shorts. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "co-ord",
+      "shirt-and-shorts"
+    ],
+    "mrpRupees": null,
+    "size": "24",
+    "colour": "Grey",
+    "photos": [
+      {
+        "file": "grey-beach-elephants-kids-co-ord-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Grey Beach Elephants Kids' Co-ord Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "owls-and-autumn-trees-kids-co-ord-set",
+    "name": "Owls and Autumn Trees Kids' Co-ord Set",
+    "sku": "IK-KIDS-CO-05",
+    "description": "Kids' co-ord set: half-sleeve printed shirt with matching elastic-waist shorts. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "co-ord",
+      "shirt-and-shorts"
+    ],
+    "mrpRupees": null,
+    "size": "24",
+    "colour": "Off-white",
+    "photos": [
+      {
+        "file": "owls-and-autumn-trees-kids-co-ord-set.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Owls and Autumn Trees Kids' Co-ord Set, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "black-medallion-kids-shirt",
+    "name": "Black Medallion Kids' Shirt",
+    "sku": "IK-KIDS-SH-01",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Black",
+    "photos": [
+      {
+        "file": "black-medallion-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Black Medallion Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "black-paisley-kids-shirt",
+    "name": "Black Paisley Kids' Shirt",
+    "sku": "IK-KIDS-SH-02",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Black",
+    "photos": [
+      {
+        "file": "black-paisley-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Black Paisley Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "blue-medallion-kids-shirt",
+    "name": "Blue Medallion Kids' Shirt",
+    "sku": "IK-KIDS-SH-03",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Blue",
+    "photos": [
+      {
+        "file": "blue-medallion-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Blue Medallion Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "beige-star-geometric-kids-shirt",
+    "name": "Beige Star Geometric Kids' Shirt",
+    "sku": "IK-KIDS-SH-04",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Beige",
+    "photos": [
+      {
+        "file": "beige-star-geometric-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Beige Star Geometric Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "cream-tribal-figures-kids-shirt",
+    "name": "Cream Tribal Figures Kids' Shirt",
+    "sku": "IK-KIDS-SH-05",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "cream-tribal-figures-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Cream Tribal Figures Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "teal-and-brown-medallion-kids-shirt",
+    "name": "Teal and Brown Medallion Kids' Shirt",
+    "sku": "IK-KIDS-SH-06",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "teal-and-brown-medallion-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Teal and Brown Medallion Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-folk-panel-kids-shirt",
+    "name": "Maroon Folk Panel Kids' Shirt",
+    "sku": "IK-KIDS-SH-07",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-folk-panel-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon Folk Panel Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-patchwork-kids-shirt",
+    "name": "Maroon Patchwork Kids' Shirt",
+    "sku": "IK-KIDS-SH-08",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-patchwork-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon Patchwork Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-arch-paisley-kids-shirt",
+    "name": "Maroon Arch Paisley Kids' Shirt",
+    "sku": "IK-KIDS-SH-09",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-arch-paisley-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon Arch Paisley Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "wine-paisley-vine-kids-shirt",
+    "name": "Wine Paisley Vine Kids' Shirt",
+    "sku": "IK-KIDS-SH-10",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Wine",
+    "photos": [
+      {
+        "file": "wine-paisley-vine-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Wine Paisley Vine Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "teal-elephant-kids-shirt",
+    "name": "Teal Elephant Kids' Shirt",
+    "sku": "IK-KIDS-SH-11",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Teal",
+    "photos": [
+      {
+        "file": "teal-elephant-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Teal Elephant Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "earth-tone-tribal-mosaic-kids-shirt",
+    "name": "Earth Tone Tribal Mosaic Kids' Shirt",
+    "sku": "IK-KIDS-SH-12",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Brown",
+    "photos": [
+      {
+        "file": "earth-tone-tribal-mosaic-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Earth Tone Tribal Mosaic Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "mint-floral-trellis-kids-shirt",
+    "name": "Mint Floral Trellis Kids' Shirt",
+    "sku": "IK-KIDS-SH-13",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Mint",
+    "photos": [
+      {
+        "file": "mint-floral-trellis-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Mint Floral Trellis Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "cream-owl-kids-shirt",
+    "name": "Cream Owl Kids' Shirt",
+    "sku": "IK-KIDS-SH-14",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "cream-owl-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Cream Owl Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "maroon-and-yellow-hexagon-floral-kids-shirt",
+    "name": "Maroon and Yellow Hexagon Floral Kids' Shirt",
+    "sku": "IK-KIDS-SH-15",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Maroon",
+    "photos": [
+      {
+        "file": "maroon-and-yellow-hexagon-floral-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Maroon and Yellow Hexagon Floral Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "cream-folk-spiral-kids-shirt",
+    "name": "Cream Folk Spiral Kids' Shirt",
+    "sku": "IK-KIDS-SH-16",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "cream-folk-spiral-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Cream Folk Spiral Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "blue-safari-kids-shirt",
+    "name": "Blue Safari Kids' Shirt",
+    "sku": "IK-KIDS-SH-17",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "blue-safari-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Blue Safari Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "red-safari-kids-shirt",
+    "name": "Red Safari Kids' Shirt",
+    "sku": "IK-KIDS-SH-18",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Cream",
+    "photos": [
+      {
+        "file": "red-safari-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Red Safari Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "aqua-beach-elephants-kids-shirt",
+    "name": "Aqua Beach Elephants Kids' Shirt",
+    "sku": "IK-KIDS-SH-19",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Aqua",
+    "photos": [
+      {
+        "file": "aqua-beach-elephants-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Aqua Beach Elephants Kids' Shirt, laid flat"
+      }
+    ]
+  },
+  {
+    "slug": "teal-and-olive-leaf-fan-kids-shirt",
+    "name": "Teal and Olive Leaf Fan Kids' Shirt",
+    "sku": "IK-KIDS-SH-20",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Off-white",
+    "photos": [
+      {
+        "file": "teal-and-olive-leaf-fan-kids-shirt-1.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Teal and Olive Leaf Fan Kids' Shirt, laid flat"
+      },
+      {
+        "file": "teal-and-olive-leaf-fan-kids-shirt-2.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Teal and Olive Leaf Fan Kids' Shirt, laid flat (second view)"
+      }
+    ]
+  },
+  {
+    "slug": "olive-tropical-leaf-kids-shirt",
+    "name": "Olive Tropical Leaf Kids' Shirt",
+    "sku": "IK-KIDS-SH-21",
+    "description": "Half-sleeve printed kids' shirt with a classic collar, button front and chest pocket. Size 24.",
+    "care": "Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron.",
+    "tags": [
+      "kids",
+      "shirt",
+      "half-sleeve",
+      "printed"
+    ],
+    "mrpRupees": 999,
+    "size": "24",
+    "colour": "Olive",
+    "photos": [
+      {
+        "file": "olive-tropical-leaf-kids-shirt.jpg",
+        "width": 1200,
+        "height": 1600,
+        "alt": "Olive Tropical Leaf Kids' Shirt, laid flat"
+      }
+    ]
+  }
+]

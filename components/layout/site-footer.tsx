@@ -6,8 +6,9 @@ export function SiteFooter({ instagram }: { instagram: { url: string; handle: st
   return (
     <footer className="mt-auto border-t border-line bg-paper">
       <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
-        <div className="min-w-0 md:col-span-5">
-          <p aria-hidden className="font-display text-[clamp(1.75rem,8.5vw,3.5rem)] leading-none">
+        {/* The wordmark is sized by its own column (container units), so it never runs into the links. */}
+        <div className="@container min-w-0 md:col-span-5">
+          <p aria-hidden className="font-display text-[clamp(1.75rem,14cqi,3.5rem)] leading-none">
             INDIEKRAFT
           </p>
           <p className="mt-6 max-w-sm text-sm text-ink-2">
@@ -35,7 +36,8 @@ export function SiteFooter({ instagram }: { instagram: { url: string; handle: st
           ))}
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 border-t border-line px-gutter py-6 text-xs text-ink-2 sm:flex-row sm:items-center sm:justify-between">
+      {/* Extra space at the bottom keeps the floating Help button off these links. */}
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 border-t border-line px-gutter pt-6 pb-24 text-xs text-ink-2 sm:flex-row sm:items-center sm:justify-between">
         <p>© Indiekraft</p>
         <a
           href={instagram.url}
