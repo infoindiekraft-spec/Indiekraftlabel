@@ -291,7 +291,7 @@ export function SocialGallery({
 
 export function NewsletterSection() {
   return (
-    <ScrollReveal as="section" className="border-t border-line py-24 md:py-32">
+    <ScrollReveal as="section" className="bg-marigold-soft py-24 md:py-32">
       <Container className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end">
         <div data-reveal className="md:col-span-6">
           <Eyebrow>Newsletter</Eyebrow>

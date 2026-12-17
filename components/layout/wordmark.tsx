@@ -1,17 +1,11 @@
 import Link from "next/link";
+import { LogoMark } from "./logo";
 
-/**
- * Typographic placeholder for the Indiekraft logo.
- * REPLACE WITH INDIEKRAFT LOGO (SVG) once supplied — see docs/BRAND.md.
- */
+/** Header logo: the owner's signature logo, linking home. */
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <Link
-      href="/"
-      aria-label="Indiekraft home"
-      className={`font-display text-xl tracking-[0.18em] md:text-2xl ${className}`}
-    >
-      INDIEKRAFT
+    <Link href="/" aria-label="Indiekraft home" className={`block text-ink ${className}`}>
+      <LogoMark className="h-14 md:h-16" />
     </Link>
   );
 }

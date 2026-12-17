@@ -14,7 +14,7 @@ export function RetryPayment({ orderNumber, total }: { orderNumber: string; tota
         type="button"
         onClick={() => void payment.pay(orderNumber)}
         disabled={payment.busy}
-        className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40"
+        className="flex h-12 w-full items-center justify-center bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:opacity-40"
       >
         {payment.busy ? "Opening payment…" : `Try again · ${formatINR(total)}`}
       </button>

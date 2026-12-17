@@ -61,7 +61,7 @@ function FilterFields({ facets, query, idPrefix }: { facets: FacetValues; query:
                   defaultChecked={query.sizes?.includes(s)}
                   className="peer sr-only"
                 />
-                <span className="flex h-10 min-w-11 items-center justify-center border border-line px-2 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-clay">
+                <span className="flex h-10 min-w-11 items-center justify-center border border-line px-2 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-olive">
                   {s}
                 </span>
               </label>
@@ -84,7 +84,7 @@ function FilterFields({ facets, query, idPrefix }: { facets: FacetValues; query:
                   className="peer sr-only"
                 />
                 <span
-                  className="h-5 w-5 rounded-full border-2 border-paper outline outline-1 outline-line peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-clay"
+                  className="h-5 w-5 rounded-full border-2 border-paper outline outline-1 outline-line peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-olive"
                   style={{ background: c.hex }}
                 />
                 {c.name}
@@ -224,7 +224,7 @@ export function MobileFilters({ facets, query, activeCount }: FilterProps) {
             >
               Clear all
             </button>
-            <button type="submit" className="h-12 flex-1 bg-ink text-micro uppercase tracking-[0.12em] text-paper">
+            <button type="submit" className="h-12 flex-1 bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink">
               Show results
             </button>
           </div>

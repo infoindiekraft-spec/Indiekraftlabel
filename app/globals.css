@@ -1,16 +1,23 @@
 @import "tailwindcss";
 
 /*
- * Indiekraft design tokens (interim — see docs/DESIGN_SYSTEM.md).
- * Change values here to restyle the whole site.
+ * Indiekraft design tokens, taken from the logo: black signature script,
+ * marigold watercolour splash, sage brush stroke, cream ground.
+ * See docs/DESIGN_SYSTEM.md. Change values here to restyle the whole site.
  */
 :root {
-  --color-paper: #f5f2ec;
-  --color-paper-2: #eae5dc;
-  --color-ink: #141414;
-  --color-ink-2: #5c5852;
-  --color-line: #d6d0c4;
-  --color-clay: #8a4f32;
+  --color-paper: #fbf7ee;
+  --color-paper-2: #f0f1e1;
+  --color-ink: #1a1a17;
+  --color-ink-2: #57554c;
+  --color-line: #dcd8c6;
+  /* Deep olive from the logo's sage stroke, darkened for AA text contrast. */
+  --color-olive: #4e5d24;
+  /* Brand fills: use behind ink text only (never as text colour). */
+  --color-marigold: #fdc94f;
+  --color-sage: #b4c27a;
+  /* Soft tints of the two brand fills, for section bands. */
+  --color-marigold-soft: #fef3d4;
   --color-success: #2f6b47;
   --color-danger: #a3322a;
 
@@ -41,12 +48,15 @@
   --color-ink: var(--color-ink);
   --color-ink-2: var(--color-ink-2);
   --color-line: var(--color-line);
-  --color-clay: var(--color-clay);
+  --color-olive: var(--color-olive);
+  --color-marigold: var(--color-marigold);
+  --color-sage: var(--color-sage);
+  --color-marigold-soft: var(--color-marigold-soft);
   --color-success: var(--color-success);
   --color-danger: var(--color-danger);
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-garamond);
 
   --text-display-xl: clamp(3.5rem, 12vw, 11rem);
   --text-display-xl--line-height: 0.9;
@@ -75,7 +85,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-clay);
+  outline: 2px solid var(--color-olive);
   outline-offset: 2px;
 }
 

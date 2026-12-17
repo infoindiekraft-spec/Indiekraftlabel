@@ -20,7 +20,7 @@ async function Addresses({ searchParams }: { searchParams: PageProps<"/account/a
         <ul aria-label="Saved addresses" className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {addresses.map((a) => (
             <li key={a.id} className="flex flex-col border border-line p-5">
-              {a.is_default ? <p className="mb-2 text-micro uppercase tracking-[0.12em] text-clay">Default</p> : null}
+              {a.is_default ? <p className="mb-2 text-micro uppercase tracking-[0.12em] text-olive">Default</p> : null}
               <address className="not-italic">
                 <span className="font-medium">{a.name}</span>
                 <br />

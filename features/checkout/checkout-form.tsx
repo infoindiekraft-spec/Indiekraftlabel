@@ -200,7 +200,7 @@ export function CheckoutForm({ signedInEmail, addresses }: { signedInEmail: stri
           <button
             type="submit"
             disabled={submitting || cartPending || cart.hasIssues || blocked}
-            className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-12 w-full items-center justify-center bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? "Placing order…" : `Place order · ${formatINR(cart.total)}`}
           </button>
@@ -272,7 +272,7 @@ function OrderPlaced({
         type="button"
         onClick={onPay}
         disabled={busy}
-        className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40"
+        className="flex h-12 w-full items-center justify-center bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:opacity-40"
       >
         {busy ? "Opening payment…" : `Pay ${formatINR(total)}`}
       </button>

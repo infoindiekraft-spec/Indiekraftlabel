@@ -44,7 +44,7 @@ function ImageField({ label, hint, value, onChange, error, ratio = "aspect-[4/5]
         </div>
         <div className="min-w-48 flex-1 space-y-3">
           <p className="text-xs text-ink-2">{hint} JPG, PNG, WebP or AVIF, up to 10 MB.</p>
-          {value?.path.startsWith("/placeholders/") ? <p className="text-xs text-clay">Placeholder: upload your own photo.</p> : null}
+          {value?.path.startsWith("/placeholders/") ? <p className="text-xs text-olive">Placeholder: upload your own photo.</p> : null}
           <div className="flex flex-wrap items-center gap-3">
             <label className={`${buttonClass("secondary", "h-10!")} cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-50`}>
               {value ? "Replace photo" : "Upload photo"}

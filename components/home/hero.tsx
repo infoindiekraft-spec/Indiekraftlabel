@@ -6,6 +6,7 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { buttonClass } from "@/components/ui/button";
 import type { ContentOf } from "@/features/content/schema";
 import { mediaUrl } from "@/lib/media";
+import { LogoMark } from "@/components/layout/logo";
 import { HeroMedia } from "./hero-media";
 
 export function Hero({ content }: { content: ContentOf<"hero"> }) {
@@ -32,7 +33,7 @@ export function Hero({ content }: { content: ContentOf<"hero"> }) {
         </picture>
       </HeroMedia>
       {/* Scrims keep light text readable on any photograph. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-linear-to-t from-ink/85 via-ink/45 via-45% to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-linear-to-t from-ink/90 via-ink/60 via-45% to-ink/35" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-ink/50 to-transparent md:hidden" />
 
       <div className="relative mx-auto flex w-full max-w-[1600px] flex-1 flex-col justify-between px-gutter pb-8 pt-6 md:justify-end md:pb-10">
@@ -64,15 +65,9 @@ export function Hero({ content }: { content: ContentOf<"hero"> }) {
         </div>
 
         {/* Decorative: the brand name is already announced by the header link. */}
-        <div aria-hidden className="order-first md:order-last">
-          <SplitReveal
-          lines={["INDIEKRAFT"]}
-          by="letter"
-          delay={0.35}
-          stagger={0.04}
-          className="block whitespace-nowrap text-center font-display text-[14.2vw] leading-[0.85] tracking-[-0.02em] md:mt-12 md:text-[14.5vw] 2xl:text-[min(14.5vw,232px)]"
-        />
-        </div>
+        <FadeIn delay={0.35} className="order-first flex justify-center md:order-last md:mt-10">
+          <LogoMark className="w-[min(78vw,420px)] text-paper md:w-[min(46vw,620px)]" />
+        </FadeIn>
 
         <a
           href="#home-content"

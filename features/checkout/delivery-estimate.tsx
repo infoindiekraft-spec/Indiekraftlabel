@@ -66,7 +66,7 @@ export function DeliveryEstimate({
             <span>We deliver to {pincode}.</span>
           )}
           {current.isMock ? (
-            <span className="border border-clay px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">TEST/MOCK estimate</span>
+            <span className="border border-olive px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-olive">TEST/MOCK estimate</span>
           ) : null}
         </p>
       ) : null}

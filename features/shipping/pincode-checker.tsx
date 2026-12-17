@@ -71,7 +71,7 @@ export function PincodeChecker({ price }: { price: number | null }) {
         {state.status === "serviceable" && state.shipping ? <p className="mt-1 text-ink-2">{state.shipping}</p> : null}
         {state.status === "serviceable" && state.isMock ? (
           <p className="mt-1">
-            <span className="inline-block border border-clay px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">TEST/MOCK</span>{" "}
+            <span className="inline-block border border-olive px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-olive">TEST/MOCK</span>{" "}
             <span className="text-ink-2">Test estimate, not from a courier.</span>
           </p>
         ) : null}

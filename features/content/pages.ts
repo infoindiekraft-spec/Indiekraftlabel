@@ -11,6 +11,8 @@ export type ContentPage = {
   title: string;
   description: string;
   draftNotice: "policy" | "content";
+  /** True once the text is Indiekraft's own; hides the draft notice. */
+  reviewed?: boolean;
   intro?: string;
   sections: Section[];
 };
@@ -20,12 +22,26 @@ const TBC = "[To be confirmed by Indiekraft]";
 export const pages = {
   about: {
     title: "About Indiekraft",
-    description: "The story behind Indiekraft.",
+    description: "Indiekraft is where timeless design meets everyday comfort: printed cotton clothing, thoughtfully crafted.",
     draftNotice: "content",
-    intro: "Placeholder. This page will tell Indiekraft's story in the owner's words.",
+    reviewed: true,
+    intro: "Comfort Elevated.",
     sections: [
-      { heading: "The label", body: [`${TBC} Who Indiekraft is and what it makes.`] },
-      { heading: "How we make it", body: [`${TBC} Materials, making and the people behind the clothes.`] },
+      {
+        heading: "The label",
+        body: [
+          "Indiekraft is where timeless design meets everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends effortless style with elevated comfort. Perfect for your modern lifestyle.",
+          "Today that means printed cotton shirts, kurta pyjama sets, three-piece kurta sets and co-ords for kids.",
+        ],
+      },
+      {
+        heading: "Our promise",
+        body: ["Premium quality fabrics.", "Comfort-focused design.", "Ethically crafted."],
+      },
+      {
+        heading: "Caring for your Indiekraft piece",
+        body: ["Hand wash or medium machine wash, inside out. Do not use strong chlorine or alkaline soap. Iron on a low setting or steam iron."],
+      },
     ],
   },
   faq: {

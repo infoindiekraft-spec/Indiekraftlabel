@@ -8,20 +8,24 @@ tokens. Change a token there to restyle the whole site. These are **interim** ch
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-paper` | `#F5F2EC` | Page background |
-| `--color-paper-2` | `#EAE5DC` | Cards, image placeholders, section bands |
-| `--color-ink` | `#141414` | Primary text, primary buttons |
-| `--color-ink-2` | `#5C5852` | Secondary text |
-| `--color-line` | `#D6D0C4` | Hairlines, borders |
-| `--color-clay` | `#8A4F32` | Single accent: sale price, focus, small highlights |
+| `--color-paper` | `#FBF7EE` | Page background (the logo's cream ground) |
+| `--color-paper-2` | `#F0F1E1` | Cards, section bands (a pale tint of the logo's sage) |
+| `--color-ink` | `#1A1A17` | Primary text, primary buttons (the logo's script) |
+| `--color-ink-2` | `#57554C` | Secondary text |
+| `--color-line` | `#DCD8C6` | Hairlines, borders |
+| `--color-olive` | `#4E5D24` | Accent and primary buttons: sale price, focus, CTAs (logo sage, darkened for text) |
+| `--color-marigold` | `#FDC94F` | Brand fill from the logo's watercolour splash: announcement bar; ink text only |
+| `--color-sage` | `#B4C27A` | Brand fill from the logo's brush stroke; ink text only |
+| `--color-marigold-soft` | `#FEF3D4` | Soft marigold band (newsletter); ink and ink-2 text |
 | `--color-success` | `#2F6B47` | In stock, success states |
 | `--color-danger` | `#A3322A` | Errors, out of stock |
 
-Text contrast (WCAG, checked with a script): ink 16.5:1, ink-2 6.3:1, clay 5.8:1, success 5.7:1, danger 6.2:1 on paper; all stay above 4.5:1 on paper-2 (lowest: clay 5.2:1).
+Palette taken from the Indiekraft logo (2026-12-17): black signature script, marigold splash, sage stroke, cream ground.
+Text contrast (WCAG, checked with a script): ink 16.3:1, ink-2 7.0:1, olive 6.7:1, success 5.9:1, danger 6.4:1 on paper; on paper-2 the lowest is success 5.5:1. Ink on marigold 11.3:1; paper on olive 6.7:1. Marigold and sage are never used as text colours.
 
 ## Typography
 
-- Display: **Fraunces** (variable serif, via `next/font/google`). Wordmark, hero, section titles.
+- Display: **EB Garamond** (serif, via `next/font/google`), matching the logo's "Comfort Elevated" tagline. Hero and section titles. The brand name is always the traced logo (`components/layout/logo.tsx`), never set in a font.
 - Sans: **Inter** (via `next/font/google`). UI, body, prices.
 - Scale (fluid, `clamp`): `display-xl` 3.5rem→11rem, `display-l` 2.5rem→6rem,
   `display-m` 2rem→3.5rem, `title` 1.25rem→1.5rem, `body` 1rem, `small` 0.875rem,

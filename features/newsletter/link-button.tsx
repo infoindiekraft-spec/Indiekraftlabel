@@ -23,7 +23,7 @@ export function LinkButton({
           <button
             type="submit"
             disabled={pending}
-            className="min-h-12 bg-ink px-6 text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40"
+            className="min-h-12 bg-olive px-6 text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:opacity-40"
           >
             {pending ? "One moment…" : label}
           </button>

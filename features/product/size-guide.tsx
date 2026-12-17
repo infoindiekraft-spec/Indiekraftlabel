@@ -26,7 +26,7 @@ export function SizeGuide({ sizes, category }: { sizes: string[]; category: stri
       <Modal open={open} onClose={() => setOpen(false)} title="Size guide">
         <div className="p-6 md:p-8">
           <h2 className="font-display text-2xl">Size guide</h2>
-          <p className="mt-2 border border-clay/50 bg-paper-2 p-3 text-xs text-clay">
+          <p className="mt-2 border border-olive/50 bg-paper-2 p-3 text-xs text-olive">
             Measurements not yet provided. Indiekraft will publish exact garment measurements here.
           </p>
           <table className="mt-6 w-full text-left text-sm">

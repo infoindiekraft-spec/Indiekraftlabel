@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { EB_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,8 +8,9 @@ const inter = Inter({
   display: "swap",
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Display serif matching the "Comfort Elevated" tagline in the Indiekraft logo.
+const garamond = EB_Garamond({
+  variable: "--font-garamond",
   subsets: ["latin"],
   display: "swap",
 });
@@ -19,14 +20,14 @@ export const metadata: Metadata = {
     default: "Indiekraft",
     template: "%s | Indiekraft",
   },
-  description: "Indiekraft menswear.",
+  description: "Indiekraft: timeless design meets everyday comfort. Printed cotton clothing.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
-      className={`${inter.variable} ${fraunces.variable} h-full`}
+      className={`${inter.variable} ${garamond.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         {children}

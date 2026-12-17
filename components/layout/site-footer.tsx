@@ -1,16 +1,16 @@
 import { InstagramIcon } from "@/components/ui/instagram-icon";
+import Image from "next/image";
 import Link from "next/link";
+import { LOGO_COLOUR } from "./logo";
 import { footerLinks } from "@/features/content/site-content";
 
 export function SiteFooter({ instagram }: { instagram: { url: string; handle: string } }) {
   return (
     <footer className="mt-auto border-t border-line bg-paper">
       <div className="mx-auto grid grid-cols-1 max-w-[1600px] gap-12 px-gutter py-16 md:grid-cols-12 md:py-24">
-        {/* The wordmark is sized by its own column (container units), so it never runs into the links. */}
+        
         <div className="@container min-w-0 md:col-span-5">
-          <p aria-hidden className="font-display text-[clamp(1.75rem,14cqi,3.5rem)] leading-none">
-            INDIEKRAFT
-          </p>
+          <Image src={LOGO_COLOUR.src} width={LOGO_COLOUR.width} height={LOGO_COLOUR.height} alt="Indiekraft, Comfort Elevated" sizes="320px" className="h-auto w-[min(100%,320px)]" />
           <p className="mt-6 max-w-sm text-sm text-ink-2">
             Follow{" "}
             <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">

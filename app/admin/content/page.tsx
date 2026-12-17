@@ -26,7 +26,7 @@ async function Blocks() {
                 <Link href={`/admin/content/${key}`} className="font-medium underline-offset-4 hover:underline">{CONTENT_BLOCKS[key].label}</Link>
                 <p className="text-sm text-ink-2">{CONTENT_BLOCKS[key].hint}</p>
               </div>
-              <span className={`text-sm ${at ? "text-ink-2" : "text-clay"}`}>{at ? `Saved ${when.format(new Date(at))}` : "Placeholder"}</span>
+              <span className={`text-sm ${at ? "text-ink-2" : "text-olive"}`}>{at ? `Saved ${when.format(new Date(at))}` : "Placeholder"}</span>
             </li>
           );
         })}

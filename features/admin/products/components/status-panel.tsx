@@ -35,7 +35,7 @@ export function StatusPanel({ id, status, readiness }: { id: string; status: Pro
       <ul className="mt-5 space-y-1.5 text-sm">
         {checks.map((c) => (
           <li key={c.text} className="flex gap-2">
-            <span aria-hidden="true" className={c.ok ? "text-success" : c.required ? "text-danger" : "text-clay"}>
+            <span aria-hidden="true" className={c.ok ? "text-success" : c.required ? "text-danger" : "text-olive"}>
               {c.ok ? "✓" : c.required ? "✕" : "!"}
             </span>
             <span>

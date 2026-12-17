@@ -19,7 +19,7 @@ async function Editor({ params }: { params: PageProps<"/admin/content/[key]">["p
   return (
     <>
       <AdminHeading title={CONTENT_BLOCKS[key].label} intro={CONTENT_BLOCKS[key].hint} />
-      {!saved ? <p className="mb-6 border border-clay/60 bg-paper-2 px-4 py-3 text-sm text-clay">Showing the placeholder. Replace it with your own words and photos, then save.</p> : null}
+      {!saved ? <p className="mb-6 border border-olive/60 bg-paper-2 px-4 py-3 text-sm text-olive">Showing the placeholder. Replace it with your own words and photos, then save.</p> : null}
       {saved && !valid ? <p role="alert" className="mb-6 border border-danger px-4 py-3 text-sm text-danger">The saved version couldn&apos;t be read, so the store shows the placeholder. Save again to fix it.</p> : null}
       {page?.policy ? (
         <p className="mb-6 text-sm text-ink-2">

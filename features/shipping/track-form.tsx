@@ -50,7 +50,7 @@ function Lookup({ onReset }: { onReset: () => void }) {
           {field(name) ? <p id={`${id}-${name}-err`} className="mt-1 text-xs text-danger">{field(name)}</p> : null}
         </div>
       ))}
-      <button type="submit" disabled={pending} className="flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40">
+      <button type="submit" disabled={pending} className="flex h-12 w-full items-center justify-center bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:opacity-40">
         {pending ? "Looking up…" : "Track order"}
       </button>
     </form>

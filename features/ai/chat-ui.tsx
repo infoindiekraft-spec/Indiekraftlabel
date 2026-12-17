@@ -164,7 +164,7 @@ export function ChatComposer({
         </button>
       </div>
       {tooLong ? (
-        <p id={`${id}-too-long`} className="text-xs text-clay">
+        <p id={`${id}-too-long`} className="text-xs text-olive">
           Please keep it under {MAX_CHARS.toLocaleString("en-IN")} characters ({draft.trim().length.toLocaleString("en-IN")} now).
         </p>
       ) : (
@@ -203,7 +203,7 @@ export function ChatIntro({
         )}
       </div>
       {mock && (
-        <p className="flex items-center gap-2 text-xs text-clay">
+        <p className="flex items-center gap-2 text-xs text-olive">
           <SampleBadge label="TEST/MOCK" /> Test replies, not the real assistant.
         </p>
       )}

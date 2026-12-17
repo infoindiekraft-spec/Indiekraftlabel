@@ -40,7 +40,7 @@ export type TicketEmailData = {
   supportEmail: string | null;
 };
 
-const C = { paper: "#f5f2ec", card: "#ffffff", ink: "#141414", ink2: "#5c5852", line: "#d6d0c4", clay: "#8a4f32" };
+const C = { paper: "#fbf7ee", card: "#ffffff", ink: "#1a1a17", ink2: "#57554c", line: "#dcd8c6", olive: "#4e5d24" };
 
 export function escapeHtml(value: string): string {
   return value
@@ -79,7 +79,7 @@ function button(label: string, url: string): string {
 
 function quote(text: string): string {
   const body = escapeHtml(text).replaceAll("\n", "<br>");
-  return `<div style="margin:0 0 20px;padding:12px 16px;border-left:3px solid ${C.clay};background:${C.paper};font-size:15px;line-height:1.6;color:${C.ink}">${body}</div>`;
+  return `<div style="margin:0 0 20px;padding:12px 16px;border-left:3px solid ${C.olive};background:${C.paper};font-size:15px;line-height:1.6;color:${C.ink}">${body}</div>`;
 }
 
 function layout(opts: { preheader: string; heading: string; body: string; footer?: string }): string {
@@ -211,7 +211,7 @@ export function orderEmail(kind: OrderEmailKind, o: OrderEmailData, supportEmail
     body: [
       paragraph(copy.intro(o.orderNumber)),
       facts.length ? `<p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:${C.ink}">${facts.map(escapeHtml).join("<br>")}</p>` : "",
-      courierUrl ? `<p style="margin:0 0 16px;font-size:14px"><a href="${escapeHtml(courierUrl)}" style="color:${C.clay}">Track with the courier</a></p>` : "",
+      courierUrl ? `<p style="margin:0 0 16px;font-size:14px"><a href="${escapeHtml(courierUrl)}" style="color:${C.olive}">Track with the courier</a></p>` : "",
       button(o.orderLinkLabel, o.orderUrl),
       showSummary ? orderSummaryHtml(o) : "",
       showSummary ? addressHtml(o.address) : "",

@@ -13,9 +13,8 @@ export const siteConfig = {
 
 export const navLinks = [
   { label: "New in", href: "/collections/all?flag=new" },
+  { label: "Kids", href: "/collections/kids" },
   { label: "Collections", href: "/collections" },
-  { label: "Shirts", href: "/collections/all?category=shirts" },
-  { label: "Trousers", href: "/collections/all?category=trousers" },
   { label: "About", href: "/about" },
 ];
 

@@ -43,7 +43,7 @@ export function StylistChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ask the stylist"
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-micro uppercase tracking-[0.12em] text-paper shadow-lg transition-transform hover:-translate-y-0.5 md:bottom-6 md:right-6 md:h-12 md:px-5"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-olive px-4 text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink shadow-lg transition-transform hover:-translate-y-0.5 md:bottom-6 md:right-6 md:h-12 md:px-5"
         >
           <Sparkles size={16} strokeWidth={1.5} aria-hidden />
           <span className="md:hidden">Stylist</span>
@@ -188,12 +188,12 @@ function AddToCartCard({ card, onViewCart }: { card: StylistAddCard; onViewCart:
               type="button"
               onClick={add}
               disabled={state.status === "adding"}
-              className="mt-1 inline-flex h-10 items-center justify-center self-start bg-ink px-4 text-micro uppercase tracking-[0.12em] text-paper disabled:opacity-40"
+              className="mt-1 inline-flex h-10 items-center justify-center self-start bg-olive px-4 text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink disabled:opacity-40"
             >
               {state.status === "adding" ? "Adding…" : "Add to cart"}
             </button>
             {state.status === "failed" && (
-              <p className="text-xs text-clay" role="alert">
+              <p className="text-xs text-olive" role="alert">
                 {state.message}
               </p>
             )}

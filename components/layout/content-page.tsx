@@ -9,7 +9,7 @@ export function ContentPageView({ page, policy, children }: { page: PageContent;
         {page.reviewed ? null : (
           <p
             role="note"
-            className="mb-10 border border-clay/60 bg-paper-2 px-4 py-3 text-xs uppercase tracking-[0.12em] text-clay"
+            className="mb-10 border border-olive/60 bg-paper-2 px-4 py-3 text-xs uppercase tracking-[0.12em] text-olive"
           >
             {policy ? "Draft — owner/legal review required" : "Draft — placeholder content, to be written by Indiekraft"}
           </p>

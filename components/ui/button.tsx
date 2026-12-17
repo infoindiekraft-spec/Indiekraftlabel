@@ -8,7 +8,7 @@ const base =
 const boxed = "h-12 px-6";
 
 const variants: Record<Variant, string> = {
-  primary: `${boxed} bg-ink text-paper hover:bg-ink/85`,
+  primary: `${boxed} bg-olive text-paper hover:bg-ink`,
   secondary: `${boxed} border border-ink text-ink hover:bg-ink hover:text-paper`,
   ghost: "text-ink underline-offset-4 hover:underline",
   // For use on dark imagery.

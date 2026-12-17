@@ -62,7 +62,7 @@ export function RevenueChart({ days, ticks }: { days: Day[]; ticks: number[] }) 
               className="flex h-full flex-1 items-end justify-center"
             >
               <span
-                className={`block w-full max-w-6 rounded-t ${active === i ? "bg-clay" : "bg-ink"}`}
+                className={`block w-full max-w-6 rounded-t ${active === i ? "bg-olive" : "bg-ink"}`}
                 style={{ height: `${(d.revenue_paise / top) * 100}%` }}
               />
             </div>

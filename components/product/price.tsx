@@ -15,7 +15,7 @@ export function Price({
   const off = mrp !== null ? discountPercent(mrp, price) : 0;
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2 text-sm ${className}`}>
-      <span className={off ? "text-clay" : undefined}>{formatINR(price)}</span>
+      <span className={off ? "text-olive" : undefined}>{formatINR(price)}</span>
       {off > 0 && mrp !== null && (
         <>
           <span className="sr-only">, reduced from</span>

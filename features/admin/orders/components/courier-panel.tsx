@@ -69,7 +69,7 @@ export function CourierPanel({
       {shipment ? (
         <div className="space-y-2">
           {shipment.is_mock ? (
-            <p className="inline-block border border-clay px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">TEST/MOCK shipment · no courier booked</p>
+            <p className="inline-block border border-olive px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-olive">TEST/MOCK shipment · no courier booked</p>
           ) : null}
           <p className="font-medium">{SHIPMENT_STATUS_LABEL[shipment.status]}</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ink-2">

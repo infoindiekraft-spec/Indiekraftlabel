@@ -60,7 +60,7 @@ async function Tickets({ searchParams }: { searchParams: PageProps<"/admin/suppo
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <Link href={`/admin/support/${t.id}`} className="font-medium underline-offset-4 hover:underline [overflow-wrap:anywhere]">{t.subject || CATEGORY_LABEL[t.category as TicketCategory]}</Link>
-                    {waiting ? <span className="border border-clay px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-clay">Customer replied</span> : null}
+                    {waiting ? <span className="border border-olive px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-olive">Customer replied</span> : null}
                   </div>
                   <p className="truncate text-sm text-ink-2">{t.ticket_number} · {t.email}</p>
                 </div>

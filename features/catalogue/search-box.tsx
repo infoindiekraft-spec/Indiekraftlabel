@@ -17,7 +17,7 @@ export function SearchBox({ initial }: { initial: string }) {
         const q = value.trim();
         router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
       }}
-      className="flex items-center gap-3 border-b border-ink focus-within:border-clay"
+      className="flex items-center gap-3 border-b border-ink focus-within:border-olive"
     >
       <Search size={20} strokeWidth={1.5} aria-hidden />
       <label htmlFor="search-q" className="sr-only">

@@ -10,9 +10,13 @@
  * the import is confirmed; nothing else depends on them.
  *
  * Prices: the MRP printed on the owner's hang tags (kids' shirt 999, kurta pyjama 1999, kurta
- * jacket pant 2499, inclusive of taxes) is used as both MRP and price. The co-ord set tags show
- * no price, so those products stay drafts. Every product starts with zero stock: it is listed
- * but cannot be bought until the owner sets stock in Admin > Inventory.
+ * jacket pant 2499, inclusive of taxes) is used as both MRP and price; the co-ord sets are 1499
+ * (owner, 2026-12-17). A product imported earlier without a price gets it filled in and is
+ * published; a product that already has a price is never touched. Every product starts with
+ * zero stock: it is listed but cannot be bought until the owner sets stock in Admin > Inventory.
+ *
+ * Every imported product is filed under a kids' category (shirts, kurta sets, co-ord sets) if it
+ * has none yet, and added to the "Kids" collection that the site menu links to.
  */
 import { readFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
@@ -38,8 +42,71 @@ if (!url || !key) {
 const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const products = JSON.parse(await readFile(join(DIR, "products.json"), "utf8"));
 
+const CATEGORIES = [
+  { prefix: "IK-KIDS-SH-", name: "Kids' shirts", slug: "kids-shirts", sort_order: 10 },
+  { prefix: "IK-KIDS-KP-", name: "Kids' kurta sets", slug: "kids-kurta-sets", sort_order: 11 },
+  { prefix: "IK-KIDS-K3-", name: "Kids' kurta sets", slug: "kids-kurta-sets", sort_order: 11 },
+  { prefix: "IK-KIDS-CO-", name: "Kids' co-ord sets", slug: "kids-co-ord-sets", sort_order: 12 },
+];
+const KIDS_COLLECTION = {
+  name: "Kids",
+  slug: "kids",
+  description: "Printed cotton shirts, kurta sets and co-ords for kids, made for everyday comfort and festive days alike.",
+};
+
+/** Returns the id of the row with this slug, creating it first if it does not exist. */
+async function ensureBySlug(table, values) {
+  const { data: found, error: findError } = await db.from(table).select("id").eq("slug", values.slug).maybeSingle();
+  if (findError) throw findError;
+  if (found) return found.id;
+  const { data: made, error: insertError } = await db.from(table).insert(values).select("id").single();
+  if (insertError) throw insertError;
+  return made.id;
+}
+
+/** Fills in a price only where none was set, then publishes; admin edits are never overwritten. */
+async function backfillPrice(id, p) {
+  if (p.mrpRupees == null) return false;
+  const { data, error } = await db
+    .from("products")
+    .update({ mrp_paise: p.mrpRupees * 100, price_paise: p.mrpRupees * 100, status: "active" })
+    .eq("id", id)
+    .is("price_paise", null)
+    .eq("status", "draft")
+    .select("id");
+  if (error) throw error;
+  return data.length > 0;
+}
+
+/** Files the product under its kids' category (only if it has none) and in the Kids collection. */
+async function fileProduct(id, p, kidsCollectionId, sortOrder) {
+  const category = CATEGORIES.find((c) => p.sku.startsWith(c.prefix));
+  if (category) {
+    const { error } = await db.from("products").update({ category_id: categoryIds.get(category.slug) }).eq("id", id).is("category_id", null);
+    if (error) throw error;
+  }
+  const { error } = await db
+    .from("collection_products")
+    .upsert({ collection_id: kidsCollectionId, product_id: id, sort_order: sortOrder }, { onConflict: "collection_id,product_id", ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+const categoryIds = new Map();
+let kidsCollectionId;
+try {
+  for (const c of CATEGORIES) {
+    if (!categoryIds.has(c.slug)) categoryIds.set(c.slug, await ensureBySlug("categories", { name: c.name, slug: c.slug, sort_order: c.sort_order }));
+  }
+  kidsCollectionId = await ensureBySlug("collections", KIDS_COLLECTION);
+} catch (error) {
+  // Never fail the deploy over this; the next deploy retries.
+  console.log(`[drive-import] FAILED setting up kids' categories and collection: ${error?.message ?? error}`);
+  process.exit(0);
+}
+
 let created = 0;
 let skipped = 0;
+let priced = 0;
 const failures = [];
 
 for (const p of products) {
@@ -48,6 +115,8 @@ for (const p of products) {
     if (findError) throw findError;
     if (existing) {
       skipped++;
+      if (await backfillPrice(existing.id, p)) priced++;
+      await fileProduct(existing.id, p, kidsCollectionId, products.indexOf(p));
       continue;
     }
 
@@ -97,13 +166,34 @@ for (const p of products) {
       await db.from("products").delete().eq("id", row.id);
       throw error;
     }
+    await fileProduct(row.id, p, kidsCollectionId, products.indexOf(p));
     created++;
   } catch (error) {
     failures.push(`${p.slug}: ${error?.message ?? error}`);
   }
 }
 
-console.log(`[drive-import] ${created} created, ${skipped} already present, ${failures.length} failed (of ${products.length}).`);
+/** Primary photo path of the product with this SKU, or null. */
+async function coverOf(sku) {
+  const { data } = await db.from("product_images").select("storage_path, products!inner(sku)").eq("products.sku", sku).eq("is_primary", true).maybeSingle();
+  return data?.storage_path ?? null;
+}
+
+// Cover photos for the Kids collection and the kids' categories, only where none is set yet.
+try {
+  const banner = await coverOf("IK-KIDS-KP-01");
+  if (banner) await db.from("collections").update({ banner_path: banner }).eq("id", kidsCollectionId).is("banner_path", null);
+  for (const [slug, sku] of [["kids-shirts", "IK-KIDS-SH-01"], ["kids-kurta-sets", "IK-KIDS-K3-01"], ["kids-co-ord-sets", "IK-KIDS-CO-01"]]) {
+    const path = await coverOf(sku);
+    if (path) await db.from("categories").update({ image_path: path }).eq("slug", slug).is("image_path", null);
+  }
+} catch (error) {
+  console.log(`[drive-import] Cover photos not set: ${error?.message ?? error}`);
+}
+
+console.log(
+  `[drive-import] ${created} created, ${skipped} already present (${priced} newly priced), ${failures.length} failed (of ${products.length}).`,
+);
 for (const f of failures) console.log(`[drive-import] FAILED ${f}`);
 // A failed photo import must not take the store offline: the build carries on and the next deploy retries.
 process.exit(0);

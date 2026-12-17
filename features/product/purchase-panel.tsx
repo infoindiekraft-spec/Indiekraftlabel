@@ -94,7 +94,7 @@ export function PurchasePanel({
                 className="peer sr-only"
               />
               <span
-                className={`block h-9 w-9 rounded-full border-2 border-paper outline outline-1 outline-line peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-clay ${
+                className={`block h-9 w-9 rounded-full border-2 border-paper outline outline-1 outline-line peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-olive ${
                   c.inStock ? "" : "opacity-40"
                 }`}
                 style={{ background: c.hex }}
@@ -130,7 +130,7 @@ export function PurchasePanel({
                   className="peer sr-only"
                 />
                 <span
-                  className={`flex h-11 items-center justify-center border text-sm transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-clay ${
+                  className={`flex h-11 items-center justify-center border text-sm transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-olive ${
                     soldOut ? "border-line text-ink-2/60 line-through" : "border-line hover:border-ink"
                   }`}
                 >
@@ -142,7 +142,7 @@ export function PurchasePanel({
           })}
         </div>
         {status.kind === "ok" && status.lowStock && (
-          <p className="mt-2 text-xs text-clay">Only {status.variant.available} left in this size.</p>
+          <p className="mt-2 text-xs text-olive">Only {status.variant.available} left in this size.</p>
         )}
         {status.kind === "ok" && !status.lowStock && <p className="mt-2 text-xs text-success">In stock</p>}
       </fieldset>
@@ -187,7 +187,7 @@ export function PurchasePanel({
           onClick={() => add(false)}
           disabled={status.kind === "unpriced" || pending}
           aria-busy={pending}
-          className="h-12 w-full bg-ink text-micro uppercase tracking-[0.12em] text-paper transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-12 w-full bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink transition-colors hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {pending ? "Adding…" : "Add to cart"}
         </button>

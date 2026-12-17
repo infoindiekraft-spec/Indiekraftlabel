@@ -252,7 +252,7 @@ export function CartTotals({ cart }: { cart: CartView }) {
 }
 
 const checkoutClass =
-  "flex h-12 w-full items-center justify-center bg-ink text-micro uppercase tracking-[0.12em] text-paper";
+  "flex h-12 w-full items-center justify-center bg-olive text-micro uppercase tracking-[0.12em] text-paper hover:bg-ink";
 
 export function CartSummary({ cart }: { cart: CartView }) {
   const noteId = `${useId()}-checkout-note`;

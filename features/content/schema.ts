@@ -6,12 +6,12 @@ import { pages } from "./pages";
  * when an admin saves and again when the store reads it. Anything missing or invalid falls
  * back to the default below, so the store never breaks on bad content.
  *
- * Defaults are neutral placeholders: they make no claims about Indiekraft's products, offers
- * or policies. Images are stored as paths: "/placeholders/…" files served by the app, or
+ * Defaults use Indiekraft's own words (the hang-tag copy and the logo tagline) and the owner's
+ * product photos. Images are stored as paths: "/brand/…" files served by the app, or
  * "campaigns/…" files uploaded to Storage by an admin.
  */
 
-const IMAGE_PATH = /^(\/placeholders\/[a-z0-9-]+\.(svg|png|jpg|webp)|campaigns\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp|avif))$/;
+const IMAGE_PATH = /^(\/(brand|placeholders)\/[a-z0-9-]+\.(svg|png|jpg|webp)|campaigns\/[A-Za-z0-9_-]{8,64}\.(jpg|png|webp|avif))$/;
 
 const text = (label: string, max: number) =>
   z.string().trim().min(1, `Enter the ${label}.`).max(max, `Keep the ${label} to ${max} characters.`);
@@ -93,7 +93,7 @@ const img = (path: string, width: number, height: number, alt: string): ContentI
 
 const pageDefault = (key: keyof typeof pages) => {
   const p = pages[key];
-  return { title: p.title, description: p.description, intro: "intro" in p ? p.intro : "", sections: p.sections, reviewed: false };
+  return { title: p.title, description: p.description, intro: "intro" in p ? p.intro : "", sections: p.sections, reviewed: "reviewed" in p ? p.reviewed === true : false };
 };
 
 /** Editable pages, by their content key. `policy` pages need legal review before the notice goes. */
@@ -112,20 +112,20 @@ export const CONTENT_BLOCKS = {
     label: "Announcement bar",
     hint: "The strip above the header on every page.",
     schema: announcementSchema,
-    fallback: { enabled: true, text: "Placeholder announcement — edit in admin", href: "/collections" } as z.infer<typeof announcementSchema>,
+    fallback: { enabled: true, text: "New in: kids' shirts, kurta sets and co-ords", href: "/collections/kids" } as z.infer<typeof announcementSchema>,
   },
   hero: {
     label: "Hero",
     hint: "The full-screen campaign at the top of the homepage.",
     schema: heroSchema,
     fallback: {
-      eyebrow: "Placeholder campaign",
-      headline: ["Menswear,", "considered."],
-      body: "Placeholder hero copy. Replace with Indiekraft's campaign line in admin.",
-      primaryCta: { label: "Shop collection", href: "/collections/all" },
-      secondaryCta: { label: "Discover more", href: "/about" },
-      desktop: img("/placeholders/hero-desktop.svg", 2400, 1350, "Campaign image placeholder"),
-      mobile: img("/placeholders/hero-mobile.svg", 1200, 1800, "Campaign image placeholder"),
+      eyebrow: "Comfort Elevated",
+      headline: ["Timeless design,", "everyday comfort."],
+      body: "Soft, breathable printed cotton shirts, kurta sets and co-ords for kids.",
+      primaryCta: { label: "Shop kids", href: "/collections/kids" },
+      secondaryCta: { label: "Our story", href: "/about" },
+      desktop: img("/brand/hero-desktop.jpg", 2400, 1350, "Three printed cotton kids' kurta pyjama sets in mustard, cream and teal"),
+      mobile: img("/brand/hero-mobile.jpg", 1200, 1800, "Mustard floral kids' three-piece kurta set"),
     } as z.infer<typeof heroSchema>,
   },
   brand_story: {
@@ -134,13 +134,13 @@ export const CONTENT_BLOCKS = {
     schema: brandStorySchema,
     fallback: {
       eyebrow: "The label",
-      title: "Placeholder brand story",
+      title: "Where timeless design meets everyday comfort",
       body: [
-        "This section will tell Indiekraft's story in the owner's words.",
-        "Placeholder text — supply the brand story and it will be edited in admin.",
+        "Indiekraft is where timeless design meets everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends effortless style with elevated comfort. Perfect for your modern lifestyle.",
+        "Our promise: premium quality fabrics, comfort-focused design, ethically crafted.",
       ],
       cta: { label: "About Indiekraft", href: "/about" },
-      image: img("/placeholders/brand-story.svg", 1400, 1750, "Brand story image placeholder"),
+      image: img("/brand/brand-story.jpg", 1200, 1500, "Maroon and yellow hexagon floral print kids' shirt"),
     } as z.infer<typeof brandStorySchema>,
   },
   editorial: {
@@ -148,12 +148,12 @@ export const CONTENT_BLOCKS = {
     hint: "The homepage campaign with a tall and a wide photo.",
     schema: editorialSchema,
     fallback: {
-      eyebrow: "Editorial",
-      title: "Placeholder campaign title",
-      body: "Placeholder editorial copy for the campaign section.",
-      cta: { label: "Shop the edit", href: "/collections/sample-collection-one" },
-      tall: img("/placeholders/campaign-1.svg", 1600, 2000, "Editorial image placeholder 1"),
-      wide: img("/placeholders/campaign-2.svg", 1600, 1100, "Editorial image placeholder 2"),
+      eyebrow: "Kurta sets",
+      title: "Printed cotton for the festive days",
+      body: "Kurta pyjama sets and three-piece kurta jacket sets in soft printed cotton.",
+      cta: { label: "Shop kurta sets", href: "/collections/kids?category=kids-kurta-sets" },
+      tall: img("/brand/campaign-tall.jpg", 1200, 1500, "Yellow floral kids' three-piece kurta set with jacket and white pyjama"),
+      wide: img("/brand/campaign-wide.jpg", 1600, 1100, "Maroon leaf motif and red ogee print kids' kurta pyjama sets"),
     } as z.infer<typeof editorialSchema>,
   },
   social: {
@@ -163,7 +163,14 @@ export const CONTENT_BLOCKS = {
     fallback: {
       instagramUrl: "https://www.instagram.com/indiekraftlabel/",
       instagramHandle: "@indiekraftlabel",
-      images: Array.from({ length: 6 }, (_, i) => img(`/placeholders/social-${i + 1}.svg`, 1000, 1000, `Social post placeholder ${i + 1}`)),
+      images: [
+        img("/brand/social-1.jpg", 900, 900, "Aqua beach elephants print kids' shirt"),
+        img("/brand/social-2.jpg", 900, 900, "Cream folk spiral print kids' shirt"),
+        img("/brand/social-3.jpg", 900, 900, "Owls and autumn trees kids' co-ord set"),
+        img("/brand/social-4.jpg", 900, 900, "Pastel elephants kids' co-ord set"),
+        img("/brand/social-5.jpg", 900, 900, "Red safari print kids' shirt"),
+        img("/brand/social-6.jpg", 900, 900, "Maroon tiger and fern kids' co-ord set"),
+      ],
     } as z.infer<typeof socialSchema>,
   },
   ...(Object.fromEntries(

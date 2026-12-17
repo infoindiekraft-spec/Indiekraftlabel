@@ -72,11 +72,12 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P8.7 | Final report | todo | |
 
 ## In progress right now
-None. P8.1 done; owner's product photos imported on deploy and footer fixed (owner request, 2026-12-17). Next: P8.2 (unit and integration tests).
+Owner request 2026-12-17: logo traced to vector and used in header, hero, footer and app icon; headings in EB Garamond (the logo's tagline serif); logo palette applied (cream, ink, marigold, sage, olive accent); co-ord sets priced ₹1,499 and published on deploy; Kids collection and kids' categories created on deploy, Kids in the menu; homepage and About use the owner's photos and hang-tag words. Waiting on the owner for: original logo artwork, Instagram handle, policy facts, Men section decision. Then P8.2.
 
 ## Verification log
 | Date | Command / check | Result |
 |---|---|---|
+| 2026-12-17 | Logo palette, Kids section, co-ord price: `npm run lint`, `tsc --noEmit`, `AI_PROVIDER=mock npm run build`, `vitest run`; import script run 3× on local DB (draft co-ords then priced, then no-op) | Lint, typecheck, build clean; 328/328 tests pass (after `supabase db reset`); co-ords 149900 active; 34 in Kids collection; screenshots of home, Kids and About at 1280 and 390 checked |
 | 2026-12-14 | `ls -la /home/user`; GitHub repo search for "kraft" | Empty directory; no existing repo |
 | 2026-12-14 | `curl https://www.instagram.com/indiekraftlabel/` and web fetch | Blocked: proxy 403, DNS ENOTFOUND. Brand not inspected |
 | 2026-12-14 | `npm run typecheck` | First run failed: `LayoutProps` not found (Next generates it). Script changed to `next typegen && tsc --noEmit`; passes |

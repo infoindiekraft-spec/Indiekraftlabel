@@ -16,7 +16,7 @@ export function NewsletterForm() {
       <label htmlFor={id} className="text-micro uppercase tracking-[0.12em]">
         Email address
       </label>
-      <div className="mt-3 flex border-b border-ink focus-within:border-clay">
+      <div className="mt-3 flex border-b border-ink focus-within:border-olive">
         <input
           id={id}
           name="email"

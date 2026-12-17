@@ -55,7 +55,7 @@ export function ProductCard({
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
           {!inStock && <Badge>Sold out</Badge>}
           {inStock && product.isNewArrival && <Badge>New</Badge>}
-          {inStock && onSale && <Badge tone="clay">Sale</Badge>}
+          {inStock && onSale && <Badge tone="olive">Sale</Badge>}
           {product.isSample && <SampleBadge />}
         </div>
         <WishlistButton
@@ -88,11 +88,11 @@ export function ProductCard({
   );
 }
 
-function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "clay" }) {
+function Badge({ children, tone = "ink" }: { children: ReactNode; tone?: "ink" | "olive" }) {
   return (
     <span
       className={`px-2 py-1 text-[10px] uppercase tracking-[0.12em] ${
-        tone === "clay" ? "bg-clay text-paper" : "bg-paper text-ink"
+        tone === "olive" ? "bg-olive text-paper" : "bg-paper text-ink"
       }`}
     >
       {children}
