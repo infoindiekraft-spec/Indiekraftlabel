@@ -6,13 +6,14 @@
 
 export const siteConfig = {
   name: "Indiekraft",
-  // Owner to supply; shown only when set.
+  // Shown only when set. The WhatsApp number is the owner's customer line (2026-12-24).
   supportEmail: process.env.SUPPORT_EMAIL || null,
-  supportWhatsapp: process.env.SUPPORT_WHATSAPP || null,
+  supportWhatsapp: process.env.SUPPORT_WHATSAPP || "+91 98459 77828",
 };
 
 export const navLinks = [
   { label: "New in", href: "/collections/all?flag=new" },
+  { label: "Men", href: "/collections/men" },
   { label: "Kids", href: "/collections/kids" },
   { label: "Collections", href: "/collections" },
   { label: "About", href: "/about" },

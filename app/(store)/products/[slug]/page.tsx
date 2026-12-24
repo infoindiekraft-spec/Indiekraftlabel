@@ -123,7 +123,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               </div>
               <Price price={product.price} mrp={product.mrp} className="mt-3 text-base" />
               {product.price !== null && (
-                <p className="mt-1 text-xs text-ink-2">Taxes and shipping are shown at checkout.</p>
+                <p className="mt-1 text-xs text-ink-2">Shipping is shown at checkout.</p>
               )}
 
               <div className="mt-8">

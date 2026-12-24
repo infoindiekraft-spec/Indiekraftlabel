@@ -112,7 +112,7 @@ export const CONTENT_BLOCKS = {
     label: "Announcement bar",
     hint: "The strip above the header on every page.",
     schema: announcementSchema,
-    fallback: { enabled: true, text: "New in: kids' shirts, kurta sets and co-ords", href: "/collections/kids" } as z.infer<typeof announcementSchema>,
+    fallback: { enabled: true, text: "New in: men's and kids' printed shirts", href: "/collections/all?flag=new" } as z.infer<typeof announcementSchema>,
   },
   hero: {
     label: "Hero",
@@ -121,9 +121,9 @@ export const CONTENT_BLOCKS = {
     fallback: {
       eyebrow: "Comfort Elevated",
       headline: ["Timeless design,", "everyday comfort."],
-      body: "Soft, breathable printed cotton shirts, kurta sets and co-ords for kids.",
-      primaryCta: { label: "Shop kids", href: "/collections/kids" },
-      secondaryCta: { label: "Our story", href: "/about" },
+      body: "Soft, breathable printed cotton: shirts for men, and shirts, kurta sets and co-ords for kids.",
+      primaryCta: { label: "Shop men", href: "/collections/men" },
+      secondaryCta: { label: "Shop kids", href: "/collections/kids" },
       desktop: img("/brand/hero-desktop.jpg", 2400, 1350, "Three printed cotton kids' kurta pyjama sets in mustard, cream and teal"),
       mobile: img("/brand/hero-mobile.jpg", 1200, 1800, "Mustard floral kids' three-piece kurta set"),
     } as z.infer<typeof heroSchema>,

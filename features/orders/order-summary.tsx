@@ -37,10 +37,12 @@ export function OrderSummary({ order }: { order: OrderView }) {
             <dt>Shipping</dt>
             <dd>{formatINR(order.shipping_paise)}</dd>
           </div>
-          <div className="flex justify-between text-ink-2">
-            <dt>GST{order.tax_inclusive ? " (included)" : ""}</dt>
-            <dd>{formatINR(order.tax_paise)}</dd>
-          </div>
+          {order.tax_paise > 0 ? (
+            <div className="flex justify-between text-ink-2">
+              <dt>GST{order.tax_inclusive ? " (included)" : ""}</dt>
+              <dd>{formatINR(order.tax_paise)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between border-t border-line pt-3 text-base font-medium">
             <dt>Total</dt>
             <dd data-order-total>{formatINR(order.total_paise)}</dd>

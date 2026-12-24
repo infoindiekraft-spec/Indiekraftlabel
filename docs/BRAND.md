@@ -15,7 +15,7 @@ All from the owner's Google Drive (the Instagram profile needs a login and could
   everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends
   effortless style with elevated comfort. Perfect for your modern lifestyle." Promise: premium
   quality fabrics, comfort-focused design, ethically crafted.
-- **Product photos:** kids' shirts, kurta sets and co-ords flat-laid on wood (size 24).
+- **Product photos:** kids' shirts, kurta sets and co-ords flat-laid on wood (sizes 20, 24 and 28).
 - Men's shirt posts with AI-generated model photos ("Visuals are AI-generated"): not used.
 
 ## Visual identity on the site
@@ -33,4 +33,4 @@ All from the owner's Google Drive (the Instagram profile needs a login and could
 ## Confirmed by the owner
 
 - Instagram handle: `@indiekraftlabel` (the `indiekraft_label` on the card is out of date)
-- Men's range: shirts, as marketed on Instagram. Prices and sizes still needed before listing.
+- Men's range: shirts, as marketed on Instagram. ₹1,199, M to 6XL (owner, 2026-12-24). Listed with real photos only: six designs.

@@ -3,7 +3,7 @@ import type { Database } from "@/types/database";
 
 type Settings = Database["public"]["Tables"]["store_settings"]["Update"];
 
-/** The migration defaults (placeholders until the owner confirms them). */
+/** Fixed settings for the tests, with GST on so its maths is covered (the live store has it off). */
 export const DEFAULT_SETTINGS: Settings = {
   prices_include_gst: true,
   gst_low_rate_bp: 500,

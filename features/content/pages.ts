@@ -1,9 +1,7 @@
 /**
- * Static page content. DRAFTS: every page below needs Indiekraft's own wording,
- * and every policy needs owner/legal review before launch. Nothing here states a
- * commitment (timelines, fees, return windows) that Indiekraft has not given:
- * such details are marked "[To be confirmed by Indiekraft]".
- * Moves to admin-editable content in P5.7.
+ * Static page content. Pages marked `reviewed` are in the owner's own words; privacy and terms
+ * are still drafts that need owner/legal review. Nothing here states a commitment (timelines,
+ * fees, return windows) or a business detail that Indiekraft has not given.
  */
 
 export type Section = { heading: string; body: string[] };
@@ -17,7 +15,6 @@ export type ContentPage = {
   sections: Section[];
 };
 
-const TBC = "[To be confirmed by Indiekraft]";
 
 export const pages = {
   about: {
@@ -40,7 +37,7 @@ export const pages = {
         heading: "The label",
         body: [
           "Indiekraft is where timeless design meets everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends effortless style with elevated comfort. Perfect for your modern lifestyle.",
-          "Today that means printed cotton shirts, kurta pyjama sets, three-piece kurta sets and co-ords for kids.",
+          "Today that means printed cotton shirts for men, and shirts, kurta pyjama sets, three-piece kurta sets and co-ords for kids.",
         ],
       },
       {
@@ -73,7 +70,7 @@ export const pages = {
       },
       {
         heading: "Which payment methods can I use?",
-        body: ["UPI, debit and credit cards, and net banking, processed through a secure payment gateway. We do not offer cash on delivery."],
+        body: ["UPI, debit and credit cards, net banking, and wallets such as Paytm, processed through a secure payment gateway. We do not offer cash on delivery."],
       },
       {
         heading: "Can I return or exchange an item?",
@@ -85,7 +82,11 @@ export const pages = {
       },
       {
         heading: "How do I find my size?",
-        body: ["Each product page lists the sizes available. If you are not sure, message us on Instagram at @indiekraftlabel before you order."],
+        body: ["Each product page lists the sizes available. If you are not sure, message us on WhatsApp at +91 98459 77828 before you order."],
+      },
+      {
+        heading: "How do I contact you?",
+        body: ["WhatsApp us on +91 98459 77828, message @indiekraftlabel on Instagram, or use the contact page."],
       },
     ],
   },
@@ -110,7 +111,7 @@ export const pages = {
         ],
       },
       { heading: "Cash on delivery", body: ["We do not offer cash on delivery."] },
-      { heading: "Payment methods", body: ["We accept UPI payments, debit and credit cards, and net banking. All online payments are processed through secure payment gateways."] },
+      { heading: "Payment methods", body: ["We accept UPI payments, debit and credit cards, net banking, and wallets such as Paytm. All online payments are processed through secure payment gateways."] },
     ],
   },
   returns: {
@@ -128,7 +129,7 @@ export const pages = {
       },
       {
         heading: "Damaged, defective or incorrect products",
-        body: ["Please report any damaged, defective or incorrect product as soon as you receive it, along with photographs."],
+        body: ["Any damaged, defective or incorrect product received must be reported within 48 hours of delivery, along with photographs. The quickest way is WhatsApp: +91 98459 77828."],
       },
       {
         heading: "Non-returnable products",
@@ -151,36 +152,28 @@ export const pages = {
     title: "Privacy policy",
     description: "How Indiekraft collects and uses personal data.",
     draftNotice: "policy",
-    intro:
-      "This draft lists the topics an Indian e-commerce privacy notice usually covers, including under the Digital Personal Data Protection Act, 2023. It must be completed and reviewed by a qualified professional.",
     sections: [
-      { heading: "Who we are", body: [`${TBC} Legal entity name, address and contact.`] },
+      { heading: "Who we are", body: ["Indiekraft label, Bangalore. Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
       {
         heading: "Data we collect",
-        body: ["Account details, delivery addresses, order history, and messages you send us. Card details are handled by Razorpay and are never stored by Indiekraft."],
+        body: ["Account details, delivery addresses, order history, and messages you send us. Card details are handled by the payment gateway and are never stored by Indiekraft."],
       },
       { heading: "Why we use it", body: ["To process and deliver orders, provide support, and, with your consent, send marketing emails."] },
-      { heading: "Who we share it with", body: [`Payment, shipping, email and hosting providers needed to run the store. ${TBC} Full list.`] },
-      { heading: "How long we keep it", body: [`${TBC}`] },
-      { heading: "Your rights", body: [`Access, correction, erasure, withdrawing consent and nominating a representative. ${TBC} How to exercise them.`] },
-      { heading: "Grievance officer", body: [`${TBC} Name and contact details.`] },
-      { heading: "Changes to this policy", body: [`${TBC}`] },
+      { heading: "Who we share it with", body: ["Only the payment, delivery, email, hosting and chat assistant providers needed to run the store."] },
+      { heading: "Your choices", body: ["You can ask us to show, correct or delete your personal data, and you can unsubscribe from marketing emails at any time. Contact us to ask."] },
+      { heading: "Questions and complaints", body: ["Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
     ],
   },
   terms: {
     title: "Terms of service",
     description: "Terms for using the Indiekraft website and buying from Indiekraft.",
     draftNotice: "policy",
-    intro:
-      "This draft lists the topics usually covered. It must be completed and reviewed by a qualified professional, including against the Consumer Protection (E-Commerce) Rules, 2020.",
     sections: [
-      { heading: "Seller details", body: [`${TBC} Legal name, address, GSTIN and contact details.`] },
-      { heading: "Orders and acceptance", body: [`${TBC}`] },
-      { heading: "Prices and taxes", body: [`Prices are in Indian rupees. ${TBC} Whether listed prices include GST.`] },
-      { heading: "Payments", body: ["Payments are processed by Razorpay."] },
+      { heading: "Seller", body: ["Indiekraft label, Bangalore. WhatsApp: +91 98459 77828."] },
+      { heading: "Prices", body: ["Prices are in Indian rupees. Shipping is added at checkout as set out in the shipping policy."] },
+      { heading: "Payments", body: ["Payments are made online through a secure payment gateway. We do not offer cash on delivery."] },
       { heading: "Shipping, returns and refunds", body: ["See the shipping policy and the return policy."] },
-      { heading: "Grievance redressal", body: [`${TBC} Grievance officer and process.`] },
-      { heading: "Governing law", body: [`${TBC}`] },
+      { heading: "Questions and complaints", body: ["Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
     ],
   },
 } satisfies Record<string, ContentPage>;

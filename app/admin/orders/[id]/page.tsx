@@ -106,7 +106,7 @@ async function Order({ params }: { params: PageProps<"/admin/orders/[id]">["para
               <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatINR(order.subtotal_paise)}</dd></div>
               {order.discount_paise > 0 ? <div className="flex justify-between"><dt>Discount{order.coupon_code ? ` (${order.coupon_code})` : ""}</dt><dd>−{formatINR(order.discount_paise)}</dd></div> : null}
               <div className="flex justify-between"><dt>Shipping</dt><dd>{order.shipping_paise ? formatINR(order.shipping_paise) : "Free"}</dd></div>
-              <div className="flex justify-between text-ink-2"><dt>GST{order.tax_inclusive ? " (included)" : ""}</dt><dd>{formatINR(order.tax_paise)}</dd></div>
+              {order.tax_paise > 0 ? <div className="flex justify-between text-ink-2"><dt>GST{order.tax_inclusive ? " (included)" : ""}</dt><dd>{formatINR(order.tax_paise)}</dd></div> : null}
               <div className="flex justify-between border-t border-line pt-3 text-base font-medium"><dt>Total</dt><dd>{formatINR(order.total_paise)}</dd></div>
             </dl>
           </section>

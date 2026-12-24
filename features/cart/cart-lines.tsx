@@ -229,7 +229,7 @@ export function CartTotals({ cart }: { cart: CartView }) {
         <span>Shipping</span>
         <span data-cart-shipping>{formatINR(cart.shipping)}</span>
       </div>
-      {cart.taxInclusive ? null : (
+      {cart.taxInclusive || cart.tax === 0 ? null : (
         <div className="flex justify-between text-sm">
           <span>GST</span>
           <span data-cart-tax>{formatINR(cart.tax)}</span>
