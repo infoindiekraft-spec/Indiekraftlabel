@@ -153,7 +153,7 @@ export const CONTENT_BLOCKS = {
       eyebrow: "Kurta sets",
       title: "Printed cotton for the festive days",
       body: "Kurta pyjama sets and three-piece kurta jacket sets in soft printed cotton.",
-      cta: { label: "Shop kurta sets", href: "/collections/kids?category=kids-kurta-sets" },
+      cta: { label: "Shop kurta sets", href: "/collections/kids?category=kids-kurta-sets&category=kids-3-piece-kurta-sets" },
       tall: img("/brand/campaign-tall.jpg", 1200, 1500, "Yellow floral kids' three-piece kurta set with jacket and white pyjama"),
       wide: img("/brand/campaign-wide.jpg", 1600, 1100, "Maroon leaf motif and red ogee print kids' kurta pyjama sets"),
     } as z.infer<typeof editorialSchema>,

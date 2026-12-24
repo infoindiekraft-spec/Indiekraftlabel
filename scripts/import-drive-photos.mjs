@@ -15,7 +15,7 @@
  * published; a product that already has a price is never touched. Every product starts with
  * zero stock: it is listed but cannot be bought until the owner sets stock in Admin > Inventory.
  *
- * Every imported product is filed under a kids' category (shirts, kurta sets, co-ord sets) if it
+ * Every imported product is filed under a kids' category (shirts, kurta pyjama sets, 3-piece kurta sets, co-ord sets) if it
  * has none yet, and added to the "Kids" collection that the site menu links to.
  */
 import { readFile } from "node:fs/promises";
@@ -44,10 +44,12 @@ const products = JSON.parse(await readFile(join(DIR, "products.json"), "utf8"));
 
 const CATEGORIES = [
   { prefix: "IK-KIDS-SH-", name: "Kids' shirts", slug: "kids-shirts", sort_order: 10 },
-  { prefix: "IK-KIDS-KP-", name: "Kids' kurta sets", slug: "kids-kurta-sets", sort_order: 11 },
-  { prefix: "IK-KIDS-K3-", name: "Kids' kurta sets", slug: "kids-kurta-sets", sort_order: 11 },
-  { prefix: "IK-KIDS-CO-", name: "Kids' co-ord sets", slug: "kids-co-ord-sets", sort_order: 12 },
+  { prefix: "IK-KIDS-KP-", name: "Kids' kurta pyjama sets", slug: "kids-kurta-sets", sort_order: 11 },
+  { prefix: "IK-KIDS-K3-", name: "Kids' 3-piece kurta sets", slug: "kids-3-piece-kurta-sets", sort_order: 12 },
+  { prefix: "IK-KIDS-CO-", name: "Kids' co-ord sets", slug: "kids-co-ord-sets", sort_order: 13 },
 ];
+/** Pieces in stock of each newly imported design (owner, 2026-12-24). Later changes are made in Admin. */
+const OPENING_STOCK = 3;
 const KIDS_COLLECTION = {
   name: "Kids",
   slug: "kids",
@@ -140,10 +142,14 @@ for (const p of products) {
     if (insertError) throw insertError;
 
     try {
-      const { error: variantError } = await db
+      const { data: variant, error: variantError } = await db
         .from("product_variants")
-        .insert({ product_id: row.id, sku: `${p.sku}-${p.size}`, size: p.size, colour: p.colour });
+        .insert({ product_id: row.id, sku: `${p.sku}-${p.size}`, size: p.size, colour: p.colour })
+        .select("id")
+        .single();
       if (variantError) throw variantError;
+      const { error: stockError } = await db.from("inventory").update({ on_hand: OPENING_STOCK }).eq("variant_id", variant.id);
+      if (stockError) throw stockError;
 
       for (const [i, photo] of p.photos.entries()) {
         const path = `products/${row.id}/${randomBytes(12).toString("hex")}.jpg`;
@@ -183,7 +189,7 @@ async function coverOf(sku) {
 try {
   const banner = await coverOf("IK-KIDS-KP-01");
   if (banner) await db.from("collections").update({ banner_path: banner }).eq("id", kidsCollectionId).is("banner_path", null);
-  for (const [slug, sku] of [["kids-shirts", "IK-KIDS-SH-01"], ["kids-kurta-sets", "IK-KIDS-K3-01"], ["kids-co-ord-sets", "IK-KIDS-CO-01"]]) {
+  for (const [slug, sku] of [["kids-shirts", "IK-KIDS-SH-01"], ["kids-kurta-sets", "IK-KIDS-KP-01"], ["kids-3-piece-kurta-sets", "IK-KIDS-K3-01"], ["kids-co-ord-sets", "IK-KIDS-CO-01"]]) {
     const path = await coverOf(sku);
     if (path) await db.from("categories").update({ image_path: path }).eq("slug", slug).is("image_path", null);
   }

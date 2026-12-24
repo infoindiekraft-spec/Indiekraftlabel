@@ -28,9 +28,9 @@ async function abandonedOrder(page: Page, slug: string, email: string) {
   await main.getByRole("textbox", { name: "Full name" }).fill("Hook Tester");
   await main.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
   await main.getByRole("textbox", { name: "House number, building, street" }).fill("2 Test Lane");
-  await main.getByRole("textbox", { name: "PIN code" }).fill("600001");
-  await main.getByRole("textbox", { name: "City" }).fill("Chennai");
-  await main.getByLabel("State").selectOption("Tamil Nadu");
+  await main.getByRole("textbox", { name: "PIN code" }).fill("560001");
+  await main.getByRole("textbox", { name: "City" }).fill("Bengaluru");
+  await main.getByLabel("State").selectOption("Karnataka");
   await main.getByRole("button", { name: /^Place order/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Close without paying" }).click();
   await expect(page).toHaveURL(/\/order-failed\?order=/);

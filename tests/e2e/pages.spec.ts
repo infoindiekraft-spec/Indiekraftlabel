@@ -25,8 +25,13 @@ test("no page scrolls sideways", async ({ page }) => {
   }
 });
 
-test("policy pages are clearly marked as drafts", async ({ page }) => {
-  for (const route of ["/shipping-policy", "/return-policy", "/privacy-policy", "/terms"]) {
+test("policy pages the owner has not finished are clearly marked as drafts", async ({ page }) => {
+  for (const route of ["/shipping-policy", "/return-policy"]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("note").filter({ hasText: "Draft" })).toHaveCount(0);
+  }
+  for (const route of ["/privacy-policy", "/terms"]) {
     await page.goto(route);
     await expect(page.getByRole("note").filter({ hasText: "Draft — owner/legal review required" })).toBeVisible();
   }

@@ -32,7 +32,7 @@ test("a paid order is confirmed by email, and staff see it on the order", async 
     expect(mail.Subject).toBe(`[TEST/MOCK] Order ${order.order_number} confirmed`);
     expect(mail.Text).toContain("E2E Test Product");
     expect(mail.Text).toContain("Total: ₹1,499");
-    expect(mail.Text).toContain("New Delhi, Delhi");
+    expect(mail.Text).toContain("Bengaluru, Karnataka");
     // A guest gets the tracking lookup; it works with the order number and email.
     const track = linksIn(mail.HTML).find((l) => l.endsWith("/track"));
     expect(track).toBeTruthy();

@@ -47,6 +47,11 @@ export function ProductResults({
 }) {
   const chips = chipsFor(query, basePath, facets);
   const active = activeFilterCount(query);
+  const only = query.categories?.length === 1 ? query.categories[0] : undefined;
+  const types = [
+    { name: "All", slug: undefined, current: !query.categories?.length },
+    ...facets.categories.map((c) => ({ ...c, current: c.slug === only })),
+  ];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
@@ -55,6 +60,26 @@ export function ProductResults({
       </aside>
 
       <div className="min-w-0">
+        {facets.categories.length > 1 && (
+          <nav aria-label="Product type" className="mb-6">
+            <ul className="flex flex-wrap gap-2">
+              {types.map((t) => (
+                <li key={t.slug ?? "all"}>
+                  <Link
+                    href={`${basePath}${toSearchString(query, { categories: t.slug ? [t.slug] : undefined, page: 1 })}`}
+                    scroll={false}
+                    aria-current={t.current ? "true" : undefined}
+                    className={`inline-flex min-h-10 items-center border px-4 text-sm ${
+                      t.current ? "border-olive bg-olive text-paper" : "border-line hover:border-ink"
+                    }`}
+                  >
+                    {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div className="flex items-center gap-3">
             <div className="lg:hidden">

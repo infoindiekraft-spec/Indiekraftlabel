@@ -28,9 +28,9 @@ async function paidOrder(page: Page, slug: string, email: string) {
   await main.getByRole("textbox", { name: "Full name" }).fill("Status Tester");
   await main.getByRole("textbox", { name: "Mobile number" }).fill("9876543210");
   await main.getByRole("textbox", { name: "House number, building, street" }).fill("3 Test Lane");
-  await main.getByRole("textbox", { name: "PIN code" }).fill("110001");
-  await main.getByRole("textbox", { name: "City" }).fill("New Delhi");
-  await main.getByLabel("State").selectOption("Delhi");
+  await main.getByRole("textbox", { name: "PIN code" }).fill("560001");
+  await main.getByRole("textbox", { name: "City" }).fill("Bengaluru");
+  await main.getByLabel("State").selectOption("Karnataka");
   await main.getByRole("button", { name: /^Place order/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Pay (test)" }).click();
   await expect(page).toHaveURL(/\/order-success\?order=/);

@@ -58,3 +58,17 @@ test.describe("collection page", () => {
     await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(1);
   });
 });
+
+test("the product type buttons show one type at a time", async ({ page }) => {
+  await page.goto("/collections/all");
+  const types = page.getByRole("navigation", { name: "Product type" });
+  await expect(types.getByRole("link", { name: "All", exact: true })).toHaveAttribute("aria-current", "true");
+  const all = await page.locator("[data-result-count]").innerText();
+  const second = types.getByRole("link").nth(1);
+  await second.click();
+  await expect(page).toHaveURL(/category=/);
+  await expect(second).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("[data-result-count]")).not.toHaveText(all);
+  await types.getByRole("link", { name: "All", exact: true }).click();
+  await expect(page.locator("[data-result-count]")).toHaveText(all);
+});
