@@ -34,12 +34,12 @@ export function SplitReveal({
             const i = index++;
             const gap = by === "word" && pi < arr.length - 1 ? " " : "";
             return (
-              <span key={pi} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+              <span key={pi} className="inline-block overflow-hidden -mb-[0.2em] pb-[0.28em] align-bottom">
                 <motion.span
                   className="inline-block will-change-transform"
                   // The server always renders the masked start state; animate
                   // both properties so reduced motion still ends fully visible.
-                  initial={{ y: "110%", opacity: 0 }}
+                  initial={{ y: "135%", opacity: 0 }}
                   animate={{ y: "0%", opacity: 1 }}
                   transition={
                     reduce

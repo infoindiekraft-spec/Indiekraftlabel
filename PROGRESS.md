@@ -72,11 +72,12 @@ Repo approval: 2026-12-14, owner approved Phase 1 batch (P1.1 to P1.7): repo set
 | P8.7 | Final report | todo | |
 
 ## In progress right now
-Owner request 2026-12-17: logo traced to vector and used in header, hero, footer and app icon; headings in EB Garamond (the logo's tagline serif); logo palette applied (cream, ink, marigold, sage, olive accent); co-ord sets priced ₹1,499 and published on deploy; Kids collection and kids' categories created on deploy, Kids in the menu; homepage and About use the owner's photos and hang-tag words. Waiting on the owner for: original logo artwork, Instagram handle, policy facts, Men section decision. Then P8.2.
+Owner input 2026-12-24: logo redrawn from the owner's logo file, headings in Lora (the tagline's typeface), the owner's Jaipur brand story on the homepage and About. Earlier, 2026-12-17: logo traced to vector and used in header, hero, footer and app icon; logo palette applied (cream, ink, marigold, sage, olive accent); co-ord sets priced ₹1,499 and published on deploy; Kids collection and kids' categories created on deploy, Kids in the menu; homepage and About use the owner's photos and hang-tag words. Waiting on the owner for: men's shirt prices and sizes, whether to add the Drive folders "Size 20" and "Size 28", policy facts. Then P8.2.
 
 ## Verification log
 | Date | Command / check | Result |
 |---|---|---|
+| 2026-12-24 | Logo from the owner's file, Lora headings, brand story: `npm run lint`, `tsc --noEmit`, `AI_PROVIDER=mock npm run build`, `vitest run` (unit and integration) | All clean; 328/328 tests pass; home and About screenshots at 1280 and 390 checked, no sideways scroll |
 | 2026-12-17 | Logo palette, Kids section, co-ord price: `npm run lint`, `tsc --noEmit`, `AI_PROVIDER=mock npm run build`, `vitest run`; import script run 3× on local DB (draft co-ords then priced, then no-op) | Lint, typecheck, build clean; 328/328 tests pass (after `supabase db reset`); co-ords 149900 active; 34 in Kids collection; screenshots of home, Kids and About at 1280 and 390 checked |
 | 2026-12-14 | `ls -la /home/user`; GitHub repo search for "kraft" | Empty directory; no existing repo |
 | 2026-12-14 | `curl https://www.instagram.com/indiekraftlabel/` and web fetch | Blocked: proxy 403, DNS ENOTFOUND. Brand not inspected |

@@ -56,7 +56,7 @@
   --color-danger: var(--color-danger);
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-garamond);
+  --font-display: var(--font-lora);
 
   --text-display-xl: clamp(3.5rem, 12vw, 11rem);
   --text-display-xl--line-height: 0.9;

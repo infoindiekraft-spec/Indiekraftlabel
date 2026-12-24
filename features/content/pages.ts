@@ -28,6 +28,15 @@ export const pages = {
     intro: "Comfort Elevated.",
     sections: [
       {
+        heading: "How Indiekraft was born",
+        body: [
+          "It started on a quiet solo trip to Jaipur to meet my best friend — just us, the city, and its colours.",
+          "One afternoon, we wandered into Bapu Bazaar, where fabrics hung like pieces of art and every print carried a little piece of the city’s soul. I picked a few cotton shirts for the men in my life… simple gifts with beautiful stories woven in.",
+          "When they wore them, something clicked — the comfort, the craft, the charm felt different. Real. Rare. And in that moment, I knew. If Jaipur could make me feel this way… why not share a piece of it?",
+          "So here I am — bringing its prints, softness, and culture to the South, one shirt at a time.",
+        ],
+      },
+      {
         heading: "The label",
         body: [
           "Indiekraft is where timeless design meets everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends effortless style with elevated comfort. Perfect for your modern lifestyle.",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EB_Garamond, Inter } from "next/font/google";
+import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,9 +8,9 @@ const inter = Inter({
   display: "swap",
 });
 
-// Display serif matching the "Comfort Elevated" tagline in the Indiekraft logo.
-const garamond = EB_Garamond({
-  variable: "--font-garamond",
+// The typeface of the "Comfort Elevated" tagline in the Indiekraft logo.
+const lora = Lora({
+  variable: "--font-lora",
   subsets: ["latin"],
   display: "swap",
 });
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
-      className={`${inter.variable} ${garamond.variable} h-full`}
+      className={`${inter.variable} ${lora.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
         {children}

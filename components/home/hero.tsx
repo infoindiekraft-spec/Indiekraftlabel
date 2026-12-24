@@ -46,7 +46,7 @@ export function Hero({ content }: { content: ContentOf<"hero"> }) {
               as="h1"
               lines={content.headline}
               delay={0.2}
-              className="mt-4 font-display text-display-l"
+              className="mt-4 font-display text-[clamp(2.5rem,5vw,5rem)] leading-[1.02]"
             />
           </div>
           <FadeIn delay={0.7} className="md:col-span-5 md:justify-self-end">

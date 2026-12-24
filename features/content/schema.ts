@@ -6,7 +6,7 @@ import { pages } from "./pages";
  * when an admin saves and again when the store reads it. Anything missing or invalid falls
  * back to the default below, so the store never breaks on bad content.
  *
- * Defaults use Indiekraft's own words (the hang-tag copy and the logo tagline) and the owner's
+ * Defaults use Indiekraft's own words (the brand-story post, the hang-tag copy and the logo tagline) and the owner's
  * product photos. Images are stored as paths: "/brand/…" files served by the app, or
  * "campaigns/…" files uploaded to Storage by an admin.
  */
@@ -133,14 +133,16 @@ export const CONTENT_BLOCKS = {
     hint: "The homepage section about the label.",
     schema: brandStorySchema,
     fallback: {
-      eyebrow: "The label",
-      title: "Where timeless design meets everyday comfort",
+      eyebrow: "Our story",
+      title: "How Indiekraft was born",
       body: [
-        "Indiekraft is where timeless design meets everyday comfort. Thoughtfully crafted from soft, breathable fabrics, each piece blends effortless style with elevated comfort. Perfect for your modern lifestyle.",
-        "Our promise: premium quality fabrics, comfort-focused design, ethically crafted.",
+        "It started on a quiet solo trip to Jaipur to meet my best friend — just us, the city, and its colours.",
+        "One afternoon, we wandered into Bapu Bazaar, where fabrics hung like pieces of art and every print carried a little piece of the city’s soul. I picked a few cotton shirts for the men in my life… simple gifts with beautiful stories woven in.",
+        "When they wore them, something clicked — the comfort, the craft, the charm felt different. Real. Rare. And in that moment, I knew. If Jaipur could make me feel this way… why not share a piece of it?",
+        "So here I am — bringing its prints, softness, and culture to the South, one shirt at a time.",
       ],
       cta: { label: "About Indiekraft", href: "/about" },
-      image: img("/brand/brand-story.jpg", 1200, 1500, "Maroon and yellow hexagon floral print kids' shirt"),
+      image: img("/brand/brand-story.jpg", 960, 1200, "Men's blue diamond print cotton shirt on a hanger against a brick wall"),
     } as z.infer<typeof brandStorySchema>,
   },
   editorial: {

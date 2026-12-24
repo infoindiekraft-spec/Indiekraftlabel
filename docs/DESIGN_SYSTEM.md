@@ -25,7 +25,7 @@ Text contrast (WCAG, checked with a script): ink 16.3:1, ink-2 7.0:1, olive 6.7:
 
 ## Typography
 
-- Display: **EB Garamond** (serif, via `next/font/google`), matching the logo's "Comfort Elevated" tagline. Hero and section titles. The brand name is always the traced logo (`components/layout/logo.tsx`), never set in a font.
+- Display: **Lora** (serif, via `next/font/google`), the typeface of the logo's "Comfort Elevated" tagline. Hero and section titles. The brand name is always the traced logo (`components/layout/logo.tsx`), never set in a font.
 - Sans: **Inter** (via `next/font/google`). UI, body, prices.
 - Scale (fluid, `clamp`): `display-xl` 3.5rem→11rem, `display-l` 2.5rem→6rem,
   `display-m` 2rem→3.5rem, `title` 1.25rem→1.5rem, `body` 1rem, `small` 0.875rem,
