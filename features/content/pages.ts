@@ -57,49 +57,94 @@ export const pages = {
     title: "Frequently asked questions",
     description: "Answers to common questions about ordering from Indiekraft.",
     draftNotice: "content",
+    reviewed: true,
     sections: [
       {
-        heading: "How do I find my size?",
-        body: ["Each product page has a size guide. Exact garment measurements will be added by Indiekraft."],
+        heading: "Where do you deliver?",
+        body: ["We currently deliver across Bangalore. Enter your PIN code on any product page to check."],
+      },
+      {
+        heading: "How long does delivery take?",
+        body: ["Orders are generally dispatched within 2 business days. Delivery usually takes 3-4 business days, depending on the delivery location."],
+      },
+      {
+        heading: "How much is shipping?",
+        body: ["Shipping is ₹100. Orders of ₹2,000 or more ship free."],
       },
       {
         heading: "Which payment methods can I use?",
-        body: [`Payments will be handled securely by Razorpay. Accepted methods: ${TBC}`],
+        body: ["UPI, debit and credit cards, and net banking, processed through a secure payment gateway. We do not offer cash on delivery."],
       },
-      { heading: "How long does delivery take?", body: [`${TBC} See the shipping policy once published.`] },
-      { heading: "Can I return or exchange an item?", body: [`${TBC} See the return policy once published.`] },
+      {
+        heading: "Can I return or exchange an item?",
+        body: ["Yes, you can request a return or exchange within 5 days of receiving your order. See the return policy for the conditions."],
+      },
       {
         heading: "How do I track my order?",
-        body: ["Order tracking will be available from your account and the order tracking page once shipping is connected."],
+        body: ["Use the Track your order page, or open the order in your account."],
+      },
+      {
+        heading: "How do I find my size?",
+        body: ["Each product page lists the sizes available. If you are not sure, message us on Instagram at @indiekraftlabel before you order."],
       },
     ],
   },
   shipping: {
-    title: "Shipping policy",
-    description: "How Indiekraft ships orders.",
+    title: "Shipping and delivery policy",
+    description: "Where Indiekraft delivers, how long it takes and what shipping costs.",
     draftNotice: "policy",
+    reviewed: true,
+    intro:
+      "At Indiekraft, we strive to make your shopping experience as comfortable as wearing our clothes! We carefully pack every order and ensure it reaches you in the best condition.",
     sections: [
-      { heading: "Where we deliver", body: [`${TBC} Serviceable locations in India.`] },
-      { heading: "Processing time", body: [`${TBC} Time to dispatch after an order is confirmed.`] },
-      { heading: "Delivery time", body: [`${TBC} Typical delivery windows by region.`] },
-      { heading: "Shipping charges", body: [`${TBC} Fees, and any free-shipping threshold.`] },
-      { heading: "Cash on delivery", body: [`${TBC} Whether cash on delivery is offered.`] },
-      { heading: "Tracking", body: ["You will receive tracking details by email once your order ships."] },
-      { heading: "Delays and failed deliveries", body: [`${TBC}`] },
+      { heading: "Delivery locations", body: ["We currently deliver across Bangalore."] },
+      {
+        heading: "Delivery timeline",
+        body: ["Orders are generally dispatched within 2 business days. Delivery usually takes 3-4 business days, depending on the delivery location."],
+      },
+      {
+        heading: "Shipping charges",
+        body: [
+          "The standard shipping rate is ₹100. Orders of ₹2,000 or more ship free.",
+          "Any additional charges for remote locations or special delivery requirements will be communicated before order confirmation.",
+        ],
+      },
+      { heading: "Cash on delivery", body: ["We do not offer cash on delivery."] },
+      { heading: "Payment methods", body: ["We accept UPI payments, debit and credit cards, and net banking. All online payments are processed through secure payment gateways."] },
     ],
   },
   returns: {
-    title: "Return, exchange and refund policy",
-    description: "Returns, exchanges, cancellations and refunds at Indiekraft.",
+    title: "Returns, exchanges and refund policy",
+    description: "Returns, exchanges and refunds at Indiekraft.",
     draftNotice: "policy",
+    reviewed: true,
     sections: [
-      { heading: "Return window", body: [`${TBC} Number of days after delivery.`] },
-      { heading: "Eligible items", body: [`${TBC} Condition requirements and any non-returnable items.`] },
-      { heading: "Exchanges", body: [`${TBC}`] },
-      { heading: "Cancellations", body: [`${TBC} Whether and until when an order can be cancelled.`] },
-      { heading: "Refunds", body: [`${TBC} Refund method and timeline after the return is received.`] },
-      { heading: "Damaged or incorrect items", body: [`${TBC}`] },
-      { heading: "How to start a return", body: ["Once the return window is published here, you can request a return from the order's page in your account (Account, then Orders). Until then, contact us with your order number."] },
+      {
+        heading: "Returns and exchanges",
+        body: [
+          "Returns or exchanges can be requested within 5 days of receiving the order.",
+          "Products showing signs of use, washing or damage caused after delivery will not be eligible for return or exchange.",
+        ],
+      },
+      {
+        heading: "Damaged, defective or incorrect products",
+        body: ["Please report any damaged, defective or incorrect product as soon as you receive it, along with photographs."],
+      },
+      {
+        heading: "Non-returnable products",
+        body: ["Products purchased during special sales, clearance offers or promotional events may not be eligible for returns, unless they are defective or incorrectly delivered."],
+      },
+      {
+        heading: "Refunds",
+        body: [
+          "Approved refunds will be processed to the original payment method within 2 business days.",
+          "Shipping charges, if applicable, may be non-refundable.",
+        ],
+      },
+      {
+        heading: "How to start a return",
+        body: ["Open the order in your account (Account, then Orders) and request a return. If you checked out as a guest, send us a message from the contact page with your order number."],
+      },
     ],
   },
   privacy: {

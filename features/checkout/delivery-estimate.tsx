@@ -2,6 +2,7 @@
 
 import { Truck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DELIVERY_AREA } from "@/lib/delivery-area";
 import { checkCartDelivery, type CheckoutDelivery } from "@/features/shipping/pincode-actions";
 
 /**
@@ -71,7 +72,7 @@ export function DeliveryEstimate({
         </p>
       ) : null}
       {current?.status === "unserviceable" ? (
-        <p className="text-danger">Sorry, we can&apos;t deliver to {pincode} yet. Please use another address.</p>
+        <p className="text-danger">Sorry, we can&apos;t deliver to {pincode} yet. We currently deliver across {DELIVERY_AREA.name} only.</p>
       ) : null}
     </div>
   );

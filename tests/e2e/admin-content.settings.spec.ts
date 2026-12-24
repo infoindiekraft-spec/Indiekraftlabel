@@ -71,7 +71,7 @@ test("an admin edits the announcement, hero and brand story, and the store shows
   await photo.locator("input[type=file]").setInputFiles(fixture("not-a-photo.jpg"));
   await expect(photo.getByRole("alert")).toBeVisible();
   await photo.locator("input[type=file]").setInputFiles(fixture("photo-portrait.jpg"));
-  await expect(photo.getByText("Placeholder: upload your own photo.")).toHaveCount(0);
+  await expect(photo.locator("img")).toHaveAttribute("src", /campaigns/); // upload finished
   await photo.getByRole("textbox", { name: "Photo description" }).fill("E2E brand story photo");
   await page.getByRole("textbox", { name: "Story" }).fill("E2E first paragraph.\n\nE2E second paragraph.");
   await page.getByRole("button", { name: "Save and publish" }).click();
@@ -112,7 +112,7 @@ test("a policy page is edited and, once marked reviewed, loses its draft notice"
   await page.goto("/return-policy");
   await expect(page.getByRole("heading", { name: "E2E return window" })).toBeVisible();
   await expect(page.getByRole("note").filter({ hasText: "Draft" })).toHaveCount(0);
-  await page.goto("/shipping-policy");
+  await page.goto("/privacy-policy");
   await expect(page.getByRole("note").filter({ hasText: "Draft — owner/legal review required" })).toBeVisible();
 });
 

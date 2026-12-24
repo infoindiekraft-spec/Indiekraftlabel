@@ -1,9 +1,10 @@
 import "server-only";
+import { inDeliveryArea } from "@/lib/delivery-area";
 import { getShipping, type Serviceability, type ShippingSetup } from "@/services/shipping";
 
 /** What the store can say about delivering to a PIN code. */
 export type DeliveryCheck =
-  /** No shipping provider is connected: say nothing about delivery. */
+  /** In the delivery area, but no shipping provider is connected to quote a date. */
   | { status: "off" }
   /** The provider could not be asked just now: say nothing, and never block an order. */
   | { status: "unknown"; pincode: string }
@@ -31,7 +32,7 @@ export function clearDeliveryCache() {
 }
 
 /**
- * Asks the shipping provider whether it delivers `units` items worth `value` paise to a PIN code,
+ * Refuses PIN codes outside the store's delivery area, then asks the shipping provider whether it delivers `units` items worth `value` paise to a PIN code,
  * and picks the estimate to show: the provider's recommended courier (the one a shipment gets
  * when staff do not choose), otherwise the slowest quoted courier, so the date is not optimistic.
  */
@@ -40,9 +41,10 @@ export async function checkDelivery(
   setup: ShippingSetup | null = getShipping(),
   now: () => number = Date.now,
 ): Promise<DeliveryCheck> {
-  if (!setup) return { status: "off" };
   const pincode = input.pincode;
-  if (!PINCODE.test(pincode)) return { status: "unserviceable", pincode };
+  // The store's own delivery area applies whether or not a courier is connected.
+  if (!PINCODE.test(pincode) || !inDeliveryArea(pincode)) return { status: "unserviceable", pincode };
+  if (!setup) return { status: "off" };
   const units = Math.min(Math.max(1, Math.floor(input.units)), 50);
   // Declared value only affects insurance and COD limits; bucket it so the cache stays useful.
   const value = Math.max(50_000, Math.ceil(input.value / 50_000) * 50_000);

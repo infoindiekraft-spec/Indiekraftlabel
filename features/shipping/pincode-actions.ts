@@ -5,6 +5,7 @@ import { getTaxSettings } from "@/database/settings";
 import { currentCart } from "@/features/cart/session";
 import { isSupabaseConfigured } from "@/lib/env.public";
 import { allow, clientKey } from "@/lib/rate-limit";
+import { DELIVERY_AREA } from "@/lib/delivery-area";
 import { formatINR } from "@/lib/money";
 import { checkDelivery, deliveryDateLabel, type DeliveryCheck } from "./delivery";
 
@@ -61,14 +62,16 @@ function describe(check: DeliveryCheck, pincode: string, shipping: string | null
   switch (check.status) {
     case "off":
       return {
-        status: "unavailable",
+        status: "serviceable",
         pincode,
-        message: "Delivery estimates aren't available yet. They will appear here once shipping is connected.",
+        message: `Delivers to ${pincode}. ${DELIVERY_AREA.timeline}`,
+        shipping,
+        isMock: false,
       };
     case "unknown":
       return { status: "unavailable", pincode, message: `We couldn't check delivery to ${pincode} just now. Please try again in a minute.` };
     case "unserviceable":
-      return { status: "unserviceable", pincode, message: `Sorry, we can't deliver to ${pincode} yet.` };
+      return { status: "unserviceable", pincode, message: `Sorry, we can't deliver to ${pincode} yet. We currently deliver across ${DELIVERY_AREA.name} only.` };
     case "serviceable":
       return {
         status: "serviceable",

@@ -1,6 +1,7 @@
 "use server";
 
 import { createAddress, getAddress } from "@/database/account";
+import { DELIVERY_AREA } from "@/lib/delivery-area";
 import { variantFacts } from "@/database/cart";
 import { evaluateCoupon } from "@/database/coupons";
 import { createOrder, OrderRefusedError, type ShippingAddressSnapshot } from "@/database/orders";
@@ -90,12 +91,12 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       return refused("Some items in your cart need attention. Please review your cart.", { cartChanged: true });
     }
 
-    // A PIN code the courier cannot reach is refused before stock is held. When shipping is not
+    // A PIN code outside the delivery area, or that the courier cannot reach, is refused before stock is held. When shipping is not
     // connected or the provider cannot be asked, the order goes ahead (staff arrange delivery).
     const units = priced.lines.reduce((n, l) => n + l.quantity, 0);
     const delivery = await checkDelivery({ pincode: address.pincode, units, value: priced.subtotal });
     if (delivery.status === "unserviceable") {
-      return refused(`Sorry, we can't deliver to ${address.pincode} yet. Please use another address.`, {
+      return refused(`Sorry, we can't deliver to ${address.pincode} yet. We currently deliver across ${DELIVERY_AREA.name} only.`, {
         fields: typedAddress ? { pincode: "We can't deliver to this PIN code yet." } : undefined,
       });
     }

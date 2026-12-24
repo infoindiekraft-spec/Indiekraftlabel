@@ -25,9 +25,9 @@ async function fillAddress(page: Page) {
   await main.getByRole("textbox", { name: "Full name" }).fill("Test Customer");
   await main.getByRole("textbox", { name: "Mobile number" }).fill("98765 43210");
   await main.getByRole("textbox", { name: "House number, building, street" }).fill("12 MG Road");
-  await main.getByRole("textbox", { name: "PIN code" }).fill("411001");
-  await main.getByRole("textbox", { name: "City" }).fill("Pune");
-  await main.getByLabel("State").selectOption("Maharashtra");
+  await main.getByRole("textbox", { name: "PIN code" }).fill("560001");
+  await main.getByRole("textbox", { name: "City" }).fill("Bengaluru");
+  await main.getByLabel("State").selectOption("Karnataka");
 }
 
 async function orderFor(email: string) {
@@ -71,7 +71,7 @@ test("guest checkout validates the form, then places an order that reserves stoc
 
     const [order] = await orderFor(email);
     expect(order).toMatchObject({ status: "pending_payment", stock_state: "reserved", user_id: null, subtotal_paise: 200000, total_paise: 200000 });
-    expect(order.shipping_address).toMatchObject({ name: "Test Customer", city: "Pune", state: "Maharashtra", pincode: "411001" });
+    expect(order.shipping_address).toMatchObject({ name: "Test Customer", city: "Bengaluru", state: "Karnataka", pincode: "560001" });
     expect(order.order_items).toEqual([{ quantity: 2, unit_price_paise: 100000, discount_paise: 0 }]);
     expect(await reserved(product.variants.M)).toBe(2);
   } finally {
@@ -85,8 +85,8 @@ test("signed-in checkout uses a saved address and a coupon", async ({ page }) =>
   const email = uniqueEmail("e2e-checkout");
   const userId = await createConfirmedUser(admin!, email, PASSWORD);
   await admin!.from("addresses").insert({
-    user_id: userId, name: "Saved Person", phone: "+919876543210", line1: "4 Park Street", city: "Kolkata",
-    state: "West Bengal", pincode: "700016", is_default: true,
+    user_id: userId, name: "Saved Person", phone: "+919876543210", line1: "4 Park Street", city: "Bengaluru",
+    state: "Karnataka", pincode: "560016", is_default: true,
   });
   const code = `E2E-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
   const { data: coupon } = await admin!.from("coupons").insert({ code, discount_type: "fixed", value: 20000 }).select("id").single();
@@ -106,7 +106,7 @@ test("signed-in checkout uses a saved address and a coupon", async ({ page }) =>
 
     const [order] = await orderFor(email);
     expect(order).toMatchObject({ user_id: userId, subtotal_paise: 150000, discount_paise: 20000, total_paise: 130000, coupon_code: code });
-    expect(order.shipping_address).toMatchObject({ name: "Saved Person", city: "Kolkata" });
+    expect(order.shipping_address).toMatchObject({ name: "Saved Person", city: "Bengaluru" });
     expect(order.order_items[0].discount_paise).toBe(20000);
   } finally {
     await deleteTestOrders(admin!, email);
@@ -152,7 +152,7 @@ test("checkout shows the delivery estimate and refuses a PIN code the courier ca
     await expect(main.getByText("TEST/MOCK estimate")).toBeVisible();
 
     await main.getByRole("textbox", { name: "PIN code" }).fill("999999");
-    await expect(main.getByText("Sorry, we can't deliver to 999999 yet. Please use another address.")).toBeVisible();
+    await expect(main.getByText("Sorry, we can't deliver to 999999 yet. We currently deliver across Bangalore only.")).toBeVisible();
     const place = main.getByRole("button", { name: /^Place order/ });
     await expect(place).toBeDisabled();
 
@@ -162,7 +162,7 @@ test("checkout shows the delivery estimate and refuses a PIN code the courier ca
     await expect(main.getByText("We can't deliver to this PIN code yet.")).toBeVisible();
     expect(await orderFor(email)).toEqual([]);
 
-    await main.getByRole("textbox", { name: "PIN code" }).fill("411001");
+    await main.getByRole("textbox", { name: "PIN code" }).fill("560001");
     await expect(main.getByText(/Estimated delivery by/)).toBeVisible();
     await expect(place).toBeEnabled();
     await place.click();

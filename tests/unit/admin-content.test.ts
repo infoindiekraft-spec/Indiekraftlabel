@@ -10,8 +10,8 @@ describe("content defaults", () => {
     for (const key of CONTENT_KEYS) expect(CONTENT_BLOCKS[key].schema.safeParse(CONTENT_BLOCKS[key].fallback).success, key).toBe(true);
   });
 
-  it("policy pages start unreviewed, so the draft notice shows", () => {
-    expect(CONTENT_BLOCKS.page_returns.fallback.reviewed).toBe(false);
+  it("the privacy policy starts unreviewed, so the draft notice shows", () => {
+    expect(CONTENT_BLOCKS.page_privacy.fallback.reviewed).toBe(false);
     expect(CONTENT_BLOCKS.page_privacy.fallback.sections.length).toBeGreaterThan(0);
   });
 

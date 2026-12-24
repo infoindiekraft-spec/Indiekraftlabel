@@ -74,9 +74,16 @@ describe("checkDelivery", () => {
 
   it("reports PIN codes the couriers cannot reach, and malformed ones without asking", async () => {
     const { setup, calls } = fakeSetup({ serviceable: false });
-    expect(await checkDelivery({ pincode: "799999", units: 1, value: 100 }, setup)).toEqual({ status: "unserviceable", pincode: "799999" });
+    expect(await checkDelivery({ pincode: "560099", units: 1, value: 100 }, setup)).toEqual({ status: "unserviceable", pincode: "560099" });
     expect(await checkDelivery({ pincode: "012345", units: 1, value: 100 }, setup)).toEqual({ status: "unserviceable", pincode: "012345" });
     expect(calls).toHaveLength(1);
+  });
+
+  it("refuses PIN codes outside Bangalore without asking, with or without a courier", async () => {
+    const { setup, calls } = fakeSetup({ serviceable: true, recommendedCourierId: null, couriers: [courier("a")] });
+    expect(await checkDelivery({ pincode: "400001", units: 1, value: 100 }, setup)).toEqual({ status: "unserviceable", pincode: "400001" });
+    expect(await checkDelivery({ pincode: "400001", units: 1, value: 100 }, null)).toEqual({ status: "unserviceable", pincode: "400001" });
+    expect(calls).toHaveLength(0);
   });
 
   it("turns provider failures into 'unknown' and does not remember them", async () => {
@@ -111,10 +118,10 @@ describe("checkDelivery", () => {
   });
 
   it("marks answers from the TEST/MOCK adapter", async () => {
-    const setup: ShippingSetup = { provider: new MockShippingProvider("400001", () => NOW), parcelFor: (u) => parcel(u, 500, "30x25x5") };
-    expect(await checkDelivery({ pincode: "400070", units: 1, value: 100 }, setup, () => NOW)).toEqual({
+    const setup: ShippingSetup = { provider: new MockShippingProvider("560001", () => NOW), parcelFor: (u) => parcel(u, 500, "30x25x5") };
+    expect(await checkDelivery({ pincode: "560070", units: 1, value: 100 }, setup, () => NOW)).toEqual({
       status: "serviceable",
-      pincode: "400070",
+      pincode: "560070",
       estimatedDelivery: "2026-12-18",
       isMock: true,
     });

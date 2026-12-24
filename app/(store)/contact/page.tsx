@@ -29,35 +29,31 @@ export default async function ContactPage() {
         <h1 className="mt-3 font-display text-display-l">Contact</h1>
         <p className="mt-6 text-lg text-ink-2">Questions about an order, sizing or a product? Reach us here.</p>
         <dl className="mt-12 divide-y divide-line border-y border-line">
-          <div className="grid gap-1 py-5 sm:grid-cols-3">
-            <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">Email</dt>
-            <dd className="sm:col-span-2">
-              {supportEmail ? (
-                <a href={`mailto:${supportEmail}`} className="underline underline-offset-4">
-                  {supportEmail}
-                </a>
-              ) : (
-                <span className="text-ink-2">To be added by Indiekraft</span>
-              )}
-            </dd>
-          </div>
-          <div className="grid gap-1 py-5 sm:grid-cols-3">
-            <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">WhatsApp</dt>
-            <dd className="sm:col-span-2">
-              {supportWhatsapp ? (
-                <a
-                  href={`https://wa.me/${supportWhatsapp.replace(/\D/g, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4"
-                >
-                  {supportWhatsapp}
-                </a>
-              ) : (
-                <span className="text-ink-2">To be added by Indiekraft</span>
-              )}
-            </dd>
-          </div>
+          {supportEmail ? (
+            <div className="grid gap-1 py-5 sm:grid-cols-3">
+              <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">Email</dt>
+              <dd className="sm:col-span-2">
+                  <a href={`mailto:${supportEmail}`} className="underline underline-offset-4">
+                    {supportEmail}
+                  </a>
+              </dd>
+            </div>
+          ) : null}
+          {supportWhatsapp ? (
+            <div className="grid gap-1 py-5 sm:grid-cols-3">
+              <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">WhatsApp</dt>
+              <dd className="sm:col-span-2">
+                  <a
+                    href={`https://wa.me/${supportWhatsapp.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {supportWhatsapp}
+                  </a>
+              </dd>
+            </div>
+          ) : null}
           <div className="grid gap-1 py-5 sm:grid-cols-3">
             <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">Instagram</dt>
             <dd className="sm:col-span-2">
@@ -65,6 +61,10 @@ export default async function ContactPage() {
                 <InstagramIcon /> {instagramHandle}
               </a>
             </dd>
+          </div>
+          <div className="grid gap-1 py-5 sm:grid-cols-3">
+            <dt className="text-micro uppercase tracking-[0.12em] text-ink-2">Business address</dt>
+            <dd className="sm:col-span-2">Bangalore</dd>
           </div>
         </dl>
         {isSupabaseConfigured() && getAiProvider() !== null && (
@@ -79,7 +79,7 @@ export default async function ContactPage() {
               <SignedInTicketForm />
             </Suspense>
           ) : (
-            <p className="text-ink-2">The message form isn&apos;t available in this preview. Please use the email or WhatsApp above once they are added.</p>
+            <p className="text-ink-2">The message form isn&apos;t available in this preview. Please message us on Instagram.</p>
           )}
         </div>
       </div>
