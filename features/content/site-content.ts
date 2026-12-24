@@ -6,8 +6,8 @@
 
 export const siteConfig = {
   name: "Indiekraft",
-  // Shown only when set. The WhatsApp number is the owner's customer line (2026-12-24).
-  supportEmail: process.env.SUPPORT_EMAIL || null,
+  // Shown only when set. The email and WhatsApp number are the owner's customer contacts (2026-12-24).
+  supportEmail: process.env.SUPPORT_EMAIL || "info.indiekraft@gmail.com",
   supportWhatsapp: process.env.SUPPORT_WHATSAPP || "+91 98459 77828",
 };
 

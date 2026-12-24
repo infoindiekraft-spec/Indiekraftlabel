@@ -119,7 +119,8 @@ test("support: the customer gets a receipt and the team's reply by email", async
     const reply = await messageFor(email, `Re: Fabric question (${ticket.ticket_number})`);
     expect(reply.Text).toContain("Yes, 100% linen. <b>Pre-washed</b>.");
     expect(reply.HTML).toContain("&lt;b&gt;Pre-washed&lt;/b&gt;");
-    expect(reply.Text).toContain(`send us a new request from the contact page and mention ${ticket.ticket_number}`);
+    expect(reply.Text).toContain("To answer, reply to this email.");
+    expect(reply.Text).toContain("write to info.indiekraft@gmail.com");
   } finally {
     await admin!.from("email_outbox").delete().in("ref_id", [ticket.id]);
     await admin!.from("support_tickets").delete().eq("id", ticket.id);

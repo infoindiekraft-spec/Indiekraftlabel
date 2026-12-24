@@ -1,4 +1,5 @@
 import "server-only";
+import { siteConfig } from "@/features/content/site-content";
 import { optionalServerEnv } from "@/lib/env.server";
 import { MockEmailProvider } from "./mock";
 import { ResendProvider } from "./resend";
@@ -27,5 +28,5 @@ export function getEmailProvider(): EmailProvider | null {
 
 /** Where customers' replies go: the published support address, when there is one. */
 export function replyToAddress(): string | undefined {
-  return optionalServerEnv("SUPPORT_EMAIL") ?? undefined;
+  return optionalServerEnv("SUPPORT_EMAIL") ?? siteConfig.supportEmail ?? undefined;
 }

@@ -86,7 +86,7 @@ export const pages = {
       },
       {
         heading: "How do I contact you?",
-        body: ["WhatsApp us on +91 98459 77828, message @indiekraftlabel on Instagram, or use the contact page."],
+        body: ["WhatsApp us on +91 98459 77828, email info.indiekraft@gmail.com, message @indiekraftlabel on Instagram, or use the contact page."],
       },
     ],
   },
@@ -153,7 +153,7 @@ export const pages = {
     description: "How Indiekraft collects and uses personal data.",
     draftNotice: "policy",
     sections: [
-      { heading: "Who we are", body: ["Indiekraft label, Bangalore. Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
+      { heading: "Who we are", body: ["Indiekraft label, Bangalore. Contact us at info.indiekraft@gmail.com, on WhatsApp at +91 98459 77828, or through the contact page."] },
       {
         heading: "Data we collect",
         body: ["Account details, delivery addresses, order history, and messages you send us. Card details are handled by the payment gateway and are never stored by Indiekraft."],
@@ -161,7 +161,7 @@ export const pages = {
       { heading: "Why we use it", body: ["To process and deliver orders, provide support, and, with your consent, send marketing emails."] },
       { heading: "Who we share it with", body: ["Only the payment, delivery, email, hosting and chat assistant providers needed to run the store."] },
       { heading: "Your choices", body: ["You can ask us to show, correct or delete your personal data, and you can unsubscribe from marketing emails at any time. Contact us to ask."] },
-      { heading: "Questions and complaints", body: ["Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
+      { heading: "Questions and complaints", body: ["Contact us at info.indiekraft@gmail.com, on WhatsApp at +91 98459 77828, or through the contact page."] },
     ],
   },
   terms: {
@@ -169,11 +169,11 @@ export const pages = {
     description: "Terms for using the Indiekraft website and buying from Indiekraft.",
     draftNotice: "policy",
     sections: [
-      { heading: "Seller", body: ["Indiekraft label, Bangalore. WhatsApp: +91 98459 77828."] },
+      { heading: "Seller", body: ["Indiekraft label, Bangalore. Email: info.indiekraft@gmail.com. WhatsApp: +91 98459 77828."] },
       { heading: "Prices", body: ["Prices are in Indian rupees. Shipping is added at checkout as set out in the shipping policy."] },
       { heading: "Payments", body: ["Payments are made online through a secure payment gateway. We do not offer cash on delivery."] },
       { heading: "Shipping, returns and refunds", body: ["See the shipping policy and the return policy."] },
-      { heading: "Questions and complaints", body: ["Contact us on WhatsApp at +91 98459 77828 or through the contact page."] },
+      { heading: "Questions and complaints", body: ["Contact us at info.indiekraft@gmail.com, on WhatsApp at +91 98459 77828, or through the contact page."] },
     ],
   },
 } satisfies Record<string, ContentPage>;
